@@ -1,50 +1,36 @@
-# Bridge the Gap — QA evidence
+# Bridge the Gap — QA
 
-Date: 2026-12-12
-Route: `#/games/bridge-the-gap`
+Дата: 2026-12-12 · `#/games/bridge-the-gap`
+Статус: автоматика зелёная, гейт не открыт (0/5).
 
-## Status
+## Проверки
 
-**Automated floor green. Quality gate not opened: 0/5 playtests.**
+- Юнит: 25 (`tests/unit/bridge-the-gap.test.ts`); E2E хаб и уровень 1 (`tests/e2e/games.spec.ts`).
+- axe 0 (WCAG 2.2 A/AA, `axe.json`); 390×844 и 768×1024 без переполнения; typecheck, lint, build PASS.
 
-## Automated checks
+## Игра
 
-- Unit: 25 tests (`tests/unit/bridge-the-gap.test.ts`).
-- E2E: hub + level 1 render, no page errors (`tests/e2e/games.spec.ts`).
-- axe WCAG 2.2 A/AA: 0 violations on hub and level 1.
-- Mobile 390×844, tablet 768×1024: no page overflow.
-- Typecheck, lint, build: PASS.
+- 12 уровней, 3 главы × 4 + совет директоров.
+- Аудитории: инженер, продакт, финансы, клиент; форматы: 5 минут, без жаргона, один слайд, письмо.
+- 7–9 блоков; выбрать 3–5 в бюджете времени и внимания.
+- Детерминированный пересказ: жаргон, попадание в аудиторию, явный запрос.
+- Баллы: точность 34%, полезность 26%, доверие 24%, ясность 16%; босс требует ≥ 80 по точности, полезности, доверию.
 
-## Game
+## Скриншоты
 
-- 12 levels, 3 chapters × 4 + council boss.
-- Audiences: engineer, product, finance, client.
-- Formats: 5 minutes, no jargon, one slide, email.
-- 7–9 message blocks per level; pick 3–5 under time/attention budgets.
-- Deterministic retelling from selected blocks, unexplained jargon, audience
-  fit and explicit ask.
-- Score: fidelity 34%, usefulness 26%, trust 24%, clarity 16%.
-- Boss requires engineer fidelity, finance usefulness and client trust ≥ 80.
+`screenshots/1440-hub.png` · `screenshots/1440-level1.png` · `screenshots/768-level1.png` · `screenshots/390-level1.png`
 
-## Screenshots
+## Пробелы
 
-- `screenshots/1440-hub.png`
-- `screenshots/1440-level1.png`
-- `screenshots/768-level1.png`
-- `screenshots/390-level1.png`
+- Только русский; RU/EN не реализовано.
+- «5 минут» и «один слайд» — бюджеты, не таймер и не слайд.
+- `attempts` считает успешные прохождения.
+- Game Feel 6/14: форма с брифингом; нужен персонаж аудитории и диалог.
 
-## Known gaps
+## До запуска
 
-- Russian only; the plan's RU/EN requirement is not implemented.
-- «5 минут» and «один слайд» are modeled as budgets, not a real timer/slide.
-- Export attempts counts successful completions only.
-- Game Feel 6/14: the retelling is deterministic and interesting, but the
-  screen is still a form + briefing. Needs an audience character and dialogue.
-
-## Required before public launch
-
-1. 5 human playtests.
-2. Communication/editorial review of audience assumptions.
-3. English mode for at least the first chapter.
-4. Game-feel pass: character, spoken retelling, objection as a scene.
-5. Manual screen-reader pass.
+1. 5 человеческих плейтестов.
+2. Ревью аудиторий коммуникационным специалистом.
+3. Английский режим хотя бы для первой главы.
+4. Game feel: персонаж, устный пересказ, возражение как сцена.
+5. Ручной скринридер.

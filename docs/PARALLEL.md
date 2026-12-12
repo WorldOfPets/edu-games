@@ -2,8 +2,7 @@
 
 Updated: 2026-12-12
 
-Eleven games are integrated into the hub. The next three are being built as
-game-first modules in `skillforge/src/games/`.
+11 games in the hub. 3 in progress in `skillforge/src/games/`.
 
 | Game | Folder | Status | Route |
 | --- | --- | --- | --- |
@@ -36,14 +35,14 @@ src/games/<slug>/
 tests/unit/<slug>.test.ts
 ```
 
-Rules for parallel agents:
+Rules:
 
 - Do not edit `src/App.tsx`, `src/index.css`, `package.json`, or another game.
 - Reuse tokens/classes from `src/index.css`.
 - Route prefix `#/games/<slug>`.
 - Progress key `skillforge.<slug>.v1`.
 - No new dependencies, network calls, API keys, PII, or real LLM calls.
-- Run only the module's unit test while other agents work.
+- Run only the module's unit test while others work.
 
 ## Integration checklist
 

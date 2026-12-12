@@ -1,51 +1,35 @@
-# ML Flow — QA evidence
+# ML Flow — QA
 
-Date: 2026-12-12
-Route: `#/games/ml-flow`
+Дата: 2026-12-12 · `#/games/ml-flow`
+Статус: автоматика зелёная, гейт не открыт (0/5).
 
-## Status
+## Проверки
 
-**Automated floor green. Quality gate not opened: 0/5 playtests.**
+- Юнит: 16 (`tests/unit/ml-flow.test.ts`); E2E хаб и уровень 1 (`tests/e2e/games.spec.ts`).
+- Уровень 1: пайплайн 3/3, 80/100, 3 звезды (`tests/e2e/wave2.spec.ts`).
+- axe 0 (WCAG 2.2 A/AA, `axe.json`); 390×844 и 768×1024 без скролла; typecheck, lint, build PASS.
 
-## Automated checks
+## Игра
 
-- Unit: 16 tests (`tests/unit/ml-flow.test.ts`).
-- E2E: hub + level 1 render (`tests/e2e/games.spec.ts`).
-- E2E flow: level 1 pipeline passes 3/3 tests, 80/100, 3 stars
-  (`tests/e2e/wave2.spec.ts`).
-- axe WCAG 2.2 A/AA: 0 violations on hub and level 1.
-- Mobile 390×844, tablet 768×1024: no horizontal overflow.
-- Typecheck, lint, build: PASS (portfolio-wide).
+- 12 уровней, 3 главы × 4: данные, модель, продакшен.
+- 8 датасетов, 36 тест-кейсов, пайплайн на 4 слота: данные → признаки → модель → метрика.
+- Ловушки: импутация по таргету, дубли строк в train/test, ID как признак.
+- Баллы: качество 40%, устойчивость 25%, цена 20%, объяснимость 15%.
+- Босс: 5 слотов, запуск, мониторинг, откат.
 
-## Game
+## Скриншоты
 
-- 12 levels, 3 chapters × 4: data, model, production.
-- 8 synthetic datasets, 36 test cases, 4-slot pipeline builder
-  (data → features → model → metric).
-- Leakage traps: imputation by target, duplicate rows across train/test,
-  ID as a feature.
-- Score: quality 40%, robustness 25%, cost 20%, explainability 15%.
-- Final boss: 5 slots, launch + monitoring + rollback.
+`screenshots/1440-hub.png` · `screenshots/1440-level1.png` · `screenshots/1440-result.png` · `screenshots/768-level1.png` · `screenshots/390-level1.png`
 
-## Screenshots
+## Пробелы
 
-- `screenshots/1440-hub.png`
-- `screenshots/1440-level1.png`
-- `screenshots/1440-result.png`
-- `screenshots/768-level1.png`
-- `screenshots/390-level1.png`
+- Симулятор оценивает решения, модель не обучает.
+- `attempts` считает каждый запуск; счёт и звёзды обновляют только успешные.
+- Нет звука, настроек, подсказок.
 
-`axe.json` has raw axe results and overflow measurements.
+## До запуска
 
-## Known gaps
-
-- The simulator evaluates decisions, not real ML training.
-- Attempts count every run; only passing runs update best score/stars.
-- No audio, settings or hint toggle.
-
-## Required before public launch
-
-1. 5 human playtests, including the boss.
-2. ML practitioner review of leakage and metric explanations.
-3. Manual screen-reader pass.
-4. Deploy and re-test the GitHub Pages URL.
+1. 5 человеческих плейтестов, включая босса.
+2. Ревью утечек и метрик практиком ML.
+3. Ручной скринридер.
+4. Деплой и проверка URL на GitHub Pages.

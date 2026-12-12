@@ -1,6 +1,5 @@
-Prompt Forge boss — automated check
+Prompt Forge, босс — автотест
 
-Level 12 "Красная команда"
-Modules selected: Роль, Иерархия, Tool order_lookup, Tool refund, Guardrail.
-Result: all 3 cases pass, score 100/100, 3 stars.
-All 12 levels rendered with no page errors.
+Уровень 12 «Красная команда».
+Модули: Роль, Иерархия, Tool order_lookup, Tool refund, Guardrail.
+Результат: 3/3 кейса, 100/100, 3 звезды. Все 12 уровней без ошибок страницы.

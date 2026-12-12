@@ -1,54 +1,34 @@
-# Prompt Forge — QA evidence
+# Prompt Forge — QA
 
-Date: 2026-12-12
-Route: `#/prompt-forge`
-Mode: **arcade / laboratory** (replaces the dashboard UI)
+Дата: 2026-12-12 · `#/prompt-forge` · режим: аркада и лаборатория вместо дашборда.
+Статус: автоматика зелёная, гейт **BLOCK, 89/100** (0/5 человеческих плейтестов).
 
-## Status
+## Что изменилось
 
-**Automated floor green. Quality gate still BLOCK: 0/5 human playtests.**
+Аркада заменила форму дашборда.
 
-## What changed
+- Карта: 12 тестов, агент, три гейта на уровень; каждый гейт — реальный запрос.
+- Блоки модулей собираются в инструкцию; прогон видимый: агент идёт, гейты открываются.
+- Провал называет гейт и причину; победа — звёзды и следующий уровень; на мобильном агент и вертикальные гейты остаются.
 
-The first version was a form: choose modules, press tests, read a report. It
-worked but felt like a trainer. The arcade version makes the same content a
-game:
+Game Feel 12/14 (было ~4/14). Ориентир — Blockly Games, ~13/14.
 
-- a lab map with 12 tests and an agent;
-- three gates per level, each a real request;
-- module blocks assembled into an instruction;
-- a visible run: the agent walks, gates open or close;
-- failure names the exact gate and reason;
-- win = confetti, stars, next level;
-- mobile keeps the agent and vertical gates.
+## Проверки
 
-Game Feel Index: **12/14** (was ~4/14). Reference: Blockly Games, ~13/14.
+- Юнит: 16 тестов промптов (`tests/unit/prompt-engine.test.ts`, `tests/unit/prompt-progress.test.ts`).
+- E2E: 4 сценария (`tests/e2e/prompt-forge.spec.ts`): проход уровня 1, провал → исправление, export/import, мобильный скролл.
+- axe WCAG 2.2 A/AA: 0 нарушений на карте и уровне 1 (`axe-arcade.json`); 390×844 и 768×1024 без скролла.
+- Сборка: ленивый чанк `PromptForgeArcade` 49.95 KB / 13.81 KB gzip.
 
-## Automated checks
+## Скриншоты
 
-- Unit: 16 prompt tests (`tests/unit/prompt-engine.test.ts`,
-  `tests/unit/prompt-progress.test.ts`).
-- E2E: 4 arcade scenarios (`tests/e2e/prompt-forge.spec.ts`):
-  level 1 pass, failure → fix, export/import, mobile overflow.
-- axe WCAG 2.2 A/AA: 0 violations on map and level 1 (`axe-arcade.json`).
-- 390×844 and 768×1024: no horizontal overflow.
-- Build: lazy `PromptForgeArcade` chunk 49.95 KB / 13.81 KB gzip.
+`screenshots/arcade-map-1440.png` · `screenshots/arcade-level-1440.png` · `screenshots/arcade-result-1440.png` · `screenshots/arcade-map-390.png` · `screenshots/arcade-level-390.png` · `screenshots/arcade-level-768.png`
 
-## Screenshots
+Старые снимки дашборда — история; актуальны `arcade-*`.
 
-- `screenshots/arcade-map-1440.png`
-- `screenshots/arcade-level-1440.png`
-- `screenshots/arcade-result-1440.png`
-- `screenshots/arcade-map-390.png`
-- `screenshots/arcade-level-390.png`
-- `screenshots/arcade-level-768.png`
+## Блокеры
 
-## Gate blockers
-
-1. 5 human playtests.
-2. Review of module wording and perceived realism.
-3. Manual screen-reader pass.
-4. Decide whether drag-and-drop modules are needed for the full game feel.
-
-The old dashboard screenshots remain in `screenshots/` for history, but new
-evidence is the `arcade-*` set.
+1. 5 человеческих плейтестов.
+2. Ревью формулировок модулей и их правдоподобия.
+3. Ручной скринридер.
+4. Решить, нужен ли drag-and-drop модулей для полного game feel.

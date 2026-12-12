@@ -27,8 +27,5 @@ node .opencode/skills/game-quality-gate/scripts/check-evidence.mjs qa/evidence/<
 
 Rules:
 
-- No screenshots → no approval.
-- No 5 playtests → no approval.
-- No axe + keyboard pass → no approval.
-- No JSON export/import round-trip → no approval.
+- Approval needs screenshots, 5 playtests, axe + keyboard pass, and a JSON export/import round-trip.
 - Do not edit evidence to pass the script; fix the game.

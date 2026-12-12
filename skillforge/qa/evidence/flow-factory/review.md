@@ -1,53 +1,34 @@
-# Flow Factory — QA evidence
+# Flow Factory — QA
 
-Date: 2026-12-12
-Route: `#/games/flow-factory`
+Дата: 2026-12-12 · `#/games/flow-factory`
+Статус: автоматика зелёная, гейт не открыт (0/5).
 
-## Status
+## Проверки
 
-**Automated floor green. Quality gate not opened: 0/5 playtests.**
+- Юнит: 23 (`tests/unit/flow-factory.test.ts`); E2E хаб и уровень 1 (`tests/e2e/games.spec.ts`).
+- Смена 1 переживает событие поставщика: 97/100, 3 звезды (`tests/e2e/wave2.spec.ts`).
+- axe 0 (WCAG 2.2 A/AA, `axe.json`); 390×844 и 768×1024 без скролла; typecheck, lint, build PASS.
 
-## Automated checks
+## Игра
 
-- Unit: 23 tests (`tests/unit/flow-factory.test.ts`).
-- E2E: hub + level 1 render (`tests/e2e/games.spec.ts`).
-- E2E flow: level 1 shift survives the supplier event, 97/100, 3 stars
-  (`tests/e2e/wave2.spec.ts`).
-- axe WCAG 2.2 A/AA: 0 violations on hub and level 1.
-- Mobile 390×844, tablet 768×1024: no horizontal overflow.
-- Typecheck, lint, build: PASS (portfolio-wide).
+- 12 миссий, 3 главы × 4: линия, отказ, масштаб.
+- Фиксированная карта: 4 станции, 8 ресурсов, 20 событий; решения — станки, буферы, персонал, энергия, реакция.
+- Симуляция по 60-минутным тикам: пропускная способность, WIP, загрузка, очередь, энергия, брак.
+- Цели: пропускная способность, цена, брак, потери на событиях, WIP; босс «Мегафабрика»: 4–5 решений.
 
-## Game
+## Скриншоты
 
-- 12 missions, 3 chapters × 4: line, failure, scale.
-- Fixed factory map with 4 stations; 8 resources, 20 events.
-- Decisions: machines, buffers, staffing, energy, event reactions.
-- Deterministic 60-minute tick simulation: throughput, WIP, utilization,
-  queue, energy cost, scrap.
-- Targets: throughput, cost, scrap, event losses, WIP.
-- Final boss «Мегафабрика»: 4–5 decisions.
+`screenshots/1440-hub.png` · `screenshots/1440-level1.png` · `screenshots/1440-result.png` · `screenshots/768-level1.png` · `screenshots/390-level1.png`
 
-## Screenshots
+## Пробелы
 
-- `screenshots/1440-hub.png`
-- `screenshots/1440-level1.png`
-- `screenshots/1440-result.png`
-- `screenshots/768-level1.png`
-- `screenshots/390-level1.png`
+- Прогрев 12 тиков: первая минута идёт после прогрева; брак — итоговый выход, не по операциям.
+- Потери на событиях — изолированные повторы, события разнесены; материалы — через пропускную способность станций, без склада.
+- Нет звука, настроек, подсказок.
 
-`axe.json` has raw axe results and overflow measurements.
+## До запуска
 
-## Known gaps
-
-- 12-tick warm-up: the first measured minute starts after the line is warm.
-- Scrap is a final yield, not per-operation.
-- Event losses use isolated single-event replays; levels keep events apart.
-- Materials are modelled through station throughput, not a separate inventory.
-- No audio, settings or hint toggle.
-
-## Required before public launch
-
-1. 5 human playtests, including the boss.
-2. Production/logistics reviewer for queueing and cost assumptions.
-3. Manual screen-reader pass.
-4. Deploy and re-test the GitHub Pages URL.
+1. 5 человеческих плейтестов, включая босса.
+2. Ревью очередей и цены производственным или логистическим специалистом.
+3. Ручной скринридер.
+4. Деплой и проверка URL на GitHub Pages.

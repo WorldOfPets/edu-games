@@ -1,21 +1,7 @@
-Prompt Forge export/import — automated evidence
+Prompt Forge, export/import — автоматика
 
-Playwright test: "exports and re-imports prompt progress"
-Source: tests/e2e/prompt-forge.spec.ts
+Playwright «exports and re-imports prompt progress» (`tests/e2e/prompt-forge.spec.ts`).
+1. Пройти уровень 1. 2. Экспорт JSON. 3. Очистить localStorage. 4. Перезагрузка: 0/12. 5. Импорт файла. 6. Merge. 7. Проверка: 1/12.
+Результат: PASS (`e2e.txt`).
 
-Flow:
-  1. Complete level 1.
-  2. Export JSON via the top bar.
-  3. Clear localStorage.
-  4. Reload and confirm 0/12.
-  5. Import the downloaded file.
-  6. Merge.
-  7. Confirm 1/12.
-
-Result: PASS (see e2e.txt).
-
-Unit coverage:
-  - UTF-8 BOM accepted.
-  - unsupported schema rejected.
-  - broken JSON rejected.
-  - merge keeps best stars/score.
+Юнит: BOM UTF-8 принят; неподдерживаемая схема и битый JSON отклонены; merge сохраняет лучшие звёзды и счёт.

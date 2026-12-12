@@ -1,27 +1,18 @@
-# Anti-slop review — Signal / Noise
+# Анти-слоп — Signal / Noise
 
-Date: 2026-12-12
-Reviewer: implementation pass
+Дата: 2026-12-12 · Ревьюер: проход реализации
+Оценка: **2/10, проходит.**
 
-## Score: 2/10 (pass)
-
-| Area | Result |
+| Зона | Что проверено |
 | --- | --- |
-| Copy | Concrete cases; no generic AI throat-clearing. Hero is editorial, not a template. |
-| UI | Warm paper/dark shell, terracotta action, mono labels; no purple gradient, glass, blobs, emoji icons, or three-card marketing wall. |
-| Game | Real decisions with a 3-check budget; checks reveal evidence; wrong diagnosis explains the contradiction. Not a quiz with stars. |
-| Code | Strict TS, no `any`, no console logs; tests cover scoring, progress, levels; E2E covers level flow, reload, export/import, mobile overflow. |
-| Evidence | Rendered screenshots at 390/768/1440; axe 0 violations; real E2E output. |
+| Текст | Конкретные кейсы, без разгона; заголовок редакторский. |
+| Интерфейс | Бумага и тёмная оболочка, терракота, моно-подписи. Без фиолетового градиента, стекла, блобов, эмодзи-иконок, трёх карточек. |
+| Игра | Бюджет 3 проверок, улики, противоречие при ошибке. Не квиз. |
+| Код | Строгий TS, без `any` и console; тесты на скоринг, прогресс, уровни; E2E на поток, перезагрузку, export/import, скролл. |
+| Доказательства | Рендеры 390/768/1440, axe 0, вывод E2E. |
 
-## Notes
+- «Данные не врут. Люди — да.» подтверждён кейсами, это не «раскрой потенциал».
+- Часть делений графика округлена до тысяч; единица в заголовке.
+- Босс добавляет решение, не абзац.
 
-- The hero line «Данные не врут. Люди — да.» is intentionally sharp. It is
-  specific to the game's subject and is backed by the cases; it is not generic
-  "unlock your potential" copy.
-- Some chart ticks use rounded thousands; the chart title carries the unit.
-- The final boss adds a follow-up decision rather than more text.
-
-## Verdict
-
-No structural slop found. Keep the quality gate blocked only for missing
-external playtests, not for content/UI slop.
+Структурного слопа нет. Гейт держат внешние плейтесты, не текст.

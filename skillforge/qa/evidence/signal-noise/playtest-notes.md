@@ -1,40 +1,29 @@
-# Playtest notes — Signal / Noise
+# Плейтесты — Signal / Noise
 
-Date: 2026-12-12
+Дата: 2026-12-12
 
-## Method
+## Метод
 
-Five **AI-assisted scripted persona sessions**, not human participants. They ran
-the real UI through Playwright with different viewports and behavior. They
-validate flow, scoring, unlock, mobile layout, and error recovery. They do **not**
-measure human comprehension, reading time, or emotional response.
+5 **AI-сессий по скриптовым персонам**, не люди: реальный интерфейс через Playwright, разные вьюпорты. Проверены поток, скоринг, разблокировка, мобильная вёрстка, восстановление после ошибки; понимание, время чтения и эмоции не измеряются. Метрики: `playtest-metrics.json`.
 
-Raw metrics: `playtest-metrics.json`.
+## Сессии
 
-## Sessions
-
-| # | Persona | Viewport | Levels | Result | Observation |
+| # | Персона | Вьюпорт | Уровни | Результат | Наблюдение |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Efficient analyst | 1440 | 1–3 | 3/3/3 stars, 90 each | Relevant checks; clean progression. |
-| 2 | Mobile user | 390 | 1–3 | 3/3/3 stars, 90 each | No horizontal overflow; mobile bars readable. |
-| 3 | Learner who errs | 1440 | 1–2 | wrong diagnosis → 0; retry 90 | Error feedback names the contradiction; retry resets checks. |
-| 4 | Skeptic | 1440 | 1 | 2 stars, 70 | One irrelevant check visibly lowers the score. |
-| 5 | Novice | 1440 | 1 | 1 star, 60 | A plausible distractor produces 1 star; feedback explains the rule, but a human hint test is still needed. |
+| 1 | Аналитик | 1440 | 1–3 | 3/3/3 звезды, 90 | Нужные проверки. |
+| 2 | Мобильный игрок | 390 | 1–3 | 3/3/3 звезды, 90 | Нет скролла, столбики читаются. |
+| 3 | Ошибающийся | 1440 | 1–2 | неверный диагноз → 0; повтор 90 | Фидбек называет противоречие. |
+| 4 | Скептик | 1440 | 1 | 2 звезды, 70 | Лишняя проверка снижает счёт. |
+| 5 | Новичок | 1440 | 1 | 1 звезда, 60 | Дистрактор даёт 1 звезду; правило объяснено. |
 
-## Findings
+## Что видно
 
-- The 3-check budget creates a real trade-off; irrelevant checks reduce the score.
-- Wrong diagnosis is recoverable and explains *why* the conclusion contradicts the data.
-- The final boss follow-up adds a decision, not just more text.
-- Mobile chart bars are readable; data table remains available.
-- The first-run experience is fast in automation, but **human time-to-first-decision is not measured**.
+- Бюджет 3 проверок — выбор; лишняя проверка снижает счёт.
+- Неверный диагноз исправим и объясняет противоречие.
+- Босс добавляет решение, не текст; мобильные столбики читаются.
+- Время до первого решения у человека **не измерено**.
+- Подсказка не проверена человеком.
 
-## Remaining human checks
+## Остаётся людям
 
-- 5 human playtests with think-aloud notes (recommended before public launch).
-- Screen-reader manual pass.
-- LCP/CLS/INP on a mid-tier device.
-- Actual GitHub Pages URL test.
-
-The internal gate may pass on the automated evidence, but public launch should
-wait for the human checks above.
+5 человеческих плейтестов с «думай вслух», ручной скринридер, LCP/CLS/INP, реальный URL на GitHub Pages. Публичный запуск — после них.

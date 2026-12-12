@@ -1,47 +1,35 @@
-# Data Detective — QA evidence
+# Data Detective — QA
 
-Date: 2026-12-12
-Route: `#/games/data-detective`
+Дата: 2026-12-12 · `#/games/data-detective`
+Статус: автоматика зелёная, гейт не открыт (0/5).
 
-## Status
+## Проверки
 
-**Automated floor green. Quality gate not opened: 0/5 playtests.**
+- Юнит: 37 (`tests/unit/data-detective.test.ts`); E2E хаб и уровень 1 (`tests/e2e/games.spec.ts`).
+- axe 0 (WCAG 2.2 A/AA, `axe.json`); 390×844 и 768×1024 без переполнения; typecheck, lint, build PASS.
 
-## Automated checks
+## Игра
 
-- Unit: 37 tests (`tests/unit/data-detective.test.ts`).
-- E2E: hub + level 1 render, no page errors (`tests/e2e/games.spec.ts`).
-- axe WCAG 2.2 A/AA: 0 violations on hub and level 1.
-- Mobile 390×844, tablet 768×1024: no page overflow.
-- Typecheck, lint, build: PASS.
+- 12 уровней, 3 главы × 4 + судебный босс.
+- Вымышленные 3 базы (41, 33, 40 строк), по 4–5 таблиц.
+- SQL: SELECT, агрегаты, INNER/LEFT JOIN, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT.
+- Грязь: NULL, дубли ключей заказа, смешанные даты, выбросы, устаревшие логи.
+- Баллы: проверки 45, доказательства 15, досье 40; ложное обвинение закрывает дело.
+- localStorage `skillforge.data-detective.v1`, JSON merge/replace, 11 достижений.
 
-## Game
+## Скриншоты
 
-- 12 levels, 3 chapters × 4 + court boss.
-- 3 fictional databases (41, 33, 40 rows), 4–5 tables each.
-- Query builder over a deterministic SQL subset: SELECT, aggregates,
-  INNER/LEFT JOIN, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT.
-- Dirty data: NULLs, duplicate order keys, mixed dates, outliers, stale logs.
-- Scoring: checks 45, evidence 15, dossier 40; false accusation blocks the case.
-- localStorage `skillforge.data-detective.v1`, JSON merge/replace, 11 achievements.
+`screenshots/1440-hub.png` · `screenshots/1440-level1.png` · `screenshots/768-level1.png` · `screenshots/390-level1.png`
 
-## Screenshots
+## Пробелы
 
-- `screenshots/1440-hub.png`
-- `screenshots/1440-level1.png`
-- `screenshots/768-level1.png`
-- `screenshots/390-level1.png`
+- Подмножество без OR, алиасов, CASE, CTE, union, подзапросов.
+- Черновик запроса и проверки не переживают перезагрузку.
+- LEFT JOIN и LIKE есть, но проверки их не требуют; Game Feel 6/14 — верстак, не детективная игра.
 
-## Known gaps
+## До запуска
 
-- Teaching SQL subset only: no OR, aliases, CASE, CTEs, unions, nested subqueries.
-- In-level query draft and solved checks are not persisted across reload.
-- LEFT JOIN and LIKE are available but not required by authored checks.
-- Game Feel 6/14: it is a workbench, not yet a detective game.
-
-## Required before public launch
-
-1. 5 human playtests.
-2. SQL practitioner review of the subset and errors.
-3. Game-feel pass: schema as a map, queries as blocks, evidence as objects.
-4. Manual screen-reader pass.
+1. 5 человеческих плейтестов.
+2. Ревью SQL-подмножества и ошибок практиком.
+3. Game feel: схема как карта, запросы как блоки, улики как предметы.
+4. Ручной скринридер.

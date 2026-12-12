@@ -1,17 +1,14 @@
-GitHub Pages deployment — 2026-12-12
+GitHub Pages, деплой — 2026-12-12
 
 URL: https://worldofpets.github.io/edu-games/
-Route: https://worldofpets.github.io/edu-games/#/
-
-Build: VITE_BASE=/edu-games/ npm run build
+Маршрут: https://worldofpets.github.io/edu-games/#/
+Сборка: VITE_BASE=/edu-games/ npm run build
 Workflow: .github/workflows/deploy.yml
-Result: Deploy SkillForge — success.
+Результат: Deploy SkillForge — success.
 
-Checked live:
-  - page loads with no page errors;
-  - title Signal / Noise — SkillForge;
-  - hero and level map render;
-  - CSS/JS/favicon return 200;
-  - no 4xx/5xx.
+Проверено вживую:
+  - страница без ошибок, title Signal / Noise — SkillForge;
+  - заголовок и карта уровней рендерятся;
+  - CSS/JS/favicon отдают 200, 4xx/5xx нет.
 
-Full five-route check: ../deploy-live.txt.
+Пять маршрутов: `../deploy-live.txt`.

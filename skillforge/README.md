@@ -1,7 +1,6 @@
 # SkillForge app
 
-Vite + React + TypeScript приложение с одиннадцатью бесплатными статическими играми.
-Один hash-роутер, общие токены, отдельный прогресс и JSON у каждой игры.
+Vite + React + TypeScript: 11 бесплатных статических игр, 132 уровня. Один hash-роутер, общие токены, у каждой игры свой прогресс и JSON.
 
 | Игра | Маршрут | Прогресс |
 | --- | --- | --- |
@@ -24,19 +23,18 @@ npm install
 npm run dev
 ```
 
-Открой `http://localhost:5173`. Vite обслуживает hash-маршруты без серверного
-fallback, поэтому приложение совместимо с GitHub Pages.
+`http://localhost:5173`. Hash-маршруты не требуют серверного fallback, поэтому приложение работает на GitHub Pages.
 
 ## Структура
 
 ```text
 src/
-  App.tsx           # ленивый выбор игры по hash + title
+  App.tsx           # hash → игра + title
   index.css         # токены, общие компоненты, responsive
   levels.ts         # Signal / Noise
   progress.ts
   scoring.ts
-  prompt-forge/     # Prompt Forge
+  prompt-forge/
   games/
     zero-day/
     archipelago/
@@ -49,8 +47,7 @@ src/
     crisis-bridge/
 ```
 
-Каждая игра — самостоятельный модуль с `GameApp.tsx`, `levels.ts`, `engine.ts`,
-`progress.ts`, `types.ts`, `styles.css`. Контракт: `src/games/README.md`.
+Игра — модуль с `GameApp.tsx`, `levels.ts`, `engine.ts`, `progress.ts`, `types.ts`, `styles.css`. Контракт: `src/games/README.md`.
 
 ## Проверки
 
@@ -62,7 +59,7 @@ npm run test:e2e
 npm run build
 ```
 
-Сейчас: **235 unit-тестов** (14 файлов) и **21 E2E** на одиннадцать игр.
+**236 unit-тестов** (14 файлов), **21 E2E** на 11 игр.
 
 E2E использует установленный Chrome. На Linux/CI:
 
@@ -77,16 +74,15 @@ PLAYWRIGHT_BROWSER=chromium npm run test:e2e
 VITE_BASE=/edu-games/ npm run build
 ```
 
-Основной workflow лежит в корне репозитория: `../.github/workflows/deploy.yml`.
-Он собирает этот каталог и публикует `dist` через GitHub Pages.
+Workflow `../.github/workflows/deploy.yml` собирает каталог и публикует `dist` через GitHub Pages.
 
 ## JSON-прогресс
 
-- Каждая игра пишет свой срез в `localStorage`.
-- Экспорт доступен на карте уровней.
+- Каждая игра пишет срез в `localStorage`.
+- Экспорт — на карте уровней.
 - Импорт: BOM, проверка схемы, `Слить` или `Заменить`.
-- Merge сохраняет лучшие звёзды/счёт и не откатывает unlock.
-- Общая схема: `../progress.schema.json`.
+- Merge: лучшие звёзды/счёт, unlock не откатывается.
+- Схема: `../progress.schema.json`.
 
 ## Quality gate
 
@@ -95,10 +91,8 @@ node ../.opencode/skills/game-quality-gate/scripts/check-evidence.mjs qa/evidenc
 node ../.opencode/skills/game-quality-gate/scripts/check-evidence.mjs qa/evidence/prompt-forge/review.json
 ```
 
-- Signal / Noise: **SHIP WITH CAVEATS** (92/100, anti-slop 2/10) на 5 AI-assisted
-  persona-сессиях.
+- Signal / Noise: **SHIP WITH CAVEATS** (92/100, anti-slop 2/10), 5 AI-assisted persona-сессий.
 - Prompt Forge: **BLOCK** до 5 плейтестов.
-- Zero Day, Archipelago, Product Pulse, ML Flow, Legacy Maze, Flow Factory,
-  Data Detective, Bridge the Gap, Crisis Bridge: automated floor green, гейт не открыт.
+- Остальные девять: automated floor green, гейт не открыт.
 
 Подробности: `../docs/QUALITY.md`.

@@ -3,27 +3,30 @@
 ## Стек
 
 - Vite 8, React 19, TypeScript strict.
-- Без роутер-библиотеки: hash-маршруты, потому что GitHub Pages не умеет SPA-fallback.
-- Без состояния на сервере: `localStorage` + JSON-файл.
-- CSS: общие токены в `skillforge/src/index.css`, scoped-стили внутри каждой игры.
+- Hash-маршруты: у GitHub Pages нет SPA-fallback.
+- Серверного состояния нет: `localStorage` и JSON.
+- Токены — в `skillforge/src/index.css`, стили игр scoped.
 
 ## Маршруты
 
-| Маршрут | Компонент | Загрузка |
-| --- | --- | --- |
-| `#/` | `SignalApp` | сразу |
-| `#/prompt-forge` | `PromptForgeApp` | lazy |
-| `#/prompt-forge/play/:id` | `PromptForgeApp` | lazy |
-| `#/games/zero-day` | `ZeroDayApp` | lazy |
-| `#/games/archipelago` | `ArchipelagoApp` | lazy |
-| `#/games/product-pulse` | `ProductPulseApp` | lazy |
+| Маршрут | Компонент |
+| --- | --- |
+| `#/` | `SignalApp` |
+| `#/prompt-forge` | `PromptForgeApp` |
+| `#/prompt-forge/play/:id` | `PromptForgeApp` |
+| `#/games/zero-day` | `ZeroDayApp` |
+| `#/games/archipelago` | `ArchipelagoApp` |
+| `#/games/product-pulse` | `ProductPulseApp` |
+| `#/games/ml-flow` | `MlFlowApp` |
+| `#/games/legacy-maze` | `LegacyMazeApp` |
+| `#/games/flow-factory` | `FlowFactoryApp` |
+| `#/games/data-detective` | `DataDetectiveApp` |
+| `#/games/bridge-the-gap` | `BridgeTheGapApp` |
+| `#/games/crisis-bridge` | `CrisisBridgeApp` |
 
-`RootApp` в `src/App.tsx` слушает `hashchange`, выбирает игру по префиксу и меняет
-`document.title`. Каждая игра сама разбирает свой hash на hub/level. Поэтому переход
-`play/1 → play/2` не размонтирует игру и не теряет состояние забега.
+`RootApp` в `src/App.tsx` слушает `hashchange`, выбирает игру по префиксу и меняет `document.title`. Игры сами разбирают hash на hub/level: `play/1 → play/2` не размонтирует игру и не теряет забег.
 
-Lazy-загрузка держит стартовый бандл небольшим: Signal / Noise грузится сразу, остальные
-игры — отдельными JS/CSS-чанками при первом переходе.
+Signal / Noise грузится сразу, остальные — lazy JS/CSS-чанками.
 
 ## Контракт игрового модуля
 
@@ -37,18 +40,16 @@ src/games/<slug>/
   styles.css    # классы с префиксом игры
 ```
 
-Правила:
-
-1. `GameApp` не принимает обязательных props и не импортирует чужие игры.
-2. Движок детерминирован: одинаковый ввод → одинаковый результат.
-3. Прогресс — отдельный ключ `skillforge.<slug>.v1`.
-4. Экспорт содержит `schemaVersion`, `app`, `exportedAt`, `player`, `games`.
-5. Импорт принимает BOM, проверяет схему, умеет merge и replace.
-6. Никаких сетевых вызовов, API-ключей и PII.
+1. `GameApp` без обязательных props, чужие игры не импортирует.
+2. Движок детерминирован: одинаковый ввод даёт одинаковый результат.
+3. Прогресс — ключ `skillforge.<slug>.v1`.
+4. Экспорт: `schemaVersion`, `app`, `exportedAt`, `player`, `games`.
+5. Импорт: BOM, проверка схемы, merge или replace.
+6. Без сетевых вызовов, API-ключей и PII.
 
 ## Прогресс и JSON
 
-Общая схема: `progress.schema.json`.
+Схема: `progress.schema.json`.
 
 ```json
 {
@@ -68,17 +69,15 @@ src/games/<slug>/
 }
 ```
 
-Merge сохраняет лучшие звёзды и лучший счёт, объединяет достижения и не откатывает
-разблокированные уровни. Неизвестная `schemaVersion` отклоняется с понятной ошибкой.
+Merge: лучшие звёзды и счёт, достижения вместе, unlock не откатывается. Неизвестная `schemaVersion` — ошибка.
 
 ## Доступность
 
-- Семантические `main`, `section`, `h1–h3`, `button`.
+- Семантика: `main`, `section`, `h1–h3`, `button`.
 - Видимый focus ring, `aria-pressed` для выбора, `aria-live` для результатов.
 - Контраст проверяется axe-core на каждом релизе.
 - `prefers-reduced-motion` отключает transitions/animations.
-- Мобильная раскладка проверяется на 390×844; карты и таблицы перестраиваются, а не
-  скроллятся по горизонтали.
+- 390×844: карты и таблицы перестраиваются, без горизонтального скролла.
 
 ## Сборка и деплой
 
@@ -87,6 +86,4 @@ cd skillforge
 VITE_BASE=/edu-games/ npm run build
 ```
 
-Workflow `.github/workflows/deploy.yml` собирает `skillforge/`, гоняет typecheck, lint,
-unit, E2E и build, затем публикует `skillforge/dist` через GitHub Pages Actions.
-Base path берётся из имени репозитория.
+`.github/workflows/deploy.yml`: typecheck, lint, unit, E2E, build, затем публикация `skillforge/dist` через GitHub Pages Actions. Base path — из имени репозитория.

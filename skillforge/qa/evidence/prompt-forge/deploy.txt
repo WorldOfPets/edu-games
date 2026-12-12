@@ -1,11 +1,8 @@
-﻿Live GitHub Pages verification — 2026-12-12
+GitHub Pages, проверка вживую — 2026-12-12
 
 URL: https://worldofpets.github.io/edu-games/#/prompt-forge
-
-Arcade UI deployed in commit 0f563c0:
-  - map loads with agent and 12 tests;
-  - level 1 opens;
-  - modules role/context/format pass all three gates;
-  - result "Чисто!" renders;
-  - no page errors, no 4xx;
-  - axe 0 on map and level 1 (local evidence).
+Коммит 0f563c0, аркада:
+  - карта с агентом и 12 тестами, уровень 1 открывается;
+  - role/context/format проходят три гейта, результат «Чисто!»;
+  - ошибок страницы и 4xx нет;
+  - axe 0 на карте и уровне 1 (локальные данные).
