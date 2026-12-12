@@ -1,4 +1,13 @@
 {
-  "url": "http://127.0.0.1:5199/#/prompt-forge/play/1",
-  "violations": []
+  "map": [],
+  "level": [],
+  "mobile": {
+    "vw": 390,
+    "sw": 390
+  },
+  "tablet": {
+    "vw": 768,
+    "sw": 768
+  },
+  "errors": []
 }

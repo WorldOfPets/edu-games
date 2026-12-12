@@ -6,7 +6,7 @@ Vite + React + TypeScript приложение с восемью бесплат�
 | Игра | Маршрут | Прогресс |
 | --- | --- | --- |
 | Signal / Noise | `#/` | `skillforge.progress.v1` |
-| Prompt Forge | `#/prompt-forge` | `skillforge.prompt-forge.v1` |
+| Prompt Forge (arcade) | `#/prompt-forge` | `skillforge.prompt-forge.v1` |
 | Zero Day: Office | `#/games/zero-day` | `skillforge.zero-day.v1` |
 | Archipelago | `#/games/archipelago` | `skillforge.archipelago.v1` |
 | Product Pulse | `#/games/product-pulse` | `skillforge.product-pulse.v1` |

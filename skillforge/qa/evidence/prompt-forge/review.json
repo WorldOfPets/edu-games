@@ -1,7 +1,7 @@
 {
   "game": "prompt-forge",
   "commit": "local-working-tree",
-  "previewUrl": "http://127.0.0.1:5199/#/prompt-forge",
+  "previewUrl": "https://worldofpets.github.io/edu-games/#/prompt-forge",
   "scores": {
     "learning": 17,
     "loop": 16,
@@ -18,8 +18,7 @@
   "requiredFixes": [
     "Run 5 playtests on levels 1-3",
     "Human review of prompt module wording",
-    "Manual screen-reader pass",
-    "Deploy and test the GitHub Pages URL"
+    "Manual screen-reader pass"
   ],
   "evidence": {
     "screenshots": [
@@ -32,5 +31,5 @@
     "jsonRoundTrip": true,
     "keyboardOnly": true
   },
-  "notes": "MVP implemented; automated floor green. Gate remains BLOCK until playtests and human review."
+  "notes": "Arcade redesign: lab map, agent, three gates, run animation, failure reasons. Game Feel 12/14. Gate remains BLOCK until 5 human playtests and wording review."
 }

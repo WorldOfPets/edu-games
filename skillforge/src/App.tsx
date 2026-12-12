@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import type { ChartData, Level, Progress, ScoreResult } from './types'
 
-const PromptForgeApp = lazy(() => import('./prompt-forge/PromptForgeApp'))
+const PromptForgeArcade = lazy(() => import('./prompt-forge/PromptForgeArcade'))
 const ZeroDayApp = lazy(() => import('./games/zero-day/GameApp'))
 const ArchipelagoApp = lazy(() => import('./games/archipelago/GameApp'))
 const ProductPulseApp = lazy(() => import('./games/product-pulse/GameApp'))
@@ -1271,7 +1271,7 @@ function RootApp() {
   }, [hash])
 
   const game = hash.startsWith('#/prompt-forge')
-    ? <PromptForgeApp />
+    ? <PromptForgeArcade />
     : hash.startsWith('#/games/zero-day')
       ? <ZeroDayApp />
       : hash.startsWith('#/games/archipelago')

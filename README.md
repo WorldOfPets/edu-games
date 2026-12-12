@@ -23,7 +23,7 @@
 | Игра | Навык | Что делаешь | Маршрут |
 | --- | --- | --- | --- |
 | **Signal / Noise** | Data literacy | Отделяешь сигнал от шума в метриках, ищешь искажения, защищаешь диагноз перед советом директоров | `#/` |
-| **Prompt Forge** | AI / промпты | Собираешь промпт и агента из модулей: роль, контекст, tools, RAG, guardrails, red team | `#/prompt-forge` |
+| **Prompt Forge** | AI / промпты | Собираешь агента из модулей и проводишь его через три ворот: роль, контекст, tools, RAG, guardrails, red team | `#/prompt-forge` |
 | **Zero Day: Office** | ИБ / инциденты | Ведёшь 12 инцидентов в ролях SOC, инженера, юриста и коммуникаций: фишинг, шифровальщик, 152-ФЗ | `#/games/zero-day` |
 | **Archipelago** | Архитектура / cloud | Проектируешь сервис, переживаешь скачок трафика и отказ зоны, держишь SLA и бюджет | `#/games/archipelago` |
 | **Product Pulse** | Продукт / метрики | Ведёшь продукт от интервью до совета директоров: MVP, A/B, retention, CAC/LTV | `#/games/product-pulse` |
@@ -179,6 +179,7 @@ src/games/<slug>/
 - [ ] Learning Loop
 
 Оценка завершённости и приоритеты: [`TODO.md`](TODO.md).
+Аудит «тренажёр → игра» и редизайн: [`GAME-DESIGN.md`](GAME-DESIGN.md).
 
 Полный план: [`it-skills-games-production-plan.html`](it-skills-games-production-plan.html).
 Реестр: [`games.registry.json`](games.registry.json). Ближайшие задачи:

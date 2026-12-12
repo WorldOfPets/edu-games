@@ -96,7 +96,9 @@
       },
       "implemented": true,
       "qualityGate": "SHIP WITH CAVEATS",
-      "qualityScore": 92
+      "qualityScore": 92,
+      "gameFeel": 4,
+      "gameFeelTarget": 10
     },
     {
       "id": "prompt-forge",
@@ -117,7 +119,9 @@
       },
       "implemented": true,
       "qualityGate": "BLOCK",
-      "qualityScore": 89
+      "qualityScore": 89,
+      "gameFeel": 12,
+      "gameFeelTarget": 10
     },
     {
       "id": "zero-day-office",
@@ -141,7 +145,9 @@
         "learning": "secondary"
       },
       "implemented": true,
-      "qualityGate": "automated-green"
+      "qualityGate": "automated-green",
+      "gameFeel": 5,
+      "gameFeelTarget": 10
     },
     {
       "id": "archipelago",
@@ -164,7 +170,9 @@
         "learning": "secondary"
       },
       "implemented": true,
-      "qualityGate": "automated-green"
+      "qualityGate": "automated-green",
+      "gameFeel": 7,
+      "gameFeelTarget": 10
     },
     {
       "id": "legacy-maze",
@@ -190,7 +198,9 @@
         "learning": "secondary"
       },
       "implemented": true,
-      "qualityGate": "automated-green"
+      "qualityGate": "automated-green",
+      "gameFeel": 5,
+      "gameFeelTarget": 10
     },
     {
       "id": "ml-flow",
@@ -209,7 +219,9 @@
         "learning": "secondary"
       },
       "implemented": true,
-      "qualityGate": "automated-green"
+      "qualityGate": "automated-green",
+      "gameFeel": 6,
+      "gameFeelTarget": 10
     },
     {
       "id": "flow-factory",
@@ -229,7 +241,9 @@
         "learning": "secondary"
       },
       "implemented": true,
-      "qualityGate": "automated-green"
+      "qualityGate": "automated-green",
+      "gameFeel": 10,
+      "gameFeelTarget": 10
     },
     {
       "id": "data-detective",
@@ -248,7 +262,9 @@
         "regulation": "secondary",
         "domain": "primary",
         "learning": "secondary"
-      }
+      },
+      "gameFeel": 6,
+      "gameFeelTarget": 10
     },
     {
       "id": "product-pulse",
@@ -271,7 +287,9 @@
         "learning": "secondary"
       },
       "implemented": true,
-      "qualityGate": "automated-green"
+      "qualityGate": "automated-green",
+      "gameFeel": 4,
+      "gameFeelTarget": 10
     },
     {
       "id": "bridge-the-gap",
@@ -290,7 +308,9 @@
         "english": "primary",
         "domain": "primary",
         "learning": "secondary"
-      }
+      },
+      "gameFeel": 6,
+      "gameFeelTarget": 10
     },
     {
       "id": "crisis-bridge",
@@ -312,7 +332,9 @@
         "english": "secondary",
         "domain": "secondary",
         "learning": "secondary"
-      }
+      },
+      "gameFeel": 5,
+      "gameFeelTarget": 10
     },
     {
       "id": "comms-relay",
