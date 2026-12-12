@@ -1,15 +1,11 @@
-GitHub Pages deployment — 2026-12-12
+﻿Live GitHub Pages verification — 2026-12-12
 
 URL: https://worldofpets.github.io/edu-games/#/prompt-forge
 
-Build: VITE_BASE=/edu-games/ npm run build
-Workflow: .github/workflows/deploy.yml
-Result: Deploy SkillForge — success.
-
-Checked live:
-  - page loads with no page errors;
-  - title Prompt Forge — SkillForge;
-  - lazy PromptForgeApp chunk loads from /edu-games/assets/;
-  - no 4xx/5xx.
-
-Full five-route check: ../deploy-live.txt.
+Arcade UI deployed in commit 0f563c0:
+  - map loads with agent and 12 tests;
+  - level 1 opens;
+  - modules role/context/format pass all three gates;
+  - result "Чисто!" renders;
+  - no page errors, no 4xx;
+  - axe 0 on map and level 1 (local evidence).

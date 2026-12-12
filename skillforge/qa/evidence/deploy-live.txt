@@ -21,3 +21,8 @@ Second deploy (commit a107ea6), routes checked live:
 Base path: /edu-games/
 Lazy chunks load from /edu-games/assets/*.
 Pages build type: workflow.
+
+Third deploy (commit 0f563c0) — Prompt Forge arcade:
+  #/prompt-forge             map with agent, 0 errors, 0 4xx
+  level 1 run                three gates pass, result "Чисто!", 0 errors
+  Screenshot: prompt-forge/screenshots/arcade-live-1440.png
