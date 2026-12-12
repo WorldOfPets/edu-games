@@ -1,22 +1,17 @@
-GitHub Pages base simulation — 2026-12-12
+GitHub Pages deployment — 2026-12-12
 
-Build command:
-  GITHUB_ACTIONS=true npm run build
+URL: https://worldofpets.github.io/edu-games/
+Route: https://worldofpets.github.io/edu-games/#/
 
-Base path:
-  /skillforge/
+Build: VITE_BASE=/edu-games/ npm run build
+Workflow: .github/workflows/deploy.yml
+Result: Deploy SkillForge — success.
 
-Static serve:
-  python -m http.server 5200 --directory gh-test
-  http://127.0.0.1:5200/skillforge/
+Checked live:
+  - page loads with no page errors;
+  - title Signal / Noise — SkillForge;
+  - hero and level map render;
+  - CSS/JS/favicon return 200;
+  - no 4xx/5xx.
 
-Result:
-  - title loaded
-  - CSS 200
-  - JS 200
-  - favicon 200
-  - no 4xx/5xx
-  - no page errors
-  - "Начать дело" opened level 1
-
-Actual GitHub Pages deployment: pending repository/Pages setup.
+Full five-route check: ../deploy-live.txt.

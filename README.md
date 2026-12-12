@@ -11,6 +11,8 @@
 
 **5 игр играбельны · 12 уровней в каждой · 3 главы · финальный босс**
 
+**Играть:** [worldofpets.github.io/edu-games](https://worldofpets.github.io/edu-games/)
+
 [![Pages](https://img.shields.io/badge/GitHub%20Pages-static-0e6f6b)](https://worldofpets.github.io/edu-games/)
 [![Stack](https://img.shields.io/badge/Vite-React%2019%20%2B%20TypeScript-1d2a32)](skillforge/package.json)
 [![Accessibility](https://img.shields.io/badge/WCAG-2.2%20AA-3d6b4f)](docs/QUALITY.md)

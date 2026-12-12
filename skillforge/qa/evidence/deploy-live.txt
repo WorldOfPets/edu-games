@@ -1,0 +1,18 @@
+Live GitHub Pages verification — 2026-12-12
+
+URL: https://worldofpets.github.io/edu-games/
+
+Workflow:
+  Deploy SkillForge — success
+  https://github.com/WorldOfPets/edu-games/actions/runs/48989431684
+
+Routes checked in Chrome, 1440×1000:
+  #/                         Signal / Noise      title ok, h1 ok, 0 errors, 0 4xx
+  #/prompt-forge             Prompt Forge        title ok, h1 ok, 0 errors, 0 4xx
+  #/games/zero-day           Zero Day: Office    title ok, h1 ok, 0 errors, 0 4xx
+  #/games/archipelago        Archipelago         title ok, h1 ok, 0 errors, 0 4xx
+  #/games/product-pulse      Product Pulse       title ok, h1 ok, 0 errors, 0 4xx
+
+Base path: /edu-games/
+Lazy chunks load from /edu-games/assets/*.
+Pages build type: workflow.

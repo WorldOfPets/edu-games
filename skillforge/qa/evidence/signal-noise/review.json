@@ -1,7 +1,7 @@
 {
   "game": "signal-noise",
-  "commit": "local-working-tree",
-  "previewUrl": "http://127.0.0.1:5199/#/play/1",
+  "commit": "8ddf459",
+  "previewUrl": "https://worldofpets.github.io/edu-games/#/",
   "scores": {
     "learning": 18,
     "loop": 17,
@@ -16,8 +16,7 @@
   "requiredFixes": [
     "Run 5 human playtests before public launch",
     "Add a manual screen-reader pass",
-    "Measure LCP/CLS/INP on a mid-tier device",
-    "Deploy to GitHub Pages and re-test the deployed URL"
+    "Measure LCP/CLS/INP on a mid-tier device"
   ],
   "evidence": {
     "screenshots": [
@@ -30,5 +29,5 @@
     "jsonRoundTrip": true,
     "keyboardOnly": true
   },
-  "notes": "Internal gate: 5 AI-assisted persona sessions, not human participants. Automated floor green; public launch still needs human playtests, manual screen-reader pass, performance measurement, and a deployed URL check."
+  "notes": "Internal gate: 5 AI-assisted persona sessions, not human participants. Deployed to GitHub Pages and re-checked on 2026-12-12; public launch still needs human playtests, manual screen-reader pass, and performance measurement."
 }

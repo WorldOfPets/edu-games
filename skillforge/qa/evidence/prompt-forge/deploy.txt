@@ -1,19 +1,15 @@
-GitHub Pages base simulation — 2026-12-12
+GitHub Pages deployment — 2026-12-12
 
-Build:
-  VITE_BASE=/skillforge/ npm run build
+URL: https://worldofpets.github.io/edu-games/#/prompt-forge
 
-Serve:
-  http://127.0.0.1:5201/skillforge/
+Build: VITE_BASE=/edu-games/ npm run build
+Workflow: .github/workflows/deploy.yml
+Result: Deploy SkillForge — success.
 
-Routes tested:
-  /skillforge/                    → Signal / Noise
-  /skillforge/#/prompt-forge      → Prompt Forge
+Checked live:
+  - page loads with no page errors;
+  - title Prompt Forge — SkillForge;
+  - lazy PromptForgeApp chunk loads from /edu-games/assets/;
+  - no 4xx/5xx.
 
-Result:
-  - both titles load
-  - CSS/JS/favicon 200
-  - no 4xx/5xx
-  - no page errors
-
-Actual public Pages deployment: pending repository setup.
+Full five-route check: ../deploy-live.txt.
