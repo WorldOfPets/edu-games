@@ -1878,7 +1878,6 @@ class FlowScene extends Phaser.Scene {
     this.overlay?.destroy(true)
     const L = this.layout
     const win = result.verdict.passed
-    const final = win && this.levelIndex === LEVELS.length - 1
     const width = L.portrait ? 340 : 510
     const height = L.portrait ? 226 : 244
     const cx = L.width / 2
@@ -1907,7 +1906,7 @@ class FlowScene extends Phaser.Scene {
     container.add(eyebrow)
 
     const title = this.add
-      .text(cx, cy - height / 2 + (L.portrait ? 54 : 60), final ? 'RUN CLEAR' : win ? 'SHIFT CLEAR' : 'SHORT SHIFT', {
+      .text(cx, cy - height / 2 + (L.portrait ? 54 : 60), win ? '✓' : '✕', {
         fontFamily: FONT_DISPLAY,
         fontSize: L.portrait ? '27px' : '36px',
         fontStyle: 'bold',
@@ -1924,7 +1923,7 @@ class FlowScene extends Phaser.Scene {
     container.add(stars)
 
     const reason = this.add
-      .text(cx, cy + (L.portrait ? 28 : 33), result.verdict.reason, {
+      .text(cx, cy + (L.portrait ? 28 : 33), win ? `${result.verdict.stars}/3 ★` : 'FAIL', {
         fontFamily: FONT_MONO,
         fontSize: L.portrait ? '9px' : '13px',
         color: win ? '#8fd0b6' : '#e96f53',
@@ -1953,9 +1952,9 @@ class FlowScene extends Phaser.Scene {
         cy + height / 2 - (L.portrait ? 24 : 28),
         win
           ? this.levelIndex === LEVELS.length - 1
-            ? 'TAP TO RUN AGAIN'
-            : 'TAP FOR NEXT SHIFT'
-          : 'TAP TO RETRY',
+            ? '↻'
+            : '→'
+          : '↻',
         {
           fontFamily: FONT_MONO,
           fontSize: L.portrait ? '7px' : '9px',
@@ -2381,15 +2380,15 @@ export default function FlowFactoryGame() {
   const primaryHint =
     snapshot.phase === 'planning'
       ? missing > 0
-        ? `Fill ${missing} more ${missing === 1 ? 'slot' : 'slots'}`
+        ? `−${missing}`
         : snapshot.overBudget
-          ? `Over by ${formatCash(snapshot.cost - level.budget)}`
-          : '60 seconds'
+          ? '!'
+          : '▶'
       : snapshot.phase === 'running'
-        ? 'The line is moving'
+        ? '…'
         : snapshot.phase === 'won'
-          ? `${snapshot.stars} of 3 stars`
-          : 'One phrase says why'
+          ? `${snapshot.stars}/3 ★`
+          : '↻'
 
   const repairOverBudget =
     snapshot.spent + level.repairCost > level.budget && snapshot.brokenSlot !== null
@@ -2445,7 +2444,7 @@ export default function FlowFactoryGame() {
           </span>
           <div className="ff-brand-copy">
             <h1>FLOW FACTORY</h1>
-            <small>three shifts · 60 seconds</small>
+            <small>3 · 60s</small>
           </div>
         </div>
         <nav className="ff-levels" aria-label="Shifts">
@@ -2460,7 +2459,6 @@ export default function FlowFactoryGame() {
                 onClick={() => chooseLevel(index)}
               >
                 <span>0{index + 1}</span>
-                <small>{item.name}</small>
                 <b aria-hidden="true">{starText(stars)}</b>
                 <span className="visually-hidden">
                   {stars > 0 ? `${stars} of 3 stars.` : 'Not cleared.'}
@@ -2490,16 +2488,16 @@ export default function FlowFactoryGame() {
 
       <section className="ff-console" aria-label="Shift controls">
         <div className="ff-briefline">
-          <p className="ff-brief">{level.brief}</p>
+          <p className="ff-brief visually-hidden">{level.brief}</p>
           <div className="ff-readout" aria-label="Shift status">
             <span>
-              <b>{snapshot.delivered}</b> / {level.demand} out
+              <b>{snapshot.delivered}</b>/{level.demand}
             </span>
             <span className={snapshot.spent > level.budget ? 'is-over' : ''}>
-              <b>{formatCash(snapshot.spent)}</b> / {formatCash(level.budget)}
+              <b>{formatCash(snapshot.spent)}</b>/{formatCash(level.budget)}
             </span>
             <span>
-              <b>{formatClock(snapshot.timeLeftMs)}</b> left
+              <b>{formatClock(snapshot.timeLeftMs)}</b>
             </span>
             <em className={`ff-state is-${snapshot.phase}`}>{stateLabel}</em>
           </div>
@@ -2566,7 +2564,7 @@ export default function FlowFactoryGame() {
               onClick={() => apiRef.current?.clearSlot(selectedSlot)}
               aria-label={`Clear slot ${selectedSlot + 1}`}
             >
-              Clear
+              ×
             </button>
           ) : null}
         </div>
@@ -2597,7 +2595,7 @@ export default function FlowFactoryGame() {
           <small className="ff-buffer-cost">
             {selected.buffer > DEFAULT_BUFFER
               ? `+${formatCash((selected.buffer - DEFAULT_BUFFER) * level.bufferCost)}`
-              : 'base'}
+              : '0'}
           </small>
         </div>
 
@@ -2615,8 +2613,8 @@ export default function FlowFactoryGame() {
                   : 'Shorten the stoppage'
               }
             >
-              Fix · {formatCash(level.repairCost)}
-              {repairOverBudget ? <small>over budget</small> : null}
+              🔧 {formatCash(level.repairCost)}
+              {repairOverBudget ? <small>!</small> : null}
             </button>
           ) : null}
           <button
@@ -2626,47 +2624,55 @@ export default function FlowFactoryGame() {
             disabled={snapshot.phase === 'running' || (snapshot.phase === 'planning' && !snapshot.canRun)}
             aria-keyshortcuts="Space"
             onClick={primaryAction}
+            aria-label={primaryLabel}
           >
-            <span>{primaryLabel}</span>
-            <small>{primaryHint}</small>
+            <span aria-hidden="true">
+              {snapshot.phase === 'planning'
+                ? '▶'
+                : snapshot.phase === 'running'
+                  ? '…'
+                  : snapshot.phase === 'won'
+                    ? levelIndex === LEVELS.length - 1
+                      ? '↻'
+                      : '→'
+                    : '↻'}
+            </span>
+            <small aria-hidden="true">{primaryHint}</small>
           </button>
-          <button type="button" className="ff-ghost" onClick={toggleMute} aria-pressed={!muted}>
-            {muted ? 'Sound off' : 'Sound on'}
+          <button type="button" className="ff-ghost" onClick={toggleMute} aria-pressed={!muted} aria-label={muted ? 'Sound off' : 'Sound on'}>
+            {muted ? '🔇' : '🔊'}
           </button>
           {snapshot.phase === 'won' ? (
-            <button type="button" className="ff-ghost" onClick={retry}>
-              Replay
+            <button type="button" className="ff-ghost" onClick={retry} aria-label="Replay">
+              ↻
             </button>
           ) : null}
           {!locked && placed > 0 ? (
-            <button type="button" className="ff-ghost" onClick={() => apiRef.current?.clearPlan()}>
-              Reset
+            <button type="button" className="ff-ghost" onClick={() => apiRef.current?.clearPlan()} aria-label="Reset">
+              ↺
             </button>
           ) : null}
         </div>
 
         {ended && snapshot.verdict ? (
           <p className={`ff-result ${snapshot.verdict.passed ? 'is-good' : 'is-bad'}`}>
-            <b>{snapshot.verdict.reason}</b>
+            <b className="visually-hidden">{snapshot.verdict.reason}</b>
             <span>
-              {snapshot.delivered} out · {formatCash(snapshot.spent)} / {formatCash(level.budget)}
+              {snapshot.delivered} / {level.demand} · {formatCash(snapshot.spent)} / {formatCash(level.budget)} · {snapshot.stars}/3 ★
             </span>
           </p>
         ) : null}
         {snapshot.phase === 'lost' || (snapshot.phase === 'won' && snapshot.stars < 3) ? (
-          <p className="ff-hint">{level.hint}</p>
+          <p className="ff-hint visually-hidden">{level.hint}</p>
         ) : null}
         {snapshot.phase === 'planning' && snapshot.carriedMachine ? (
-          <p className="ff-hint">
+          <p className="ff-hint visually-hidden">
             Placing <b>{MACHINES[snapshot.carriedMachine].name}</b>. Choose a slot, or press Escape
             to put it back.
           </p>
         ) : null}
       </section>
 
-      <p className="ff-keys">
-        1–5 machine · A–D slot · ↑↓ buffer · Space run · F fix · R retry
-      </p>
       <p className="visually-hidden" aria-live="polite" aria-atomic="true">
         {announcement}
       </p>

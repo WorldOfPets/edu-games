@@ -151,7 +151,7 @@ describe('crisis bridge arcade run rules', () => {
     expect(result.outcome).toBe('locked')
     expect(result.run.minutes).toBe(run.minutes)
     expect(result.run.wrong).toBe(0)
-    expect(result.run.notice).toBe('Факт ещё закрыт.')
+    expect(result.run.notice).toBe('LOCK')
   })
 
   it('accepts the second valid answer for a span as a redundant fact, not a mistake', () => {
@@ -166,7 +166,7 @@ describe('crisis bridge arcade run rules', () => {
     expect(redundant.run.wrong).toBe(0)
     expect(redundant.run.minutes).toBe(run.minutes)
     expect(redundant.run.rejected).toContain('f2-lag')
-    expect(redundant.run.notice).toBe('Мост уже знает это.')
+    expect(redundant.run.notice).toBe('✓')
   })
 
   it('keeps only one answer visible per role when the card is available', () => {
@@ -182,7 +182,7 @@ describe('crisis bridge arcade run rules', () => {
     expect(lost.phase).toBe('lost')
     expect(lost.failReason).toBe('shift')
     expect(lost.timeLeftMs).toBe(0)
-    expect(lost.notice).toBe('Смена кончилась.')
+    expect(lost.notice).toBe('TIME')
   })
 
   it('ends the run at minute fifteen', () => {

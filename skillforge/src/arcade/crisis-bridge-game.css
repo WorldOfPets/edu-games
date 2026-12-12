@@ -1854,3 +1854,10 @@
 .cbg-shell[data-motion="reduced"] .cbg-deck-lamp.is-lit {
   animation: none;
 }
+
+/* Icon-first HUD: glyph tools stay legible at 390/768/1440. */
+.cbg-primary,
+.cbg-secondary {
+  font-size: 16px;
+}
+

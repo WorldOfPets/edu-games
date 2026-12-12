@@ -572,7 +572,7 @@ class DataQueryScene extends Phaser.Scene {
     this.add.text(
       this.portrait ? 16 : 24,
       this.portrait ? 26 : 34,
-      this.level.goal,
+      '▶',
       {
         fontFamily: SANS,
         fontSize: this.portrait ? '10px' : '12px',
@@ -668,7 +668,7 @@ class DataQueryScene extends Phaser.Scene {
       }),
     )
     this.fromLayer.add(
-      this.add.text(rect.x + 14, rect.y + 34, `${table.rows.length} rows`, {
+      this.add.text(rect.x + 14, rect.y + 34, `${table.rows.length}`, {
         fontFamily: MONO,
         fontSize: '9px',
         color: '#8fa39e',
@@ -734,7 +734,7 @@ class DataQueryScene extends Phaser.Scene {
         )
         this.joinLayer.add(
           this.add
-            .text(centerOf(tableRect).x, centerOf(tableRect).y + 12, 'drop here', {
+            .text(centerOf(tableRect).x, centerOf(tableRect).y + 12, '', {
               fontFamily: MONO,
               fontSize: '7px',
               color: '#526662',
@@ -757,7 +757,7 @@ class DataQueryScene extends Phaser.Scene {
         )
         this.joinLayer.add(
           this.add
-            .text(centerOf(keyRect).x, centerOf(keyRect).y + 9, 'column = column', {
+            .text(centerOf(keyRect).x, centerOf(keyRect).y + 9, '=', {
               fontFamily: MONO,
               fontSize: '7px',
               color: '#526662',
@@ -796,7 +796,7 @@ class DataQueryScene extends Phaser.Scene {
         )
         this.filterLayer.add(
           this.add
-            .text(centerOf(rect).x, centerOf(rect).y + 11, 'remove the anomaly', {
+            .text(centerOf(rect).x, centerOf(rect).y + 11, '', {
               fontFamily: MONO,
               fontSize: '7px',
               color: '#526662',
@@ -923,27 +923,27 @@ class DataQueryScene extends Phaser.Scene {
     const slot = nextSlot(this.level, this.pipeline)
     const title =
       this.phase === 'planning'
-        ? slot.title
+        ? slot.title.split('·')[0].trim()
         : this.phase === 'running'
-          ? 'ROWS IN FLIGHT'
+          ? 'FLIGHT'
           : this.phase === 'won'
-            ? 'EVIDENCE SET'
+            ? '✓'
             : this.phase === 'failed'
-              ? 'QUERY FAILED'
-              : 'TIME OUT'
+              ? '✕'
+              : 'TIME'
     this.dockTitle.setText(title.toUpperCase())
 
     if (this.phase !== 'planning' || slot.cards.length === 0) {
       const message =
         this.phase === 'planning'
-          ? 'PIPELINE READY · PRESS RUN QUERY'
+          ? '▶'
           : this.phase === 'running'
-            ? 'WATCH THE TRAY'
+            ? '…'
             : this.phase === 'won'
-              ? 'CASE CLOSED'
+              ? '✓'
               : this.phase === 'failed'
-                ? 'CHANGE THE PIPELINE'
-                : 'THE CLOCK RAN OUT'
+                ? '✕'
+                : 'TIME'
       this.dockLayer.add(
         this.add
           .text(centerOf(this.layout.dock).x, centerOf(this.layout.dock).y, message, {
@@ -1598,7 +1598,7 @@ class DataQueryScene extends Phaser.Scene {
     )
 
     const title =
-      kind === 'won' ? 'EVIDENCE SET' : kind === 'lost' ? 'TIME OUT' : 'QUERY FAILED'
+      kind === 'won' ? '✓' : kind === 'lost' ? 'TIME' : '✕'
     container.add(
       this.add
         .text(cx, cy - plateH / 2 + 64, title, {
@@ -1627,7 +1627,7 @@ class DataQueryScene extends Phaser.Scene {
     } else {
       container.add(
         this.add
-          .text(cx, cy + 4, this.verdict?.reason ?? 'The clock ran out.', {
+          .text(cx, cy + 4, 'FAIL', {
             fontFamily: SANS,
             fontSize: portrait ? '11px' : '12px',
             color: '#d8c3ba',
@@ -1638,7 +1638,7 @@ class DataQueryScene extends Phaser.Scene {
       )
       container.add(
         this.add
-          .text(cx, cy + 48, kind === 'lost' ? 'Every case needs a retry.' : '−5 seconds', {
+          .text(cx, cy + 48, kind === 'lost' ? 'TIME' : '−5s', {
             fontFamily: MONO,
             fontSize: '10px',
             color: '#e07a5f',
@@ -1654,11 +1654,11 @@ class DataQueryScene extends Phaser.Scene {
           cy + plateH / 2 - 28,
           kind === 'won'
             ? this.levelIndex < LEVELS.length - 1
-              ? 'CLICK / ENTER — NEXT CASE'
-              : 'CLICK / ENTER — RUN RESULT'
+              ? '→'
+              : '↻'
             : kind === 'failed'
-              ? 'CLICK / R — RETRY QUERY'
-              : 'CLICK / ENTER — RETRY CASE',
+              ? '↻'
+              : '↻',
           { fontFamily: MONO, fontSize: '9px', color: '#8fa39e' },
         )
         .setOrigin(0.5),
@@ -2043,7 +2043,7 @@ export default function DataQueryGame() {
           </span>
           <span>
             <b>Query Board</b>
-            <small>SQL pipeline · 3 cases · 60 s</small>
+            <small>3 · 60s</small>
           </span>
         </div>
 
@@ -2060,7 +2060,6 @@ export default function DataQueryGame() {
                 onClick={() => chooseLevel(index)}
               >
                 <span className="dq-level-number">0{index + 1}</span>
-                <small>{item.shortGoal}</small>
                 <b aria-hidden="true">{'★'.repeat(stars)}</b>
                 <span className="visually-hidden">
                   Case {index + 1}. {stars > 0 ? `${stars} of 3 stars.` : 'Not cleared.'}
@@ -2081,8 +2080,7 @@ export default function DataQueryGame() {
             aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
             onClick={toggleMute}
           >
-            <span aria-hidden="true">{muted ? '×' : '♪'}</span>
-            {muted ? 'Muted' : 'Sound'}
+            <span aria-hidden="true">{muted ? '🔇' : '🔊'}</span>
           </button>
         </div>
       </header>
@@ -2107,11 +2105,11 @@ export default function DataQueryGame() {
       <section className="dq-console" aria-label="Query controls">
         <div className="dq-copy">
           <span className="dq-eyebrow">
-            {level.caseLabel} · {level.shortGoal} · {snapshot.pipeline.joins.length}/
-            {level.maxJoins} joins · {snapshot.pipeline.filters.length}/{level.maxFilters} filters
+            {level.caseLabel} · J {snapshot.pipeline.joins.length}/{level.maxJoins} · W{' '}
+            {snapshot.pipeline.filters.length}/{level.maxFilters}
           </span>
           <p
-            className={`dq-prompt ${
+            className={`dq-prompt visually-hidden ${
               snapshot.phase === 'failed' || snapshot.phase === 'lost' ? 'is-bad' : ''
             } ${snapshot.phase === 'won' ? 'is-good' : ''}`}
             aria-live="off"
@@ -2133,19 +2131,36 @@ export default function DataQueryGame() {
             onClick={onPrimary}
             disabled={running}
             aria-describedby="dq-help"
+            aria-label={primaryLabel}
           >
-            {primaryLabel}
+            {snapshot.phase === 'won'
+              ? runDone
+                ? '↻'
+                : levelIndex < LEVELS.length - 1
+                  ? '→'
+                  : '★'
+              : snapshot.phase === 'failed' || snapshot.phase === 'lost'
+                ? '↻'
+                : snapshot.phase === 'running'
+                  ? '…'
+                  : '▶'}
           </button>
-          <button type="button" className="dq-secondary" onClick={onSecondary} disabled={running}>
-            {secondaryLabel}
+          <button
+            type="button"
+            className="dq-secondary"
+            onClick={onSecondary}
+            disabled={running}
+            aria-label={secondaryLabel}
+          >
+            {snapshot.phase === 'planning' ? '⌫' : '↺'}
           </button>
         </div>
       </section>
 
       <details className="dq-keyboard">
         <summary>
-          <span>Keyboard console</span>
-          <small>{snapshot.slot.cards.length} cards in this slot</small>
+          <span aria-hidden="true">⌨</span>
+          <span className="visually-hidden">Keyboard console</span>
         </summary>
         <div className="dq-keyboard-body">
           <div className="dq-pipeline" aria-label="Current pipeline">
@@ -2155,7 +2170,7 @@ export default function DataQueryGame() {
             {joins.map((entry, index) => (
               <span className="dq-chip" key={`join-${index}-${entry.step.table}`}>
                 <b>JOIN</b> {entry.table?.label ?? entry.step.table}
-                <small>{entry.key ? `${entry.key.left} = ${entry.key.right}` : 'key missing'}</small>
+                <small>{entry.key ? `${entry.key.left} = ${entry.key.right}` : '!'}</small>
                 <button
                   type="button"
                   aria-label={`Remove join ${entry.table?.label ?? entry.step.table}`}
@@ -2196,31 +2211,29 @@ export default function DataQueryGame() {
               </button>
             ))}
             {snapshot.slot.stage === 'ready' && (
-              <span className="dq-ready">Pipeline ready. Press Run query.</span>
+              <span className="dq-ready">✓</span>
             )}
           </div>
 
           <div className="dq-key-actions">
-            <button type="button" disabled={snapshot.phase !== 'planning'} onClick={() => sceneRef.current?.undo()}>
-              Undo step
+            <button type="button" disabled={snapshot.phase !== 'planning'} onClick={() => sceneRef.current?.undo()} aria-label="Undo step">
+              ↶
             </button>
-            <button type="button" disabled={snapshot.phase !== 'planning'} onClick={() => sceneRef.current?.clear()}>
-              Clear pipeline
+            <button type="button" disabled={snapshot.phase !== 'planning'} onClick={() => sceneRef.current?.clear()} aria-label="Clear pipeline">
+              ⌫
             </button>
-            <button type="button" disabled={snapshot.phase !== 'planning'} onClick={() => sceneRef.current?.run()}>
-              Run query
+            <button type="button" disabled={snapshot.phase !== 'planning'} onClick={() => sceneRef.current?.run()} aria-label="Run query">
+              ▶
             </button>
           </div>
         </div>
       </details>
 
-      <p className="dq-keys">1–4 card · ⌫ undo · Enter run · C clear · R reset</p>
-
       {runDone && (
-        <section className="dq-final" role="status">
+        <section className="dq-final" role="status" aria-label={`Run complete. ${totalStars} of 9 stars.`}>
           <span aria-hidden="true">★</span>
           <p>
-            <b>Run complete.</b> {totalStars} / 9 stars across three cases.
+            <b>{totalStars}/9</b>
           </p>
         </section>
       )}

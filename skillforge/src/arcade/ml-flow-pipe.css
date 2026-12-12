@@ -296,8 +296,8 @@
 .mlp-run {
   position: relative;
   min-height: 52px;
-  min-width: 168px;
-  padding: 0 20px 0 38px;
+  min-width: 64px;
+  padding: 0 20px;
   border: 1px solid #c9573a;
   border-radius: 9px;
   background: var(--mlp-coral-dark);
@@ -309,19 +309,6 @@
   text-transform: uppercase;
   cursor: pointer;
   box-shadow: 0 8px 24px rgba(226, 93, 66, 0.18);
-}
-
-.mlp-run::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 18px;
-  width: 0;
-  height: 0;
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
-  border-left: 8px solid currentColor;
-  transform: translateY(-50%);
 }
 
 .mlp-run:hover:not(:disabled) {
@@ -475,3 +462,11 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Icon-first HUD: glyph tools stay legible at 390/768/1440. */
+.mlp-sound,
+.mlp-run,
+.mlp-tool {
+  font-size: 16px;
+}
+

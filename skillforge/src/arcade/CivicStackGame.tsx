@@ -450,7 +450,7 @@ class CivicScene extends Phaser.Scene {
   armService(kind: ServiceKind) {
     if (this.phase !== 'build') return
     if (usedCount(this.plan, kind) >= paletteLimit(this.level, kind)) {
-      this.say(`No ${SERVICES[kind].label.toLowerCase()} units left.`)
+      this.say(`0 ${SERVICES[kind].label}`)
       this.play('block')
       return
     }
@@ -475,7 +475,7 @@ class CivicScene extends Phaser.Scene {
     if (this.phase !== 'build') return
     const previous = this.undoStack.pop()
     if (!previous) {
-      this.say('Nothing to undo.')
+      this.say('—')
       return
     }
     this.plan = previous
@@ -489,7 +489,7 @@ class CivicScene extends Phaser.Scene {
   runDay(force = false) {
     if (this.phase !== 'build') return
     if (this.plan.nodes.length === 0 && !force) {
-      this.say('Place a service first.')
+      this.say('SELECT')
       this.play('block')
       return
     }
@@ -584,7 +584,7 @@ class CivicScene extends Phaser.Scene {
     this.dragHover = null
     this.hovered = null
     if (!district) {
-      this.say('Drop a service on a district.')
+      this.say('→')
       this.play('block')
       this.paintAllDistricts()
       return
@@ -1457,7 +1457,7 @@ class CivicScene extends Phaser.Scene {
     if (this.tool === 'link') {
       if (!this.linkStart) {
         this.linkStart = id
-        this.say('Pick a second district.')
+        this.say('SELECT 2')
       } else if (this.linkStart === id) {
         this.linkStart = null
       } else {
@@ -1480,9 +1480,9 @@ class CivicScene extends Phaser.Scene {
     if (this.phase !== 'build') return
     const edit = placeNode(this.level, this.plan, kind, district)
     if (edit.issue) {
-      if (edit.issue === 'occupied') this.say('That district already has a service.')
-      else if (edit.issue === 'limit') this.say(`All ${SERVICES[kind].label.toLowerCase()} units are placed.`)
-      else this.say('That service is not available.')
+      if (edit.issue === 'occupied') this.say('!')
+      else if (edit.issue === 'limit') this.say(`0 ${SERVICES[kind].label}`)
+      else this.say('✕')
       this.play('block')
       return
     }
@@ -1491,8 +1491,8 @@ class CivicScene extends Phaser.Scene {
     this.focused = district
     this.justPlaced = district
     this.play('place')
-    if (edit.overBudget) this.say('Over budget. Undo or run anyway.')
-    else this.say(`${SERVICES[kind].label} placed.`)
+    if (edit.overBudget) this.say('! BUDGET')
+    else this.say(`✓ ${SERVICES[kind].label}`)
     const used = usedCount(this.plan, kind)
     if (used >= paletteLimit(this.level, kind) && this.tool === kind) this.tool = null
     this.rebuild()
@@ -1502,13 +1502,13 @@ class CivicScene extends Phaser.Scene {
   private applyLink(a: DistrictId, b: DistrictId) {
     if (this.phase !== 'build') return
     if (a === b) {
-      this.say('A district cannot link to itself.')
+      this.say('!')
       return
     }
     const existed = linkExists(this.plan, a, b)
     const edit = toggleLink(this.level, this.plan, a, b)
     if (edit.issue) {
-      this.say('That link cannot be built.')
+      this.say('✕')
       this.play('block')
       return
     }
@@ -1516,9 +1516,9 @@ class CivicScene extends Phaser.Scene {
     this.plan = edit.plan
     this.tool = 'link'
     this.play(existed ? 'cut' : 'link')
-    if (existed) this.say('Link removed.')
-    else if (edit.overBudget) this.say('Over budget. Undo or run anyway.')
-    else this.say('Link built.')
+    if (existed) this.say('LINK −')
+    else if (edit.overBudget) this.say('! BUDGET')
+    else this.say('LINK ✓')
     this.rebuild()
     this.report()
   }
@@ -1526,13 +1526,13 @@ class CivicScene extends Phaser.Scene {
   private removeFocused() {
     if (this.phase !== 'build') return
     if (!nodeAt(this.plan, this.focused)) {
-      this.say('No service here.')
+      this.say('—')
       return
     }
     this.undoStack.push(clonePlan(this.plan))
     this.plan = removeNode(this.plan, this.focused)
     this.play('cut')
-    this.say('Service removed.')
+    this.say('−')
     this.rebuild()
     this.report()
   }
@@ -1569,7 +1569,7 @@ class CivicScene extends Phaser.Scene {
   private placeFocused() {
     if (this.phase !== 'build') return
     if (!this.tool) {
-      this.say('Pick a service or link.')
+      this.say('SELECT')
       return
     }
     this.handleDistrict(this.focused)
@@ -1595,10 +1595,10 @@ class CivicScene extends Phaser.Scene {
       if (tick.dark) {
         this.play('dark')
         if (!this.reduced) this.cameras.main.shake(180, 0.004)
-        this.say(tick.event ?? 'The grid went down.')
+        this.say(tick.event ?? 'GRID ✕')
       } else if (this.darkDistrict === null) {
         this.play('restore')
-        this.say('Grid restored.')
+        this.say('GRID ✓')
       }
     } else if (tick.event && tick.event !== this.lastEventLabel) {
       this.lastEventLabel = tick.event
@@ -1762,7 +1762,7 @@ class CivicScene extends Phaser.Scene {
     overlay.add([dim, plate])
 
     const eyebrow = this.add
-      .text(cx, cy - panelH / 2 + 20, complete ? 'RYABINOVSK · RUN COMPLETE' : `NIGHT 0${this.levelIndex + 1} / 0${LEVELS.length}`, {
+      .text(cx, cy - panelH / 2 + 20, complete ? 'RUN' : `NIGHT 0${this.levelIndex + 1}`, {
         ...textStyle(this.L.compact ? 7 : 8, COLORS.muted),
       })
       .setOrigin(0.5)
@@ -1773,7 +1773,7 @@ class CivicScene extends Phaser.Scene {
       .text(
         cx,
         cy - panelH / 2 + 42,
-        complete ? 'RUN COMPLETE' : passed ? 'DAY HELD' : 'DAY FAILED',
+        complete ? '✓' : passed ? '✓' : '✕',
         {
           ...textStyle(this.L.compact ? 24 : 30, passed ? COLORS.cream : COLORS.coralSoft, 'serif', 'bold'),
         },
@@ -1817,10 +1817,10 @@ class CivicScene extends Phaser.Scene {
     })
 
     const reason = complete
-      ? `${shownStars} stars · ${this.runScore} points`
+      ? `${shownStars}/9 ★ · ${this.runScore} pts`
       : passed
-        ? `${simulation.stars} stars · ${simulation.score} points`
-        : simulation.reason || 'The day slipped away.'
+        ? `${simulation.stars}/3 ★ · ${simulation.score} pts`
+        : 'FAIL'
     const reasonText = this.add
       .text(cx, statsY + 40, reason, {
         ...textStyle(this.L.compact ? 8 : 10, passed ? COLORS.amber : COLORS.coralSoft, 'mono'),
@@ -1836,10 +1836,10 @@ class CivicScene extends Phaser.Scene {
         cx,
         cy + panelH / 2 - 26,
         complete
-          ? 'TAP / ENTER · RUN AGAIN'
+          ? '↻'
           : passed
-            ? 'TAP / ENTER · NEXT NIGHT'
-            : 'TAP / ENTER · RETRY',
+            ? '→'
+            : '↻',
         {
           ...textStyle(this.L.compact ? 6.5 : 8, COLORS.muted),
         },
@@ -2275,14 +2275,6 @@ function SoundIcon({ muted }: { muted: boolean }) {
   )
 }
 
-function ArrowIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  )
-}
-
 function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() =>
     typeof window === 'undefined'
@@ -2502,7 +2494,7 @@ export default function CivicStackGame({ startLevel = 0 }: { startLevel?: number
           </a>
           <div className="csg-wordmark">
             <b>CIVIC STACK</b>
-            <small>RYABINOVSK · NIGHT SHIFT</small>
+            <small>NIGHT</small>
           </div>
         </div>
         <div className="csg-head-right">
@@ -2568,7 +2560,7 @@ export default function CivicStackGame({ startLevel = 0 }: { startLevel?: number
               <ServiceIcon kind={drag.kind} />
             </span>
             <b>{SERVICES[drag.kind].label}</b>
-            <small>DROP ON A DISTRICT</small>
+            <small>→</small>
           </div>
         )}
       </section>
@@ -2638,7 +2630,7 @@ export default function CivicStackGame({ startLevel = 0 }: { startLevel?: number
               <b>{LINK_COST}</b>
             </span>
             <span className="csg-card-name">Link</span>
-            <span className="csg-card-count">{snapshot.links} placed</span>
+            <span className="csg-card-count">{snapshot.links}</span>
             <span className="csg-card-key" aria-hidden="true">
               L
             </span>
@@ -2667,7 +2659,6 @@ export default function CivicStackGame({ startLevel = 0 }: { startLevel?: number
             aria-label="Undo last placement"
           >
             <UndoIcon />
-            <span>Undo</span>
           </button>
           <button
             type="button"
@@ -2677,23 +2668,29 @@ export default function CivicStackGame({ startLevel = 0 }: { startLevel?: number
             aria-label="Restart this night"
           >
             <RestartIcon />
-            <span>Restart</span>
           </button>
           <button
             type="button"
             className={`csg-run${snapshot.phase !== 'build' && snapshot.phase !== 'running' ? ' is-next' : ''}`}
             onClick={primaryAction}
             disabled={runDisabled}
+            aria-label={runLabel}
           >
-            <span>{runLabel}</span>
-            <ArrowIcon />
+            <span aria-hidden="true">
+              {snapshot.phase === 'build'
+                ? '▶'
+                : snapshot.phase === 'running'
+                  ? '…'
+                  : snapshot.result?.passed
+                    ? snapshot.levelIndex >= LEVELS.length - 1
+                      ? '★'
+                      : '→'
+                    : '↻'}
+            </span>
           </button>
         </div>
       </section>
 
-      <p className="csg-keys">
-        Aim {focusName} · 1–3 service · L link · arrows move · Enter place · Z undo · R run
-      </p>
       <p className="visually-hidden" aria-live="polite">
         {announcement}
       </p>

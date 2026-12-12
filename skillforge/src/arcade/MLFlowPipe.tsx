@@ -926,7 +926,7 @@ class MFlowScene extends Phaser.Scene {
     g.lineBetween(TRAY.x + 14, TRAY.y + 18, TRAY.x + 82, TRAY.y + 18)
     this.add.text(TRAY.x + 16, TRAY.y + 25, 'PARTS', textStyle(9, '#91a39f', 'mono', 'bold'))
     this.add
-      .text(TRAY.x + TRAY.w - 16, TRAY.y + 26, 'DRAG TO PLACE', textStyle(7.5, '#5b716e'))
+      .text(TRAY.x + TRAY.w - 16, TRAY.y + 26, '→', textStyle(7.5, '#5b716e'))
       .setOrigin(1, 0)
     this.trayLayer = this.add.container(0, 0)
     this.rebuildPalette()
@@ -1214,7 +1214,7 @@ class MFlowScene extends Phaser.Scene {
     this.rebuildBoard()
     this.playPlace()
     if (before?.leak) {
-      this.notice = `${LEAK_META[before.leak].fix} installed.`
+      this.notice = `✓ ${LEAK_META[before.leak].fix}`
       this.noticeUntil = performance.now() + 1100
     } else {
       this.notice = ''
@@ -1259,7 +1259,7 @@ class MFlowScene extends Phaser.Scene {
         this.phase = 'build'
         this.metricMode = 'ready'
         this.drawMetrics()
-        this.notice = 'No path — close the gap.'
+        this.notice = '! GAP'
         this.noticeUntil = performance.now() + 1600
         this.resumeTimer()
         this.updateStatus()
@@ -1275,7 +1275,7 @@ class MFlowScene extends Phaser.Scene {
     const points = flowPath.map((coord) => cellCenter(coord))
     const duration = this.reducedMotion ? 360 : 760 + points.length * 72
     this.animateFlow(points, duration, outcome.leak?.kind ?? null, () => {
-      if (outcome.leak) this.leakBreak(outcome.leak.at, outcome.leak.kind)
+      if (outcome.leak) this.leakBreak(outcome.leak.at)
       else this.flowClean()
     })
   }
@@ -1367,7 +1367,7 @@ class MFlowScene extends Phaser.Scene {
     this.flowGfx.fillCircle(head.x, head.y, 4.5)
   }
 
-  private leakBreak(at: Coord, kind: LeakKind) {
+  private leakBreak(at: Coord) {
     const center = cellCenter(at)
     this.metricMode = 'leak'
     this.drawMetrics()
@@ -1393,7 +1393,7 @@ class MFlowScene extends Phaser.Scene {
       this.drawMetrics()
       this.cursor = at
       this.cursorVisible = true
-      this.notice = LEAK_META[kind].message
+      this.notice = '! LEAK'
       this.noticeUntil = performance.now() + 1800
       this.resumeTimer()
       this.drawCursor()
@@ -1520,10 +1520,10 @@ class MFlowScene extends Phaser.Scene {
       this.phase = 'resolved'
       this.updateStatus()
       this.showOverlay(
-        'LINE CLEAN',
-        `${formatClock(this.timeLeftMs)} left · +${this.levelStars} stars`,
+        'CLEAN',
+        `${formatClock(this.timeLeftMs)} · +${this.levelStars}★`,
         this.levelStars,
-        'TAP FOR NEXT LINE',
+        '→',
       )
       this.report()
       this.autoAdvance = window.setTimeout(() => {
@@ -1539,9 +1539,9 @@ class MFlowScene extends Phaser.Scene {
     this.updateStatus()
     this.showOverlay(
       'RUN CLEAR',
-      `${this.runStars}/9 stars · ${formatClock(this.timeLeftMs)} left`,
+      `${this.runStars}/9 ★ · ${formatClock(this.timeLeftMs)}`,
       this.levelStars,
-      'TAP TO RUN AGAIN',
+      '↻',
     )
     this.report()
   }
@@ -1558,7 +1558,7 @@ class MFlowScene extends Phaser.Scene {
     this.updateStatus()
     this.playFail()
     if (!this.reducedMotion) this.cameras.main.shake(260, 0.008)
-    this.showOverlay('TIME OUT', 'The line went cold.', null, 'TAP TO RETRY')
+    this.showOverlay('TIME OUT', '00:00', null, '↻')
     this.report()
   }
 
@@ -1647,22 +1647,22 @@ class MFlowScene extends Phaser.Scene {
 
   private updateStatus() {
     if (!this.statusText) return
-    let text = 'Connect the line.'
+    let text = 'LINK'
     if (this.phase === 'running') {
-      text = 'Flow running…'
+      text = 'FLOW'
     } else if (this.phase === 'resolved') {
-      text = 'Clean line.'
+      text = 'CLEAN'
     } else if (this.phase === 'failed') {
-      text = 'Time out.'
+      text = 'TIME'
     } else if (this.phase === 'complete') {
-      text = 'Run complete.'
+      text = 'DONE'
     } else if (this.notice && performance.now() < this.noticeUntil) {
       text = this.notice
     } else {
       const outcome = runOutcome(this.board)
-      if (!outcome.path) text = 'Connect the line.'
-      else if (outcome.leak) text = 'Red pipe leaks.'
-      else text = 'Ready to run.'
+      if (!outcome.path) text = '! GAP'
+      else if (outcome.leak) text = '! LEAK'
+      else text = '▶'
     }
     this.statusText.setText(text)
   }
@@ -1970,7 +1970,7 @@ export default function MLFlowPipe() {
           </a>
           <div className="mlp-brand-text">
             <h1 className="mlp-wordmark">ML FLOW</h1>
-            <span className="mlp-sub">Pipeline · 3 lines · 60 s</span>
+            <span className="mlp-sub">3 · 60s</span>
           </div>
         </div>
         <div className="mlp-head-right">
@@ -2000,7 +2000,7 @@ export default function MLFlowPipe() {
             aria-pressed={!muted}
             aria-label={muted ? 'SND OFF, sound is off' : 'SND ON, sound is on'}
           >
-            {muted ? 'SND OFF' : 'SND ON'}
+            {muted ? '🔇' : '🔊'}
           </button>
         </div>
       </header>
@@ -2022,14 +2022,24 @@ export default function MLFlowPipe() {
           <div className="mlp-console">
             <div className="mlp-readout">
               <span className="mlp-readout-label">
-                LINE {level.code} · {level.focus}
+                LINE {level.code}
               </span>
               <div className="mlp-readout-row">
                 <strong>{formatClock(stats.timeLeftMs)}</strong>
-                <span>{stats.leaks} {stats.leaks === 1 ? 'leak' : 'leaks'}</span>
+                <span>{stats.leaks} ⚠</span>
                 <span className="mlp-part">{stats.paletteLabel} · {stats.paletteRot}</span>
               </div>
-              <span className="mlp-readout-status">{stats.status}</span>
+              <span className="mlp-readout-status" aria-hidden="true">
+                {stats.phase === 'running'
+                  ? 'FLOW'
+                  : stats.phase === 'resolved'
+                    ? 'CLEAN'
+                    : stats.phase === 'failed'
+                      ? 'TIME'
+                      : stats.phase === 'complete'
+                        ? 'DONE'
+                        : stats.status}
+              </span>
             </div>
 
             <button
@@ -2038,8 +2048,15 @@ export default function MLFlowPipe() {
               onClick={primary}
               disabled={stats.phase === 'running'}
               aria-keyshortcuts="F"
+              aria-label={primaryLabel}
             >
-              {primaryLabel}
+              {stats.phase === 'build'
+                ? '▶'
+                : stats.phase === 'running'
+                  ? '…'
+                  : stats.phase === 'resolved'
+                    ? '→'
+                    : '↻'}
             </button>
             <button
               type="button"
@@ -2049,7 +2066,7 @@ export default function MLFlowPipe() {
               aria-keyshortcuts="R"
               aria-label={`Rotate selected part: ${stats.paletteLabel}, rotation ${stats.paletteRot} of 4`}
             >
-              Rotate
+              ↻
             </button>
           </div>
         </section>
@@ -2066,12 +2083,7 @@ export default function MLFlowPipe() {
         {announcement}
       </p>
 
-      <footer className="mlp-foot">
-        <p className="mlp-keys" aria-hidden="true">
-          Drag part · click bend to rotate · arrows move · 1–3 part · R rotate · Space place ·
-          F run
-        </p>
-      </footer>
+      <footer className="mlp-foot" aria-hidden="true" />
     </main>
   )
 }

@@ -254,7 +254,7 @@ const INITIAL_STATS: ArcadeStats = {
   result: null,
   runStars: 0,
   overlay: 'none',
-  notice: 'Drag a service onto an island.',
+  notice: 'DRAG',
   noticeTone: 'neutral',
   noticeKey: 0,
   canRun: false,
@@ -539,9 +539,7 @@ class ArchipelagoScene extends Phaser.Scene {
     this.syncWorld(false)
     this.paintWater(0)
     this.setNotice(
-      this.level.stormZone
-        ? `Storm forecast: ${ZONE_BY_ID[this.level.stormZone].name}.`
-        : 'Drag a service onto an island.',
+      this.level.stormZone ? `STORM ${ZONE_BY_ID[this.level.stormZone].letter}` : 'DRAG',
       this.level.stormZone ? 'warn' : 'neutral',
     )
     this.report()
@@ -638,7 +636,7 @@ class ArchipelagoScene extends Phaser.Scene {
       ? { from: 'edge' as ServiceId, to: 'app' as ServiceId, label: 'LINK → CORE' }
       : { from: 'app' as ServiceId, to: 'data' as ServiceId, label: 'CORE → DATA' }
     if (this.build[def.from].zone === null || this.build[def.to].zone === null) {
-      this.setNotice('Place both services first.', 'warn')
+      this.setNotice('! 2', 'warn')
       this.report()
       return
     }
@@ -661,7 +659,7 @@ class ArchipelagoScene extends Phaser.Scene {
       const missing = this.build.edge.zone === null ||
         this.build.app.zone === null ||
         this.build.data.zone === null
-      this.setNotice(missing ? 'Place all three services.' : 'Connect the chain.', 'warn')
+      this.setNotice(missing ? '! 3' : '! LINK', 'warn')
       this.flashMissing()
       this.report()
       return
@@ -679,7 +677,7 @@ class ArchipelagoScene extends Phaser.Scene {
       String(this.level.seed + this.runIndex * 97),
     ])
     this.buildRoute()
-    this.setNotice('Traffic flowing.', 'neutral')
+    this.setNotice('RUN', 'neutral')
     this.redrawLinks()
     this.playRun()
     this.report()
@@ -1226,7 +1224,7 @@ class ArchipelagoScene extends Phaser.Scene {
       if (link !== null) {
         this.createLink(link)
       } else {
-        this.setNotice('Link needs CORE in between.', 'warn')
+        this.setNotice('! CORE', 'warn')
         this.playWrong()
         this.report()
       }
@@ -1414,7 +1412,7 @@ class ArchipelagoScene extends Phaser.Scene {
     if (this.phase !== 'playing') return
     const slot = this.build[service]
     if (slot.zone === zone) {
-      this.setNotice(`${SERVICE_BY_ID[service].label} already here.`, 'neutral')
+      this.setNotice(`${SERVICE_BY_ID[service].label} ✓`, 'neutral')
       this.report()
       return
     }
@@ -1449,7 +1447,7 @@ class ArchipelagoScene extends Phaser.Scene {
 
   private createLink(link: LinkId) {
     if (this.links[link]) {
-      this.setNotice('Already linked.', 'neutral')
+      this.setNotice('✓ LINK', 'neutral')
       this.playTap()
       this.report()
       return
@@ -1465,7 +1463,7 @@ class ArchipelagoScene extends Phaser.Scene {
 
   private connectNext() {
     if (this.build.edge.zone === null || this.build.app.zone === null) {
-      this.setNotice('Place LINK and CORE first.', 'warn')
+      this.setNotice('! 2', 'warn')
       this.report()
       return
     }
@@ -1474,7 +1472,7 @@ class ArchipelagoScene extends Phaser.Scene {
       return
     }
     if (this.build.app.zone === null || this.build.data.zone === null) {
-      this.setNotice('Place CORE and DATA first.', 'warn')
+      this.setNotice('! 2', 'warn')
       this.report()
       return
     }
@@ -1482,7 +1480,7 @@ class ArchipelagoScene extends Phaser.Scene {
       this.createLink('appData')
       return
     }
-    this.setNotice('Chain linked.', 'good')
+    this.setNotice('✓ LINK', 'good')
     this.playTap()
     this.report()
   }
@@ -1928,7 +1926,7 @@ class ArchipelagoScene extends Phaser.Scene {
       })
     }
     island.stormCloud.setAlpha(1)
-    this.setNotice(`Storm · ${ZONE_BY_ID[this.level.stormZone].name}`, 'bad')
+    this.setNotice('STORM', 'bad')
     this.playStorm()
     this.updatePressure(this.time.now)
     this.redrawLinks()
@@ -1958,9 +1956,7 @@ class ArchipelagoScene extends Phaser.Scene {
       this.phase = final ? 'complete' : 'resolved'
       this.overlayKind = final ? 'complete' : 'clear'
       this.setNotice(
-        final
-          ? `Archipelago held · ${this.runStars}/9 stars.`
-          : `SLA held · ${result.stars} stars.`,
+        final ? `${this.runStars}/9 ★` : `${result.stars} ★`,
         'good',
       )
       this.playClear()
@@ -1968,7 +1964,7 @@ class ArchipelagoScene extends Phaser.Scene {
     } else {
       this.phase = 'playing'
       this.overlayKind = 'none'
-      this.setNotice(result.reason, result.sla < this.level.slaTarget ? 'bad' : 'warn')
+      this.setNotice(result.sla < this.level.slaTarget ? 'SLA ✕' : '✕', result.sla < this.level.slaTarget ? 'bad' : 'warn')
       this.playFail()
       if (!this.reducedMotion) this.cameras.main.shake(150, 0.003)
       this.stormResetEvent = this.time.delayedCall(1300, () => this.resetStormVisuals())
@@ -1984,7 +1980,7 @@ class ArchipelagoScene extends Phaser.Scene {
     this.phase = 'failed'
     this.overlayKind = 'timeout'
     this.clearDots(false)
-    this.setNotice('Time up.', 'bad')
+    this.setNotice('TIME', 'bad')
     this.playFail()
     this.showOverlay('timeout', null)
     this.report()
@@ -2028,7 +2024,7 @@ class ArchipelagoScene extends Phaser.Scene {
     const eyebrow = this.label(
       360,
       198,
-      kind === 'timeout' ? 'LEVEL FAILED' : kind === 'complete' ? 'ALL ISLANDS' : 'RUN COMPLETE',
+      kind === 'timeout' ? 'FAIL' : kind === 'complete' ? 'ALL' : 'RUN',
       9,
       clear ? CSS.gold : CSS.coral,
       { family: MONO, origin: [0.5, 0] },
@@ -2039,7 +2035,7 @@ class ArchipelagoScene extends Phaser.Scene {
     const title = this.label(
       360,
       225,
-      kind === 'timeout' ? 'TIME UP' : kind === 'complete' ? 'ARCHIPELAGO HELD' : 'SLA HELD',
+      kind === 'timeout' ? 'TIME' : '✓',
       28,
       CSS.paper,
       { family: SERIF, origin: [0.5, 0] },
@@ -2079,7 +2075,7 @@ class ArchipelagoScene extends Phaser.Scene {
       const subtitle = this.label(
         360,
         300,
-        'The tide took the level.',
+        'FAIL',
         12,
         CSS.coral,
         { family: MONO, origin: [0.5, 0] },
@@ -2097,7 +2093,7 @@ class ArchipelagoScene extends Phaser.Scene {
     const hint = this.label(
       360,
       380,
-      kind === 'timeout' ? 'TAP  ·  RETRY' : kind === 'complete' ? 'TAP  ·  AGAIN' : 'TAP  ·  NEXT',
+      kind === 'timeout' ? '↻' : kind === 'complete' ? '↻' : '▶',
       10,
       clear ? CSS.gold : CSS.coral,
       { family: MONO, origin: [0.5, 0] },
@@ -2150,13 +2146,13 @@ class ArchipelagoScene extends Phaser.Scene {
     this.levelText.setText(`LEVEL 0${this.levelIndex + 1} / 0${LEVELS.length}`)
     this.titleText.setText(this.level.title.toUpperCase())
     if (this.level.stormZone === null) {
-      this.stormText.setText('CALM SEA')
+      this.stormText.setText('CALM')
       this.stormText.setColor(CSS.teal)
     } else if (this.stormActive) {
-      this.stormText.setText(`${ZONE_BY_ID[this.level.stormZone].name} DOWN`)
+      this.stormText.setText(`${ZONE_BY_ID[this.level.stormZone].letter} ↓`)
       this.stormText.setColor(CSS.coral)
     } else {
-      this.stormText.setText(`STORM · ${ZONE_BY_ID[this.level.stormZone].name}`)
+      this.stormText.setText(`STORM ${ZONE_BY_ID[this.level.stormZone].letter}`)
       this.stormText.setColor(CSS.amber)
     }
     this.updateStatusPill()
@@ -2191,14 +2187,14 @@ class ArchipelagoScene extends Phaser.Scene {
   private updateReadyNotice() {
     const placed = SERVICE_IDS.filter((id) => this.build[id].zone !== null).length
     if (canRun(this.build, this.links)) {
-      this.setNotice('Ready · run traffic.', 'good')
+      this.setNotice('▶', 'good')
       return
     }
     if (placed < 3) {
-      this.setNotice(placed === 2 ? 'Place one more.' : 'Place three services.', 'neutral')
+      this.setNotice(placed === 2 ? '! 1' : '! 3', 'neutral')
       return
     }
-    this.setNotice('Connect the chain.', 'neutral')
+    this.setNotice('! LINK', 'neutral')
   }
 
   private invalidateResult() {
@@ -2594,7 +2590,7 @@ export default function ArchipelagoGame() {
           </a>
           <div className="arc-wordmark">
             <b>ARCHIPELAGO</b>
-            <span>3 islands · 60 seconds · SLA</span>
+            <span>3 · 60s</span>
           </div>
         </div>
         <div className="arc-levelmarks">
@@ -2625,17 +2621,17 @@ export default function ArchipelagoGame() {
           >
             <span>SLA</span>
             <b>{slaShown}</b>
-            <small>target {Math.round(stats.targetSla * 100)}%</small>
+            <small>{Math.round(stats.targetSla * 100)}%</small>
           </div>
           <div className={`arc-meter ${overBudget ? 'is-warn' : ''}`}>
             <span>COST</span>
             <b>{formatCost(stats.cost)}</b>
-            <small>of {formatCost(stats.budget)}</small>
+            <small>/{formatCost(stats.budget)}</small>
           </div>
           <div className={`arc-meter ${lowTime ? 'is-low' : ''}`}>
             <span>TIME</span>
             <b>{formatClock(stats.timeLeftMs)}</b>
-            <small>level {stats.levelIndex + 1} / {LEVELS.length}</small>
+            <small>{stats.levelIndex + 1}/{LEVELS.length}</small>
           </div>
         </div>
 
@@ -2678,24 +2674,33 @@ export default function ArchipelagoGame() {
               else apiRef.current?.run()
             }}
             disabled={primaryDisabled}
+            aria-label={primaryLabel}
           >
-            {primaryLabel}
+            {stats.overlay === 'clear' || stats.overlay === 'complete'
+              ? '→'
+              : stats.overlay === 'timeout'
+                ? '↻'
+                : stats.phase === 'running'
+                  ? '…'
+                  : '▶'}
           </button>
           <button
             type="button"
             className="arc-tool"
             onClick={() => apiRef.current?.reset()}
             disabled={stats.overlay === 'clear' || stats.overlay === 'complete'}
+            aria-label="Reset"
           >
-            Reset
+            ↻
           </button>
           <button
             type="button"
             className="arc-tool"
             onClick={toggleMute}
             aria-pressed={!muted}
+            aria-label={muted ? 'Sound off' : 'Sound on'}
           >
-            {muted ? 'Sound off' : 'Sound on'}
+            {muted ? '🔇' : '🔊'}
           </button>
         </div>
 
@@ -2722,7 +2727,6 @@ export default function ArchipelagoGame() {
                     </span>
                     <span className="arc-service-copy">
                       <b>{service.label}</b>
-                      <small>{service.name}</small>
                     </span>
                     <span className="arc-service-zone" aria-hidden="true">
                       {slot.zone === null ? '—' : ZONE_BY_ID[slot.zone].letter}
@@ -2750,11 +2754,10 @@ export default function ArchipelagoGame() {
                 >
                   <b>
                     <em>{zone.letter}</em>
-                    {zone.name}
                   </b>
                   <small>
                     {SERVICE_BY_ID[zone.bonus].label} +25%
-                    {stats.stormZone === zone.id ? ' · storm' : ''}
+                    {stats.stormZone === zone.id ? ' ⚠' : ''}
                   </small>
                 </button>
               ))}
@@ -2792,8 +2795,9 @@ export default function ArchipelagoGame() {
                 aria-pressed={stats.links.edgeApp}
                 disabled={locked || stats.build.edge.zone === null || stats.build.app.zone === null}
                 onClick={() => apiRef.current?.toggleLink('edgeApp')}
+                aria-label="LINK → CORE"
               >
-                LINK → CORE
+                L→C
               </button>
               <button
                 type="button"
@@ -2801,14 +2805,15 @@ export default function ArchipelagoGame() {
                 aria-pressed={stats.links.appData}
                 disabled={locked || stats.build.app.zone === null || stats.build.data.zone === null}
                 onClick={() => apiRef.current?.toggleLink('appData')}
+                aria-label="CORE → DATA"
               >
-                CORE → DATA
+                C→D
               </button>
             </div>
           </div>
         </div>
 
-        <p className="arc-keys">
+        <p className="arc-keys visually-hidden">
           Drag to build · 1–3 pick · A/B/C place · +/− replicas · L connect · Space run · R reset
         </p>
 

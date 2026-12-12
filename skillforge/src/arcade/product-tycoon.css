@@ -832,10 +832,6 @@
     padding: 4px 8px;
   }
 
-  .tycoon-sound span:last-child {
-    display: none;
-  }
-
   .tycoon-main {
     padding: 8px 7px 0;
   }
@@ -953,3 +949,33 @@
     animation: none !important;
   }
 }
+
+/* Icon-first HUD: glyph tools stay legible at 390/768/1440. */
+.tycoon-sound {
+  font-size: 16px;
+}
+.tycoon-primary,
+.tycoon-secondary {
+  font-size: 16px;
+}
+
+.tycoon-hud {
+  flex: 0 0 auto;
+}
+.tycoon-sound {
+  flex: 0 0 auto;
+  min-width: 40px;
+  justify-content: center;
+}
+
+.tycoon-levels button {
+  grid-template-rows: auto;
+  grid-template-columns: auto auto;
+  place-items: center;
+  text-align: center;
+  min-width: 72px;
+}
+.tycoon-levels button > b {
+  grid-column: 2;
+}
+

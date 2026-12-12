@@ -797,3 +797,9 @@
     transition: none !important;
   }
 }
+
+/* Icon-first HUD: glyph tools stay legible at 390/768/1440. */
+.csg-run span {
+  font-size: 18px;
+}
+

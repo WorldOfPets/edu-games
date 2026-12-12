@@ -1383,7 +1383,7 @@ function Room({
   )
   const notice =
     run.notice ||
-    (run.phase === 'brief' ? 'Мост пуст.' : 'Тяни факт из роли в мост.')
+    (run.phase === 'brief' ? '0/3' : '→')
   const failCopy = run.failReason ? FAIL_COPY[run.failReason] : null
   const showResult = (won || lost) && resultReady
   const mapSummary = level.nodes
@@ -1607,12 +1607,12 @@ function Room({
           <div className="cbg-clock">
             <span className="cbg-clock-time">{clock}</span>
             <span className="cbg-clock-min">
-              минута {run.minutes} / {MINUTE_BUDGET}
+              {run.minutes}/{MINUTE_BUDGET}
             </span>
           </div>
           <div className="cbg-health" style={{ '--cbg-health': `${health}%` } as CSSProperties}>
             <span className="cbg-health-label">
-              СИСТЕМА <b>{health}%</b>
+              <b>{health}%</b>
             </span>
             <span
               className="cbg-health-track"
@@ -1638,10 +1638,10 @@ function Room({
           aria-describedby="cbg-map-summary"
         >
           <div className="cbg-map-top">
-            <span>Карта сервисов</span>
+            <span>MAP</span>
             <span className={`cbg-map-bridge ${filled === 3 ? 'is-complete' : ''}`}>
               <i aria-hidden="true" />
-              Мост {filled}/3
+              {filled}/3
             </span>
           </div>
 
@@ -1680,12 +1680,11 @@ function Room({
               }`}
             >
               <span className="cbg-next-copy">
-                <b>Следующая минута</b>
-                <small className={waiting.length > 0 ? 'is-warning' : ''}>
-                  {waiting.length > 0 ? `Ждут: ${waiting.length}` : '+1 минута'}
-                </small>
+                <b>+1</b>
+                {waiting.length > 0 && (
+                  <small className="is-warning">{waiting.length}</small>
+                )}
               </span>
-              <kbd>N</kbd>
             </button>
           </div>
 
@@ -1698,23 +1697,22 @@ function Room({
                 aria-labelledby="cbg-brief-title"
               >
                 <p className="cbg-kicker cbg-kicker-coral">
-                  {level.code} · {level.severity} · {MINUTE_BUDGET} минут
+                  {level.code} · {level.severity} · {MINUTE_BUDGET} MIN
                 </p>
                 <h2 id="cbg-brief-title">{level.title}</h2>
-                <p className="cbg-overlay-copy">{level.brief}</p>
-                <p className="cbg-overlay-hint">
-                  Перетащи факт в мост. Жми «Следующая минута».
-                </p>
+                <p id="cbg-brief-copy" className="cbg-overlay-copy visually-hidden">{level.brief}</p>
                 <div className="cbg-overlay-actions">
                   <button
                     ref={briefButtonRef}
                     type="button"
                     className="cbg-primary"
                     onClick={enterRoom}
+                    aria-label="В комнату"
+                    aria-describedby="cbg-brief-copy"
                   >
-                    В комнату
+                    ▶
                   </button>
-                  <span className="cbg-overlay-meta">3 роли · 3 звена · 60 секунд</span>
+                  <span className="cbg-overlay-meta">3 · 3 · 60</span>
                 </div>
               </div>
             </div>
@@ -1730,19 +1728,22 @@ function Room({
                 data-tone={won ? 'won' : 'lost'}
               >
                 <p className={`cbg-kicker ${won ? 'cbg-kicker-teal' : 'cbg-kicker-coral'}`}>
-                  {won ? 'МОСТ ЗАКРЫТ' : (failCopy?.title ?? 'ПРОВАЛ')}
+                  {won ? '✓' : '✕'}
                 </p>
                 <h2 id="cbg-result-title">
-                  {won ? (lastLevel ? 'Смена закрыта' : 'Инцидент снят') : 'Мост не выдержал'}
+                  {won ? (lastLevel ? '★' : '✓') : '✕'}
+                  <span className="visually-hidden">
+                    {won ? (lastLevel ? 'Смена закрыта' : 'Инцидент снят') : 'Мост не выдержал'}
+                  </span>
                 </h2>
                 {won && <Stars count={run.stars} />}
-                <p className="cbg-overlay-copy">
+                <p className="cbg-overlay-copy visually-hidden">
                   {won
                     ? 'Сервисы вернулись в строй. Мост держит.'
                     : (failCopy?.line ?? 'Смена закончилась.')}
                 </p>
                 <p className="cbg-result-stats">
-                  звеньев {filled}/3 · минут {run.minutes} · ошибок {run.wrong}
+                  {filled}/3 · {run.minutes} · {run.wrong}
                 </p>
                 <div className="cbg-overlay-actions">
                   {won ? (
@@ -1752,11 +1753,17 @@ function Room({
                         type="button"
                         className="cbg-primary"
                         onClick={proceed}
+                        aria-label={lastLevel ? 'С начала' : 'Дальше'}
                       >
-                        {lastLevel ? 'С начала' : 'Дальше'}
+                        {lastLevel ? '↻' : '→'}
                       </button>
-                      <button type="button" className="cbg-secondary" onClick={retry}>
-                        Ещё раз
+                      <button
+                        type="button"
+                        className="cbg-secondary"
+                        onClick={retry}
+                        aria-label="Ещё раз"
+                      >
+                        ↻
                       </button>
                     </>
                   ) : (
@@ -1766,12 +1773,18 @@ function Room({
                         type="button"
                         className="cbg-primary"
                         onClick={retry}
+                        aria-label="Ещё раз"
                       >
-                        Ещё раз
+                        ↻
                       </button>
                       {levelIndex > 0 && (
-                        <button type="button" className="cbg-secondary" onClick={onRestart}>
-                          С начала
+                        <button
+                          type="button"
+                          className="cbg-secondary"
+                          onClick={onRestart}
+                          aria-label="С начала"
+                        >
+                          ↺
                         </button>
                       )}
                     </>
@@ -1797,8 +1810,7 @@ function Room({
           >
             <header className="cbg-panel-head">
               <div>
-                <p className="cbg-kicker">Shared bridge</p>
-                <h2>Общий мост</h2>
+                <h2>BRIDGE</h2>
               </div>
               <span className="cbg-bridge-count">
                 <b>{filled}</b>/3
@@ -1858,7 +1870,7 @@ function Room({
 
             {dragOver && (
               <div className="cbg-drop-veil" aria-hidden="true">
-                В мост
+                →
               </div>
             )}
           </section>
@@ -1907,12 +1919,12 @@ function Room({
                   <b>{roleInfo.name}</b>
                   <span>{roleInfo.title}</span>
                 </div>
-                <span className="cbg-role-sees">{level.roles[role].focus}</span>
+                <span className="cbg-role-sees visually-hidden">{level.roles[role].focus}</span>
               </div>
 
               <ul className="cbg-facts" aria-label={`Факты роли ${roleInfo.shortName}`}>
                 {visibleFacts.length === 0 && (
-                  <li className="cbg-facts-empty">Роль отдала всё. Проверь другую.</li>
+                  <li className="cbg-facts-empty">0</li>
                 )}
                 {visibleFacts.map((fact) => {
                   const unlocked = isFactUnlocked(fact, run.minutes)
@@ -1924,11 +1936,10 @@ function Room({
                           aria-label={`Закрытый факт. Откроется на ${fact.unlockAt}-й минуте.`}
                         >
                           <span className="cbg-fact-top">
-                            <span>ЗАКРЫТО</span>
+                            <span aria-hidden="true">🔒</span>
                             <LockIcon />
                           </span>
-                          <strong>Факт роли</strong>
-                          <span className="cbg-fact-open">минута {fact.unlockAt}</span>
+                          <span className="cbg-fact-open">{fact.unlockAt}</span>
                         </div>
                       </li>
                     )
@@ -1959,7 +1970,7 @@ function Room({
                           <span className="cbg-fact-owner">{ROLE_INFO[fact.owner].mark}</span>
                         </span>
                         <strong>{fact.title}</strong>
-                        <span className="cbg-fact-open">открыт</span>
+                        <span className="cbg-fact-open">✓</span>
                       </button>
                     </li>
                   )
@@ -1975,29 +1986,22 @@ function Room({
                 <p className={`cbg-fact-detail ${selectedAvailable ? '' : 'is-empty'}`}>
                   {selectedAvailable && selectedFact
                     ? selectedFact.detail
-                    : 'Выбери факт — или перетащи его в мост.'}
+                    : '—'}
                 </p>
                 <button
                   type="button"
                   className="cbg-bridge-btn"
                   onClick={() => selected && bridgeFact(selected)}
                   disabled={!selectedAvailable || !playing}
+                  aria-label="В мост"
                 >
-                  В мост <kbd>B</kbd>
+                  →
                 </button>
               </div>
             </div>
           </section>
         </aside>
       </div>
-
-      <footer className="cbg-keys" aria-hidden="true">
-        <span>
-          <kbd>N</kbd> минута · <kbd>1–3</kbd> роль · <kbd>B</kbd> в мост ·{' '}
-          <kbd>R</kbd> заново · <kbd>M</kbd> звук
-        </span>
-        <span>таб + enter — тоже работает</span>
-      </footer>
     </div>
   )
 }
@@ -2057,7 +2061,6 @@ export default function CrisisBridgeGame() {
           <BridgeMark />
           <span className="cbg-wordmark">
             <b>CRISIS BRIDGE</b>
-            <small>комната инцидента</small>
           </span>
         </div>
 

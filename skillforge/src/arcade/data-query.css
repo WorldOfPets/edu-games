@@ -763,3 +763,21 @@
     animation: none !important;
   }
 }
+
+/* Icon-first HUD: glyph tools stay legible at 390/768/1440. */
+.dq-primary,
+.dq-secondary,
+.dq-key-actions button {
+  font-size: 16px;
+}
+.dq-primary {
+  min-width: 64px;
+}
+
+.dq-levels button {
+  grid-template-rows: auto;
+  place-items: center;
+  text-align: center;
+  min-height: 40px;
+}
+

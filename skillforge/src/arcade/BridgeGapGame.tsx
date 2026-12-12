@@ -736,7 +736,7 @@ class BridgeScene extends Phaser.Scene {
     if (!this.alive) return
     if (this.phase !== 'pick') return
     if (this.selected.size < MIN_TILES) {
-      this.notice = `Нужно минимум ${MIN_TILES} плитки.`
+      this.notice = `${MIN_TILES} MIN`
       this.updateStatus()
       this.playDeny()
       return
@@ -1657,17 +1657,17 @@ class BridgeScene extends Phaser.Scene {
     if (this.notice) {
       text = this.notice
     } else if (this.phase === 'pick') {
-      if (this.selected.size === 0) text = 'Собери объяснение из 3–5 плиток.'
-      else if (this.selected.size < MIN_TILES) text = `Ещё ${MIN_TILES - this.selected.size} — и можно объяснять.`
-      else text = 'Готово. Нажми «Объяснить».'
+      if (this.selected.size === 0) text = '3–5'
+      else if (this.selected.size < MIN_TILES) text = `+${MIN_TILES - this.selected.size}`
+      else text = '▶'
     } else if (this.phase === 'explaining') {
-      text = 'Слушает…'
+      text = 'LISTEN'
     } else if (this.phase === 'clear') {
-      text = this.level.audience.gender === 'f' ? 'Поняла. Сцена меняется.' : 'Понял. Сцена меняется.'
+      text = '✓'
     } else if (this.phase === 'failed') {
-      text = 'Время вышло.'
+      text = 'TIME'
     } else {
-      text = 'Все трое поняли.'
+      text = 'CLEAR'
     }
     this.statusText.setText(text)
     this.statusText.setColor(this.notice && this.phase === 'pick' ? '#f0a184' : HEX.cream)
@@ -1996,7 +1996,7 @@ class BridgeScene extends Phaser.Scene {
       this.notice = ''
       this.playTile(false)
     } else if (this.selected.size >= MAX_TILES) {
-      this.notice = `Максимум ${MAX_TILES} плиток.`
+      this.notice = `${MAX_TILES} MAX`
       this.updateStatus()
       this.playDeny()
       return
@@ -2085,13 +2085,10 @@ class BridgeScene extends Phaser.Scene {
     plate.strokeRoundedRect(cx - width / 2, cy - height / 2, width, height, 20)
     container.add(plate)
 
-    const female = this.level.audience.gender === 'f'
     const eyebrow =
       kind === 'complete'
-        ? 'ТРИ ПЕРЕСКАЗА'
-        : kind === 'failed'
-          ? `УРОВЕНЬ ${String(this.levelIndex + 1).padStart(2, '0')} · ВРЕМЯ`
-          : `УРОВЕНЬ ${String(this.levelIndex + 1).padStart(2, '0')} · ${female ? 'ПОНЯЛА' : 'ПОНЯЛ'}`
+        ? 'RUN'
+        : `CASE ${String(this.levelIndex + 1).padStart(2, '0')}`
     container.add(
       this.add
         .text(cx, cy - 97, eyebrow, {
@@ -2102,16 +2099,7 @@ class BridgeScene extends Phaser.Scene {
         .setOrigin(0.5),
     )
 
-    const title =
-      kind === 'complete'
-        ? 'ВСЕ ПОНЯЛИ'
-        : kind === 'failed'
-          ? female
-            ? 'НЕ УСПЕЛА'
-            : 'НЕ УСПЕЛ'
-          : female
-            ? 'ПОНЯЛА'
-            : 'ПОНЯЛ'
+    const title = kind === 'failed' ? '✕' : '✓'
     container.add(
       this.add
         .text(cx, cy - 64, title, {
@@ -2124,10 +2112,10 @@ class BridgeScene extends Phaser.Scene {
 
     const subtitle =
       kind === 'complete'
-        ? `${this.runStars} из 9 звёзд`
+        ? `${this.runStars}/9 ★`
         : kind === 'failed'
-          ? this.lastLine || (female ? 'Время вышло. Она не успела.' : 'Время вышло. Он не успел.')
-          : this.level.action
+          ? 'TIME'
+          : '✓'
     const subtitleText = this.add
       .text(cx, cy - 20, subtitle, {
         fontFamily: FONT_SANS,
@@ -2163,11 +2151,9 @@ class BridgeScene extends Phaser.Scene {
     container.add(starsGfx)
 
     const hint =
-      kind === 'complete'
-        ? 'R — ЗАНОВО'
-        : kind === 'failed'
-          ? 'R — ЕЩЁ РАЗ'
-          : 'ДАЛЬШЕ…'
+      kind === 'failed'
+        ? '↻'
+        : '▶'
     container.add(
       this.add
         .text(cx, cy + 100, hint, {
@@ -2449,13 +2435,13 @@ export default function BridgeGapGame() {
             : 'Объяснить'
   const primaryHint =
     stats.phase === 'pick'
-      ? `${stats.selectedCount} / ${MAX_TILES}`
+      ? `${stats.selectedCount}/${MAX_TILES}`
       : stats.phase === 'clear'
-        ? 'авто'
+        ? '→'
         : stats.phase === 'failed'
-          ? 'R'
+          ? '↻'
           : stats.phase === 'complete'
-            ? `${stats.runStars} / 9`
+            ? `${stats.runStars}/9`
             : '…'
 
   const announcement =
@@ -2483,7 +2469,7 @@ export default function BridgeGapGame() {
         <a href="#/" className="bridge-back">
           ← Bridge the Gap
         </a>
-        <span>Прототип · 3 собеседника · 60 секунд</span>
+        <span>3 · 60s</span>
       </header>
 
       <section
@@ -2494,7 +2480,7 @@ export default function BridgeGapGame() {
       >
         <div id="bridge-help" className="visually-hidden">
           <p>
-            Собеседник перескажет выбранные плитки. Выберите от трёх до пяти плиток
+            {stats.goal} Собеседник перескажет выбранные плитки. Выберите от трёх до пяти плиток
             клавишами 1–6. Нажмите Space или кнопку «Объяснить». R — попробовать уровень
             заново. Плитки: {tileList}.
           </p>
@@ -2504,7 +2490,7 @@ export default function BridgeGapGame() {
       <div className="bridge-console">
         <div className="bridge-goal">
           <span className="bridge-goal-kicker">ЦЕЛЬ · {stats.tag}</span>
-          <p>{stats.goal}</p>
+          <p className="visually-hidden">{stats.goal}</p>
         </div>
 
         <button
@@ -2512,10 +2498,19 @@ export default function BridgeGapGame() {
           className="bridge-cta"
           onClick={primaryAction}
           disabled={primaryDisabled}
+          aria-label={primaryLabel}
         >
-          <span>{primaryLabel}</span>
-          <small>
-            {stats.phase === 'pick' ? `Explain · ${primaryHint}` : primaryHint}
+          <span aria-hidden="true">
+            {stats.phase === 'clear'
+              ? '→'
+              : stats.phase === 'failed' || stats.phase === 'complete'
+                ? '↻'
+                : busy
+                  ? '…'
+                  : '▶'}
+          </span>
+          <small aria-hidden="true">
+            {stats.phase === 'pick' ? `${stats.selectedCount}/${MAX_TILES}` : primaryHint}
           </small>
         </button>
 
@@ -2525,29 +2520,27 @@ export default function BridgeGapGame() {
             className="bridge-tool"
             onClick={toggleMute}
             aria-pressed={!muted}
+            aria-label={muted ? 'Включить звук' : 'Выключить звук'}
           >
-            {muted ? 'Звук выкл' : 'Звук вкл'}
+            {muted ? '🔇' : '🔊'}
           </button>
           <button
             type="button"
             className="bridge-tool"
             onClick={() => apiRef.current?.restartRun()}
+            aria-label="С начала"
           >
-            С начала
+            ↻
           </button>
         </div>
       </div>
 
-      <p className="bridge-keys">
+      <p className="bridge-keys visually-hidden">
         1–6 плитки · Space объяснить · R заново · максимум 5
       </p>
       <p className="visually-hidden" aria-live="polite" aria-atomic="true">
         {announcement}
       </p>
-      <footer className="bridge-foot">
-        <span>SkillForge · Bridge the Gap</span>
-        <span>Phaser 4 · без сети</span>
-      </footer>
     </main>
   )
 }

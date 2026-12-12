@@ -563,7 +563,7 @@ class SignalScene extends Phaser.Scene {
       this.comboMax = Math.max(this.comboMax, this.combo)
       this.secureMarker(marker)
       this.playCorrect(this.combo)
-      this.noticeText = 'Evidence secured.'
+      this.noticeText = '+1'
       this.noticeUntil = this.time.now + 900
       this.updateHud()
       this.updateStatus()
@@ -580,9 +580,7 @@ class SignalScene extends Phaser.Scene {
     this.updateHud()
     this.report()
 
-    this.noticeText = outcome.decoy
-      ? 'Decoy. Four seconds lost.'
-      : 'Noise. Four seconds lost.'
+    this.noticeText = outcome.decoy ? 'DECOY −4s' : 'NOISE −4s'
     this.noticeUntil = this.time.now + 1300
     this.updateStatus()
 
@@ -711,10 +709,10 @@ class SignalScene extends Phaser.Scene {
     this.noticeUntil = 0
     this.updateStatus()
     this.showOverlay(
-      `CASE 0${this.levelIndex + 1} CLOSED`,
+      `CASE 0${this.levelIndex + 1} ✓`,
       `${this.levelScore} pts`,
       this.levelStars,
-      this.levelIndex < LEVELS.length - 1 ? 'NEXT CASE…' : 'RUN COMPLETE',
+      this.levelIndex < LEVELS.length - 1 ? '▶' : '★',
     )
     this.report()
     this.nextEvent = this.time.delayedCall(1700, () => {
@@ -738,9 +736,9 @@ class SignalScene extends Phaser.Scene {
     this.updateStatus()
     this.showOverlay(
       reason === 'time' ? 'TIME OUT' : 'NO PULSES',
-      reason === 'time' ? 'The trace went cold.' : 'The trail went quiet.',
+      reason === 'time' ? '00:00' : '0 ●',
       null,
-      'TAP TO RETRY',
+      '↻',
     )
     this.report()
   }
@@ -773,9 +771,9 @@ class SignalScene extends Phaser.Scene {
     this.updateStatus()
     this.showOverlay(
       'RUN CLEAR',
-      `${this.runStars}/9 stars · ${this.runScore} pts`,
+      `${this.runStars}/9 ★ · ${this.runScore} pts`,
       null,
-      'R TO RUN AGAIN',
+      '↻',
     )
     this.report()
   }
@@ -1039,19 +1037,19 @@ class SignalScene extends Phaser.Scene {
       this.statusText.setText(this.noticeText)
       return
     }
-    let text = 'Pick a filter. Pulse the trace.'
+    let text = 'SCAN'
     if (this.phase === 'revealing') {
-      if (!this.sweepDone) text = 'Scanning the trace…'
-      else if (this.candidates.length === 0) text = 'That window erased every spike.'
-      else text = 'Claim a ring — or press its number.'
+      if (!this.sweepDone) text = 'SWEEP'
+      else if (this.candidates.length === 0) text = '0 TARGETS'
+      else text = 'CLAIM'
     } else if (this.phase === 'resolved') {
-      text = 'Case closed.'
+      text = 'CLEAR'
     } else if (this.phase === 'failed') {
-      text = this.failReason === 'pulses' ? 'No pulses left.' : 'Time ran out.'
+      text = this.failReason === 'pulses' ? '0 PULSES' : 'TIME'
     } else if (this.phase === 'complete') {
-      text = 'Run complete.'
+      text = 'DONE'
     } else if (this.evidence > 0) {
-      text = 'Keep the chain. Pulse again.'
+      text = 'CHAIN'
     }
     this.statusText.setText(text)
   }
@@ -1273,6 +1271,7 @@ export default function SignalHunt() {
           className="hunt-pulse"
           onClick={() => apiRef.current?.scan()}
           disabled={!canScan}
+          aria-label={`Pulse. ${stats.pulses} pulses left.`}
         >
           <span className="hunt-pulse-dot" aria-hidden="true" />
           <span aria-hidden="true">◎</span>

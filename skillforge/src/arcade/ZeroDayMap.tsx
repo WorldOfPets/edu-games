@@ -699,7 +699,7 @@ class ZeroDayMapScene extends Phaser.Scene {
     const infected = allInfected(this.run)
       .map((id) => NODE_BY_ID[id].label)
       .join(', ')
-    this.notice = `Заражены ${infected}. Импульс через ${waitForPulse(this.run)} мин.`
+    this.notice = `${infected} ⚠ · ${waitForPulse(this.run)} MIN`
     this.showToast(this.notice)
     this.report()
   }
@@ -1386,10 +1386,10 @@ class ZeroDayMapScene extends Phaser.Scene {
       const groupCenter = L.mapLeft + L.mapW / 2
       this.dockLabel.setText(
         this.armedRole
-          ? `РОЛЬ ${ROLE_META[this.armedRole].label} · ВЫБЕРИТЕ УЗЕЛ`
+          ? `${ROLE_META[this.armedRole].label} →`
           : small
-            ? 'РОЛИ · ТАПНИТЕ'
-            : 'РОЛИ · ТАЩИТЕ ИЛИ КЛАВИШИ 1–4',
+            ? 'ROLE'
+            : 'ROLE · 1–4',
       )
       this.dockLabel.setColor(
         this.armedRole ? cssColor(ROLE_META[this.armedRole].color) : cssColor(C.muted, 0.9),
@@ -1499,8 +1499,8 @@ class ZeroDayMapScene extends Phaser.Scene {
         if (!this.reduced) this.tweens.add({ targets: button, scale: 1.08, duration: 90 })
         this.showToast(
           entry.action
-            ? `${ACTIONS[entry.action].label} · ${cost} мин`
-            : 'Поставьте роль на узел',
+            ? `${ACTIONS[entry.action].label} · ${cost} MIN`
+            : 'ROLE?',
         )
       })
       zone.on('pointerout', () => {
@@ -1511,13 +1511,13 @@ class ZeroDayMapScene extends Phaser.Scene {
         this.time.delayedCall(0, () => {
           if (!entry.action) {
             this.flashAllDocks()
-            this.notice = 'Перетащите роль на узел или нажмите 1–4.'
+            this.notice = 'DRAG ROLE'
             this.showToast(this.notice)
             this.report()
             return
           }
           if (!check.ok) {
-            this.notice = check.reason ?? 'Действие недоступно.'
+            this.notice = '✕'
             this.showToast(this.notice)
             this.sfx('block')
             if ('role' in check && check.role) this.flashDock(check.role)
@@ -1653,7 +1653,7 @@ class ZeroDayMapScene extends Phaser.Scene {
       return
     }
     this.armedRole = null
-    this.notice = 'Роль не поставлена.'
+    this.notice = '✕'
     this.showToast(this.notice)
     this.paintHalos()
     this.paintDock()
@@ -1685,8 +1685,8 @@ class ZeroDayMapScene extends Phaser.Scene {
     if (!this.started || this.busy || this.run.status !== 'playing') return
     this.armedRole = this.armedRole === role ? null : role
     this.notice = this.armedRole
-      ? `Роль ${ROLE_META[role].label} · выберите узел.`
-      : 'Роль снята с выбора.'
+      ? `${ROLE_META[role].label} →`
+      : 'ROLE'
     this.showToast(this.notice)
     this.paintDock()
     this.paintHalos()
@@ -1711,7 +1711,7 @@ class ZeroDayMapScene extends Phaser.Scene {
     const step = performAction(this.run, action, this.selected)
     if (step.state.status === 'playing' && step.events[0]?.kind === 'blocked') {
       const event = step.events[0]
-      this.notice = event.reason
+      this.notice = '✕'
       this.showToast(this.notice)
       this.sfx('block')
       if (event.role) this.flashDock(event.role)
@@ -1723,7 +1723,7 @@ class ZeroDayMapScene extends Phaser.Scene {
 
   actionByKeyboard(action: ActionKind): void {
     if (!this.selected) {
-      this.notice = 'Сначала выберите узел стрелками или тапом.'
+      this.notice = '✕'
       this.showToast(this.notice)
       this.sfx('block')
       this.report()
@@ -1738,14 +1738,14 @@ class ZeroDayMapScene extends Phaser.Scene {
 
   private performRoleAction(): void {
     if (!this.selected) {
-      this.notice = 'Сначала выберите узел.'
+      this.notice = '✕'
       this.showToast(this.notice)
       this.report()
       return
     }
     const role = this.run.nodes[this.selected].role
     if (!role) {
-      this.notice = 'На узле нет роли. Поставьте токен.'
+      this.notice = 'NO ROLE'
       this.showToast(this.notice)
       this.sfx('block')
       this.flashAllDocks()
@@ -1758,7 +1758,7 @@ class ZeroDayMapScene extends Phaser.Scene {
   assignRole(role: RoleId): void {
     if (!this.started || this.busy || this.run.status !== 'playing') return
     if (!this.selected) {
-      this.notice = 'Сначала выберите узел стрелками или тапом.'
+      this.notice = '✕'
       this.showToast(this.notice)
       this.sfx('block')
       this.flashDock(role)
@@ -1773,7 +1773,7 @@ class ZeroDayMapScene extends Phaser.Scene {
     const step = nextTick(this.run)
     if (step.state === this.run) {
       const event = step.events[0]
-      this.notice = event?.kind === 'blocked' ? event.reason : 'Тик недоступен.'
+      this.notice = event?.kind === 'blocked' ? '✕' : 'LOCK'
       this.showToast(this.notice)
       this.sfx('block')
       this.report()
@@ -1789,7 +1789,7 @@ class ZeroDayMapScene extends Phaser.Scene {
     const current = this.selected ? visible.indexOf(this.selected) : -1
     const next = current === -1 ? (direction > 0 ? 0 : visible.length - 1) : (current + direction + visible.length) % visible.length
     this.selected = visible[next]
-    this.notice = `${NODE_BY_ID[this.selected].label} · выбран`
+    this.notice = `${NODE_BY_ID[this.selected].label} ✓`
     this.showToast(this.notice)
     this.sfx('tap')
     this.paint()
@@ -1826,40 +1826,39 @@ class ZeroDayMapScene extends Phaser.Scene {
 
   private describe(events: GameEvent[], action?: ActionKind): string {
     const blocked = events.find((event) => event.kind === 'blocked')
-    if (blocked && blocked.kind === 'blocked') return blocked.reason
+    if (blocked && blocked.kind === 'blocked') return '✕'
     const lost = events.find((event) => event.kind === 'lose')
-    if (lost && lost.kind === 'lose') return FAILURE_TEXT[lost.failure].title
+    if (lost && lost.kind === 'lose') return '✕'
     const won = events.find((event) => event.kind === 'win')
-    if (won && won.kind === 'win') return WIN_TEXT[this.run.winReason ?? 'contained'].title
+    if (won && won.kind === 'win') return '✓'
 
     const actionEvent = events.find((event) => event.kind === 'action')
     let actionText = ''
     if (actionEvent && actionEvent.kind === 'action') {
       const label = NODE_BY_ID[actionEvent.node].label
-      const minutes = actionEvent.minutes
       switch (actionEvent.action) {
         case 'isolate':
-          actionText = `Изоляция · ${label} · ${minutes} мин`
+          actionText = `ISO ${label}`
           break
         case 'patch':
-          actionText = `Патч · ${label} · ${minutes} мин`
+          actionText = `PATCH ${label}`
           break
         case 'restore':
-          actionText = `Восстановлен · ${label} · ${minutes} мин`
+          actionText = `RESTORE ${label}`
           break
         case 'scan':
           actionText = actionEvent.revealed
-            ? `Скан · резерв найден${actionEvent.targets?.length ? ` · цель ${NODE_BY_ID[actionEvent.targets[0]].label}` : ''}`
-            : `Скан · цель ${actionEvent.targets?.[0] ? NODE_BY_ID[actionEvent.targets[0]].label : 'нет'}`
+            ? 'SCAN ✓'
+            : `SCAN ${actionEvent.targets?.[0] ? NODE_BY_ID[actionEvent.targets[0]].label : '—'}`
           break
         case 'cascade':
-          actionText = `Каскад · ${actionEvent.patched?.length ?? 0} узла`
+          actionText = `CASCADE ${actionEvent.patched?.length ?? 0}`
           break
         case 'seize':
-          actionText = `Изъят · ${label} · ${minutes} мин`
+          actionText = `SEIZE ${label}`
           break
         case 'calm':
-          actionText = `Спокойно · ${label} · ${minutes} мин`
+          actionText = `CALM ${label}`
           break
       }
     }
@@ -1867,20 +1866,16 @@ class ZeroDayMapScene extends Phaser.Scene {
     const pulse = events.find((event) => event.kind === 'pulse')
     let pulseText = ''
     if (pulse && pulse.kind === 'pulse') {
-      if (pulse.infected.length > 0) {
-        const names = pulse.infected.map((id) => NODE_BY_ID[id].label).join(', ')
-        pulseText = `Импульс ${pulse.tick} · заражение: ${names}`
-      } else if (pulse.shielded.length > 0) {
-        pulseText = `Импульс ${pulse.tick} · щит выдержал`
-      } else {
-        pulseText = `Импульс ${pulse.tick} · распространения нет`
-      }
+      pulseText =
+        pulse.infected.length > 0
+          ? `PULSE ${pulse.tick} · ${pulse.infected.length}`
+          : `PULSE ${pulse.tick}`
     }
 
-    if (actionText && pulseText) return `${actionText}. ${pulseText}.`
-    if (pulseText) return `${pulseText}.`
-    if (actionText) return `${actionText}.`
-    if (action) return `${ACTIONS[action].label}: выполнено.`
+    if (actionText && pulseText) return `${actionText} · ${pulseText}`
+    if (pulseText) return pulseText
+    if (actionText) return actionText
+    if (action) return ACTIONS[action].label
     return ''
   }
 
@@ -2449,8 +2444,8 @@ export default function ZeroDayMap({ startLevel = 0 }: { startLevel?: number }) 
   const tickLabel = snapshot.active === 0 ? 'Проверить сеть' : 'Следующий тик'
   const tickCost =
     snapshot.active === 0
-      ? '0 мин'
-      : `+${Math.max(1, snapshot.wait)} мин`
+      ? '0'
+      : `+${Math.max(1, snapshot.wait)}`
   const resultFailure = snapshot.failure ? FAILURE_TEXT[snapshot.failure] : FAILURE_TEXT.time
   const resultWin = WIN_TEXT[snapshot.winReason ?? 'contained']
   const canTick =
@@ -2466,7 +2461,6 @@ export default function ZeroDayMap({ startLevel = 0 }: { startLevel?: number }) 
             <span aria-hidden="true">←</span>
           </a>
           <span className="zdm-wordmark">ZERO DAY</span>
-          <span className="zdm-sub">кризисная карта</span>
         </div>
         <div className="zdm-head-right">
           <div className="zdm-levels" role="group" aria-label="Уровни">
@@ -2524,21 +2518,23 @@ export default function ZeroDayMap({ startLevel = 0 }: { startLevel?: number }) 
                 >
                   {showBrief ? (
                     <>
-                      <p className="zdm-kicker">{level.kicker}</p>
+                      <p className="zdm-kicker">CASE 0{levelIndex + 1}</p>
                       <h1 id="zdm-card-title">{level.name}</h1>
-                      <p className="zdm-brief">{level.brief}</p>
-                      <p className="zdm-hint">{level.hint}</p>
+                      <p id="zdm-brief" className="zdm-brief visually-hidden">{level.brief}</p>
+                      <p id="zdm-hint" className="zdm-hint visually-hidden">{level.hint}</p>
                       <div className="zdm-card-actions">
                         <button
                           ref={overlayPrimaryRef}
                           type="button"
                           className="zdm-primary"
                           onClick={start}
+                          aria-label="Играть"
+                          aria-describedby="zdm-brief zdm-hint"
                         >
-                          Играть
+                          ▶
                         </button>
                         <span className="zdm-card-meta">
-                          {level.seeds.length} очага · {level.budget} мин
+                          {level.seeds.length} ⚠ · {level.budget} MIN
                         </span>
                       </div>
                     </>
@@ -2546,20 +2542,23 @@ export default function ZeroDayMap({ startLevel = 0 }: { startLevel?: number }) 
                     <>
                       <p className="zdm-kicker">
                         {snapshot.status === 'won'
-                          ? `УРОВЕНЬ 0${levelIndex + 1} · ЗАКРЫТ`
-                          : `УРОВЕНЬ 0${levelIndex + 1} · ПРОВАЛ`}
+                          ? `CASE 0${levelIndex + 1} ✓`
+                          : `CASE 0${levelIndex + 1} ✕`}
                       </p>
                       <h1 id="zdm-card-title">
-                        {snapshot.status === 'won' ? resultWin.title : resultFailure.title}
+                        {snapshot.status === 'won' ? '✓' : '✕'}
+                        <span className="visually-hidden">
+                          {snapshot.status === 'won' ? resultWin.title : resultFailure.title}
+                        </span>
                       </h1>
-                      <p className="zdm-brief">
+                      <p className="zdm-brief visually-hidden">
                         {snapshot.status === 'won' ? resultWin.line : resultFailure.line}
                       </p>
                       {snapshot.status === 'won' && <Stars count={snapshot.stars} />}
                       <p className="zdm-result-line">
                         {snapshot.status === 'won'
-                          ? `осталось ${snapshot.minutesLeft} мин · заражённых ${snapshot.red}`
-                          : `осталось ${snapshot.minutesLeft} мин · резерв ${snapshot.backupRevealed ? 'найден' : 'скрыт'}`}
+                          ? `${snapshot.minutesLeft} MIN · ${snapshot.red} ⚠`
+                          : `${snapshot.minutesLeft} MIN · ${snapshot.backupRevealed ? '✓' : '—'}`}
                       </p>
                       <div className="zdm-card-actions">
                         {snapshot.status === 'won' ? (
@@ -2569,11 +2568,17 @@ export default function ZeroDayMap({ startLevel = 0 }: { startLevel?: number }) 
                               type="button"
                               className="zdm-primary"
                               onClick={nextLevel}
+                              aria-label={levelIndex >= LEVELS.length - 1 ? 'С начала' : 'Дальше'}
                             >
-                              {levelIndex >= LEVELS.length - 1 ? 'С начала' : 'Дальше'}
+                              {levelIndex >= LEVELS.length - 1 ? '↻' : '→'}
                             </button>
-                            <button type="button" className="zdm-secondary" onClick={retry}>
-                              Ещё раз
+                            <button
+                              type="button"
+                              className="zdm-secondary"
+                              onClick={retry}
+                              aria-label="Ещё раз"
+                            >
+                              ↻
                             </button>
                           </>
                         ) : (
@@ -2583,16 +2588,18 @@ export default function ZeroDayMap({ startLevel = 0 }: { startLevel?: number }) 
                               type="button"
                               className="zdm-primary"
                               onClick={retry}
+                              aria-label="Ещё раз"
                             >
-                              Ещё раз
+                              ↻
                             </button>
                             {levelIndex > 0 && (
                               <button
                                 type="button"
                                 className="zdm-secondary"
                                 onClick={restartCampaign}
+                                aria-label="С начала"
                               >
-                                С начала
+                                ↺
                               </button>
                             )}
                           </>
@@ -2618,25 +2625,6 @@ export default function ZeroDayMap({ startLevel = 0 }: { startLevel?: number }) 
       </div>
 
       <footer className="zdm-foot">
-        <p className="zdm-keys" aria-hidden="true">
-          <span className="zdm-keys-desktop">
-            <span className="zdm-key">← →</span> узел
-            <span className="zdm-sep">·</span>
-            <span className="zdm-key">I</span> изолировать
-            <span className="zdm-sep">·</span>
-            <span className="zdm-key">P</span> патч
-            <span className="zdm-sep">·</span>
-            <span className="zdm-key">R</span> восстановить
-            <span className="zdm-sep">·</span>
-            <span className="zdm-key">E</span> роль
-            <span className="zdm-sep">·</span>
-            <span className="zdm-key">N</span> тик
-          </span>
-          <span className="zdm-keys-mobile">
-            Узел → действия · роль <span className="zdm-key">1–4</span> · тик{' '}
-            <span className="zdm-key">N</span>
-          </span>
-        </p>
         <div className="zdm-actions">
           <button
             type="button"
@@ -2646,19 +2634,16 @@ export default function ZeroDayMap({ startLevel = 0 }: { startLevel?: number }) 
             aria-label="Начать уровень заново"
           >
             <RestartIcon />
-            <span>Заново</span>
           </button>
           <button
             type="button"
             className="zdm-tick"
             onClick={() => sceneRef.current?.advanceTick()}
             disabled={!canTick}
+            aria-label={tickLabel}
           >
             <PulseIcon />
-            <span className="zdm-tick-text">
-              <span className="zdm-tick-label">{tickLabel}</span>
-              <span className="zdm-tick-cost">{tickCost}</span>
-            </span>
+            <span className="zdm-tick-cost" aria-hidden="true">{tickCost}</span>
           </button>
         </div>
       </footer>

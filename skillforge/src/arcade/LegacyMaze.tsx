@@ -195,7 +195,7 @@ const INITIAL_STATS: LmzStats = {
   runScore: 0,
   misses: 0,
   failReason: null,
-  message: LEVELS[0].hint,
+  message: '1–3',
   scanned: false,
   severed: false,
 }
@@ -344,7 +344,7 @@ class LegacyMazeScene extends Phaser.Scene {
 
     if (this.messageUntil > 0 && time > this.messageUntil) {
       this.messageUntil = 0
-      this.setMessage(this.level.hint, 'neutral', 0)
+      this.setMessage('1–3', 'neutral', 0)
     }
 
     const second = Math.ceil(this.timeLeftMs / 1000)
@@ -439,7 +439,7 @@ class LegacyMazeScene extends Phaser.Scene {
     this.dragging = null
     this.scanned = false
     this.severed = false
-    this.message = this.level.hint
+    this.message = '1–3'
     this.messageTone = 'neutral'
     this.messageUntil = 0
     this.migrated = []
@@ -947,7 +947,7 @@ class LegacyMazeScene extends Phaser.Scene {
       this.clearSlot(index)
       return
     }
-    this.setMessage('Pick a system, then a wave.', 'neutral', 1500)
+    this.setMessage('1–3', 'neutral', 1500)
     this.playPick()
   }
 
@@ -1244,7 +1244,7 @@ class LegacyMazeScene extends Phaser.Scene {
 
     view.name.setColor(selected ? CSS.cream : CSS.chalk)
     view.badge
-      .setText(placed ? `WAVE ${wave + 1}` : selected ? 'PICK A WAVE' : 'DRAG')
+      .setText(placed ? `WAVE ${wave + 1}` : selected ? '→' : '↓')
       .setColor(placed ? CSS.amber : selected ? CSS.teal : CSS.dim)
   }
 
@@ -1371,7 +1371,7 @@ class LegacyMazeScene extends Phaser.Scene {
 
   private clearFault() {
     this.clearFaultVisuals()
-    this.setMessage(this.level.hint, 'neutral', 0)
+    this.setMessage('1–3', 'neutral', 0)
   }
 
   private clearFaultVisuals() {
@@ -1504,7 +1504,7 @@ class LegacyMazeScene extends Phaser.Scene {
     }
     this.setOutage(outageAfterMiss(this.outage, this.level))
     this.misses += 1
-    this.setMessage(check.message, 'bad', 0)
+    this.setMessage('✕', 'bad', 0)
     this.redrawEdges()
     this.redrawTethers()
     this.drawRail()
@@ -1643,10 +1643,10 @@ class LegacyMazeScene extends Phaser.Scene {
     if (reason === 'outage') {
       this.outage = OUTAGE_LIMIT
       this.meterView.value = OUTAGE_LIMIT
-      this.setMessage('The contour went dark.', 'bad', 0)
+      this.setMessage('OUTAGE', 'bad', 0)
     } else {
       this.timeLeftMs = 0
-      this.setMessage('The cutover window closed.', 'bad', 0)
+      this.setMessage('TIME', 'bad', 0)
     }
     this.updateHud()
     this.playFail()
@@ -2316,14 +2316,14 @@ export default function LegacyMaze() {
   const showResult = solved || failed
   const overlay = showResult
     ? {
-        title: solved ? level.success : stats.failReason === 'outage' ? 'OUTAGE 100%' : 'TIME OUT',
+        title: solved ? '✓' : '✕',
         caption: final
-          ? `Run clear · ${stats.runScore} pts · ${stats.runStars}/${MAX_STARS} stars`
+          ? `${stats.runScore} pts · ${stats.runStars}/${MAX_STARS} ★`
           : solved
-            ? `${stats.levelScore} pts · ${level.successLine}`
+            ? `${stats.levelScore} pts · ${stats.levelStars}/3 ★`
             : stats.failReason === 'outage'
-              ? 'The contour went dark. Re-check the dependency order.'
-              : 'The cutover window closed. Re-check the dependency order.',
+              ? 'OUTAGE'
+              : 'TIME',
       }
     : null
 
@@ -2385,7 +2385,7 @@ export default function LegacyMaze() {
           </a>
           <div className="lmz-brand">
             <h1 className="lmz-wordmark">LEGACY MAZE</h1>
-            <span className="lmz-sub">dependency cutover · 60 s</span>
+            <span className="lmz-sub">60s</span>
           </div>
         </div>
         <div className="lmz-tools">
@@ -2456,7 +2456,16 @@ export default function LegacyMaze() {
                   ? 'RUN COMPLETE'
                   : `CUTOVER 0${stats.level + 1} · ${solved ? 'CLEAR' : 'FAULT'}`}
               </p>
-              <h2 id="lmz-result-title">{overlay.title}</h2>
+              <h2 id="lmz-result-title">
+                {overlay.title}
+                <span className="visually-hidden">
+                  {solved
+                    ? level.success
+                    : stats.failReason === 'outage'
+                      ? 'OUTAGE 100%'
+                      : 'TIME OUT'}
+                </span>
+              </h2>
               {!failed && (
                 <div
                   className={`lmz-stars ${final ? 'is-run' : ''}`}
@@ -2474,19 +2483,22 @@ export default function LegacyMaze() {
               <p id="lmz-result-desc" className="lmz-card-line">
                 {overlay.caption}
               </p>
-              <button type="button" className="lmz-card-action" onClick={advance} ref={actionRef}>
-                {final ? 'Run again' : solved ? 'Next cutover' : 'Retry'}
+              <button
+                type="button"
+                className="lmz-card-action"
+                onClick={advance}
+                ref={actionRef}
+                aria-label={final ? 'Run again' : solved ? 'Next cutover' : 'Retry'}
+              >
+                {final ? '↻' : solved ? '→' : '↻'}
               </button>
-              <p className="lmz-card-hint">
-                {final ? 'Enter or R to run again' : solved ? 'Enter or R for the next cutover' : 'Enter or R to retry'}
-              </p>
             </div>
           </div>
         )}
       </div>
 
       <div className="lmz-console">
-        <p className="lmz-brief">
+        <p className="lmz-brief visually-hidden">
           <b>Drag</b> a system onto a wave. <b>Cutover</b> runs the order. Wrong order, red
           dependency, downtime.
         </p>
@@ -2496,24 +2508,19 @@ export default function LegacyMaze() {
           onClick={startCutover}
           disabled={!ready || stats.phase !== 'playing'}
           aria-keyshortcuts="C"
+          aria-label={`Cutover. ${count} of 3 waves.`}
         >
-          <span className="lmz-cutover-key" aria-hidden="true">
-            C
-          </span>
-          <span>Cutover</span>
+          <span>▶</span>
           <small>
             {stats.phase === 'cutting'
-              ? 'running'
+              ? '…'
               : stats.phase === 'playing'
-                ? `${count}/3 waves`
-                : 'locked'}
+                ? `${count}/3`
+                : '—'}
           </small>
         </button>
       </div>
 
-      <p className="lmz-keys">
-        1–3 place · ← → wave · ⌫ clear · C cut over · E scan·sever · R retry
-      </p>
       <p className="visually-hidden" aria-live="polite" aria-atomic="true">
         {announcement}
       </p>

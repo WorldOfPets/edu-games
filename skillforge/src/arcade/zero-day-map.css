@@ -650,3 +650,9 @@
 .zdm-shell[data-motion="reduced"] .zdm-card {
   animation: none;
 }
+
+/* Icon-first HUD: glyph tools stay legible at 390/768/1440. */
+.zdm-tick-cost {
+  font-size: 12px;
+}
+

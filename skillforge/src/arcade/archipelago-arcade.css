@@ -304,21 +304,6 @@
   transition: background 160ms ease, transform 160ms ease;
 }
 
-.arc-run::before {
-  content: "";
-  width: 0;
-  height: 0;
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
-  border-left: 8px solid currentColor;
-}
-
-.arc-run.is-next::before {
-  border-top-color: transparent;
-  border-bottom-color: transparent;
-  border-left-color: transparent;
-}
-
 .arc-run:hover:not(:disabled) {
   background: #f09a7e;
 }
@@ -798,3 +783,9 @@
     animation: none !important;
   }
 }
+
+/* Icon-first HUD: glyph tools stay legible at 390/768/1440. */
+.arc-tool {
+  font-size: 16px;
+}
+

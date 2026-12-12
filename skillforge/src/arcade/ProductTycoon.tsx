@@ -195,15 +195,15 @@ function playCue(cue: SoundCue) {
 }
 
 const IDLE_LINES = [
-  'Покажи, что неделя дала продукту.',
-  'Мне нужны цифры, а не активность.',
-  'Совет ждёт цель, не отчёт.',
+  'DATA?',
+  'NUMBERS?',
+  'GOAL?',
 ]
 
 const NEXT_LINES = [
   '',
-  'Неделя 2. Что меняем?',
-  'Неделя 3. Последний шанс.',
+  'W2',
+  'W3',
 ]
 
 function idleMessage(levelIndex: number): string {
@@ -388,8 +388,8 @@ class TycoonScene extends Phaser.Scene {
       const card = this.level.deck.find((entry) => entry.id === cardId)
       this.reject(
         card && capacityUsed(this.plan, this.week, this.level.deck) + card.cost > CAPACITY_PER_WEEK
-          ? 'Не влезает: мощность команды — 3.'
-          : 'Эта карта уже сыграна.',
+          ? 'CAPACITY 3'
+          : 'PLAYED',
       )
       return false
     }
@@ -423,14 +423,14 @@ class TycoonScene extends Phaser.Scene {
     if (this.ended || this.phase !== 'planning') return
     const ids = getWeekCards(this.plan, this.week)
     if (ids.length < MIN_CARDS_PER_WEEK) {
-      this.reject('Нужно минимум две карты на неделю.')
+      this.reject('2 CARDS MIN')
       return
     }
 
     const outcome = simulateWeek(this.level, this.plan, this.week, this.metrics)
     this.phase = 'running'
     this.selectedCardId = null
-    this.setMessage(outcome.conflict ? 'Две роли в одну неделю. Смотрим.' : 'Смотрю, что изменилось.')
+    this.setMessage(outcome.conflict ? 'CONFLICT' : '…')
     this.refreshWeeks()
     this.refreshCards()
     this.updateRunButton()
@@ -497,7 +497,7 @@ class TycoonScene extends Phaser.Scene {
 
     if (outcome.conflict) {
       this.flags.conflicts += 1
-      this.setMessage('Команды мешают друг другу: эффект −25%.', 'bad')
+      this.setMessage('CONFLICT −25%', 'bad')
       if (!this.reducedMotion) this.cameras.main.shake(110, 0.003)
     }
 
@@ -508,7 +508,7 @@ class TycoonScene extends Phaser.Scene {
     } else if (!outcome.conflict) {
       const positive = METRIC_KEYS.reduce((sum, key) => sum + Math.max(0, outcome.deltas[key]), 0)
       this.setMessage(
-        positive > 8 ? 'Неделя сдвинула продукт. Продолжаем.' : 'Неделя съела мощность, но не цифры.',
+        positive > 8 ? '+W' : '−W',
         positive > 8 ? 'good' : 'bad',
       )
     }
@@ -543,11 +543,11 @@ class TycoonScene extends Phaser.Scene {
     this.week += 1
     this.phase = 'planning'
     this.selectedCardId = null
-    const nextLine = NEXT_LINES[this.week] ?? 'Ещё одна неделя.'
+    const nextLine = NEXT_LINES[this.week] ?? 'W+1'
     if (outcome.churn) {
-      this.setMessage(`Отток был. ${nextLine}`, 'bad')
+      this.setMessage(`CHURN −7 T`, 'bad')
     } else if (outcome.conflict) {
-      this.setMessage(`Конфликт стоил доверия. ${nextLine}`, 'bad')
+      this.setMessage(`CONFLICT −3 T`, 'bad')
     } else {
       this.setMessage(nextLine)
     }
@@ -569,7 +569,7 @@ class TycoonScene extends Phaser.Scene {
         won: false,
         stars: 0,
         score: 0,
-        reason: 'Время вышло — неделя не закрыта.',
+        reason: 'TIME',
       }
     } else if (kind === 'trust') {
       final = {
@@ -577,7 +577,7 @@ class TycoonScene extends Phaser.Scene {
         won: false,
         stars: 0,
         score: 0,
-        reason: 'Доверие сгорело: стейкхолдер вышел из игры.',
+        reason: 'TRUST 0',
       }
     }
 
@@ -586,7 +586,7 @@ class TycoonScene extends Phaser.Scene {
     this.score = final.score
     this.reason = final.reason
     this.selectedCardId = null
-    this.setMessage(final.reason, final.won ? 'good' : 'bad')
+    this.setMessage(final.won ? '✓' : 'FAIL', final.won ? 'good' : 'bad')
     this.refreshWeeks()
     this.refreshCards()
     this.updateRunButton()
@@ -630,8 +630,8 @@ class TycoonScene extends Phaser.Scene {
   private planFeedback() {
     const count = getWeekCards(this.plan, this.week).length
     if (count === 0) this.setMessage(idleMessage(this.levelIndex))
-    else if (count < MIN_CARDS_PER_WEEK) this.setMessage('Нужно ещё минимум одну карту.')
-    else this.setMessage('Неделя собрана. Запускай.', 'good')
+    else if (count < MIN_CARDS_PER_WEEK) this.setMessage('−1 CARD')
+    else this.setMessage('READY ▶', 'good')
   }
 
   private reject(text: string) {
@@ -868,7 +868,7 @@ class TycoonScene extends Phaser.Scene {
     this.add.text(
       board.x + 20,
       board.y + (portrait ? 27 : 31),
-      '2–3 карты · мощность 3',
+      '2–3 · 3',
       {
         fontFamily: MONO,
         fontSize: '8px',
@@ -948,20 +948,20 @@ class TycoonScene extends Phaser.Scene {
       view.title.setText(isDone ? `НЕД ${index + 1} ✓` : `НЕД ${index + 1}`)
       view.hint.setText(
         ids.length === 0 && isCurrent
-          ? '↓ перетащи 2–3'
+          ? '2–3'
           : ids.length === 1 && isCurrent
-            ? 'нужна ещё 1 карта'
+            ? '−1'
             : isCurrent && ids.length >= MIN_CARDS_PER_WEEK
-              ? 'можно запускать'
+              ? '▶'
               : '',
       )
       view.hint.setVisible(isCurrent)
       view.conflict.setText(
         this.churnWeeks.has(index)
-          ? 'отток · −7 T'
+          ? 'CHURN −7 T'
           : conflicts.length > 0
             ? this.phase === 'planning'
-              ? 'конфликт: −25%'
+              ? '! −25%'
               : '−25% · −3 T'
             : '',
       )
@@ -1038,7 +1038,7 @@ class TycoonScene extends Phaser.Scene {
       color: '#8fb3ae',
     })
     this.add
-      .text(deck.x + deck.w, deckLabel.y, 'тяни в неделю', {
+      .text(deck.x + deck.w, deckLabel.y, '→ W', {
         fontFamily: MONO,
         fontSize: portrait ? '7px' : '8px',
         color: '#5e7774',
@@ -1285,7 +1285,7 @@ class TycoonScene extends Phaser.Scene {
     const container = this.add.container(rect.x + rect.w / 2, rect.y + rect.h / 2)
     const bg = this.add.graphics()
     const label = this.add
-      .text(0, 0, this.layout.portrait ? 'ЗАПУСК  →' : 'ЗАПУСТИТЬ НЕДЕЛЮ  →', {
+      .text(0, 0, this.layout.portrait ? 'RUN ▶' : 'RUN ▶', {
         fontFamily: MONO,
         fontSize: this.layout.portrait ? '11px' : '11px',
         color: '#fff8ec',
@@ -1301,7 +1301,7 @@ class TycoonScene extends Phaser.Scene {
       if (this.phase === 'planning' && getWeekCards(this.plan, this.week).length >= MIN_CARDS_PER_WEEK) {
         this.runWeek()
       } else if (this.phase === 'planning') {
-        this.reject('Нужно минимум две карты на неделю.')
+        this.reject('2 CARDS MIN')
       }
     })
     container.on('pointerover', () => {
@@ -1509,7 +1509,7 @@ class TycoonScene extends Phaser.Scene {
   }
 
   private showChurn() {
-    this.setMessage('Отток: клиенты ушли, доверие просело.', 'bad')
+    this.setMessage('CHURN −7 T', 'bad')
     if (this.reducedMotion) return
     this.cameras.main.shake(220, 0.006)
     const rect = this.layout.metrics.retention
@@ -1572,7 +1572,7 @@ class TycoonScene extends Phaser.Scene {
     layer.add(panel)
 
     const kicker = this.add
-      .text(width / 2, panelY + 22, verdict.won ? 'НЕДЕЛИ СОШЛИСЬ' : 'НЕДЕЛИ НЕ СОШЛИСЬ', {
+      .text(width / 2, panelY + 22, verdict.won ? '✓' : '✕', {
         fontFamily: MONO,
         fontSize: portrait ? '8px' : '9px',
         color: verdict.won ? '#4f8a5f' : '#b3422b',
@@ -1581,7 +1581,7 @@ class TycoonScene extends Phaser.Scene {
     layer.add(kicker)
 
     const title = this.add
-      .text(width / 2, panelY + 44, verdict.won ? 'ЦЕЛЬ ВЗЯТА' : 'ЦЕЛЬ НЕ СОБРАНА', {
+      .text(width / 2, panelY + 44, verdict.won ? 'CLEAR' : 'MISSED', {
         fontFamily: SERIF,
         fontSize: portrait ? '27px' : '32px',
         color: '#1b2421',
@@ -1602,8 +1602,8 @@ class TycoonScene extends Phaser.Scene {
     }
 
     const reason = this.add
-      .text(width / 2, panelY + 128, verdict.reason, {
-        fontFamily: SANS,
+      .text(width / 2, panelY + 128, verdict.won ? `${verdict.score} pts` : 'FAIL', {
+        fontFamily: MONO,
         fontSize: portrait ? '11px' : '12px',
         color: '#4b514b',
         align: 'center',
@@ -1624,7 +1624,7 @@ class TycoonScene extends Phaser.Scene {
     layer.add(scores)
 
     const hint = this.add
-      .text(width / 2, panelY + panelH - 32, verdict.won ? 'ЗАБЕРИ ИТОГ ПОД ПОЛЕМ' : 'ПЕРЕИГРАЙ НЕДЕЛИ', {
+      .text(width / 2, panelY + panelH - 32, verdict.won ? '▼' : '↻', {
         fontFamily: MONO,
         fontSize: portrait ? '7px' : '8px',
         color: '#a83a20',
@@ -1888,7 +1888,6 @@ export default function ProductTycoon({ onResult }: ProductTycoonProps = {}) {
           </span>
           <span>
             <b>Product Tycoon</b>
-            <small>SkillForge · tycoon</small>
           </span>
         </div>
 
@@ -1905,7 +1904,6 @@ export default function ProductTycoon({ onResult }: ProductTycoonProps = {}) {
                 onClick={() => chooseLevel(index)}
               >
                 <span>0{index + 1}</span>
-                <small>{item.title}</small>
                 {stars > 0 && <b aria-hidden="true">★{stars}</b>}
               </button>
             )
@@ -1928,7 +1926,6 @@ export default function ProductTycoon({ onResult }: ProductTycoonProps = {}) {
             onClick={() => setSound((value) => !value)}
           >
             <span aria-hidden="true">{sound ? '♪' : '×'}</span>
-            <span>{sound ? 'Звук' : 'Тихо'}</span>
           </button>
         </div>
       </header>
@@ -1944,19 +1941,19 @@ export default function ProductTycoon({ onResult }: ProductTycoonProps = {}) {
             ref={host}
             role="img"
             aria-label={`Product Tycoon. ${level.title}. Неделя ${Math.min(snapshot.week + 1, WEEK_COUNT)} из ${WEEK_COUNT}.`}
+            aria-describedby="tycoon-help"
           />
         </div>
 
         <p id="tycoon-help" className="visually-hidden">
-          Перетащи две или три карты экспериментов в текущую неделю и нажми «Запустить неделю».
-          Карты одной команды в одну неделю дают штраф. Клавиатурный пульт ниже повторяет
-          перетаскивание.
+          {level.brief} Перетащи две или три карты экспериментов в текущую неделю и нажми
+          «Запустить неделю». Карты одной команды в одну неделю дают штраф. Клавиатурный пульт
+          ниже повторяет перетаскивание.
         </p>
 
         <section className="tycoon-console" aria-label="Пульт игры">
           <div className="tycoon-console-top">
             <div className="tycoon-copy">
-              <p className="tycoon-brief">{level.brief}</p>
               <div className="tycoon-goal" aria-label="Цель уровня">
                 <span className="tycoon-goal-label">Цель</span>
                 {targets.map((key) => (
@@ -1965,10 +1962,10 @@ export default function ProductTycoon({ onResult }: ProductTycoonProps = {}) {
                     {METRIC_META[key].symbol} ≥ {level.targets[key]}
                   </span>
                 ))}
-                <span className="tycoon-chip is-quiet">T &lt; {level.trustFloor} — провал</span>
+                <span className="tycoon-chip is-quiet">T &lt; {level.trustFloor}</span>
               </div>
               <p
-                className={`tycoon-message tone-${snapshot.messageTone}`}
+                className={`tycoon-message visually-hidden tone-${snapshot.messageTone}`}
                 aria-live={ended ? 'off' : 'polite'}
               >
                 {snapshot.message}
@@ -1985,22 +1982,41 @@ export default function ProductTycoon({ onResult }: ProductTycoonProps = {}) {
                 >
                   <div className="tycoon-result-head">
                     <StarRow stars={snapshot.stars} />
-                    <strong>{snapshot.phase === 'won' ? 'Цель взята' : 'Не собралось'}</strong>
+                    <strong aria-hidden="true">{snapshot.phase === 'won' ? '✓' : '✕'}</strong>
                   </div>
-                  <p>{snapshot.reason}</p>
+                  <p className="visually-hidden">{snapshot.reason}</p>
                   <div className="tycoon-result-buttons">
                     {snapshot.phase === 'won' ? (
-                      <button type="button" className="tycoon-primary" onClick={nextLevel}>
-                        {levelIndex < TYCOON_LEVELS.length - 1 ? 'Следующий уровень' : 'Начать заново'}
+                      <button
+                        type="button"
+                        className="tycoon-primary"
+                        onClick={nextLevel}
+                        aria-label={
+                          levelIndex < TYCOON_LEVELS.length - 1
+                            ? 'Следующий уровень'
+                            : 'Начать заново'
+                        }
+                      >
+                        {levelIndex < TYCOON_LEVELS.length - 1 ? '→' : '↻'}
                       </button>
                     ) : (
-                      <button type="button" className="tycoon-primary" onClick={restart}>
-                        Ещё раз
+                      <button
+                        type="button"
+                        className="tycoon-primary"
+                        onClick={restart}
+                        aria-label="Ещё раз"
+                      >
+                        ↻
                       </button>
                     )}
                     {snapshot.phase === 'won' && (
-                      <button type="button" className="tycoon-secondary" onClick={restart}>
-                        Ещё раз
+                      <button
+                        type="button"
+                        className="tycoon-secondary"
+                        onClick={restart}
+                        aria-label="Ещё раз"
+                      >
+                        ↻
                       </button>
                     )}
                   </div>
@@ -2012,17 +2028,18 @@ export default function ProductTycoon({ onResult }: ProductTycoonProps = {}) {
                     className="tycoon-primary tycoon-run"
                     onClick={() => sceneRef.current?.runWeek()}
                     disabled={!canRun}
+                    aria-label={snapshot.phase === 'running' ? 'Неделя идёт' : 'Запустить неделю'}
                   >
-                    {snapshot.phase === 'running' ? 'Неделя идёт…' : 'Запустить неделю'}
+                    {snapshot.phase === 'running' ? '…' : '▶'}
                   </button>
-                  <span className="tycoon-run-note">
+                  <span className="tycoon-run-note" aria-hidden="true">
                     {snapshot.phase === 'running'
-                      ? 'Смотрим последствия.'
+                      ? '…'
                       : currentWeekCards.length < MIN_CARDS_PER_WEEK
-                        ? `Нужно ещё карт: ${MIN_CARDS_PER_WEEK - currentWeekCards.length}`
+                        ? `−${MIN_CARDS_PER_WEEK - currentWeekCards.length}`
                         : currentConflicts.length > 0
-                          ? 'Есть конфликт команд'
-                          : 'Можно запускать'}
+                          ? '!'
+                          : '✓'}
                   </span>
                 </>
               )}
@@ -2031,8 +2048,8 @@ export default function ProductTycoon({ onResult }: ProductTycoonProps = {}) {
 
           <details className="tycoon-keyboard">
             <summary>
-              <span>Клавиатурный пульт</span>
-              <small>{snapshot.phase === 'planning' ? 'выбрать и поставить карту' : 'ход недели'}</small>
+              <span aria-hidden="true">⌨</span>
+              <span className="visually-hidden">Клавиатурный пульт</span>
             </summary>
             <div className="tycoon-keyboard-body">
               <div className="tycoon-keyboard-cards" role="group" aria-label="Эксперименты">
@@ -2056,7 +2073,7 @@ export default function ProductTycoon({ onResult }: ProductTycoonProps = {}) {
                         <span>{card.cost}⚡</span>
                       </span>
                       <span className="tycoon-card-option-meta">
-                        {TEAM_META[card.team].short} · {used ? 'сыграна' : placeable ? 'можно взять' : 'нет мощности'}
+                        {TEAM_META[card.team].short} · {used ? '×' : placeable ? '✓' : '!'}
                       </span>
                       <span className="tycoon-card-effects">
                         {METRIC_KEYS.map((key) => {
@@ -2077,13 +2094,13 @@ export default function ProductTycoon({ onResult }: ProductTycoonProps = {}) {
 
               <div className="tycoon-weekledger">
                 <div className="tycoon-weekhead">
-                  <strong>Неделя {Math.min(snapshot.week + 1, WEEK_COUNT)}</strong>
+                  <strong>W{Math.min(snapshot.week + 1, WEEK_COUNT)}</strong>
                   <span>
-                    {currentCapacity}/{CAPACITY_PER_WEEK} мощности
+                    {currentCapacity}/{CAPACITY_PER_WEEK} ⚡
                   </span>
                 </div>
                 <div className="tycoon-placed">
-                  {currentWeekCards.length === 0 && <span className="tycoon-empty">Пусто.</span>}
+                  {currentWeekCards.length === 0 && <span className="tycoon-empty">—</span>}
                   {currentWeekCards.map((id) => {
                     const card = level.deck.find((item) => item.id === id)
                     if (!card) return null
@@ -2103,9 +2120,7 @@ export default function ProductTycoon({ onResult }: ProductTycoonProps = {}) {
                   })}
                 </div>
                 {currentConflicts.length > 0 && (
-                  <p className="tycoon-warn">
-                    Одна команда дважды: эффект −25%, доверие −{CONFLICT_TRUST_PENALTY}.
-                  </p>
+                  <p className="tycoon-warn">! −25% · T−{CONFLICT_TRUST_PENALTY}</p>
                 )}
                 <div className="tycoon-keyboard-actions">
                   <button
@@ -2113,11 +2128,12 @@ export default function ProductTycoon({ onResult }: ProductTycoonProps = {}) {
                     className="tycoon-secondary"
                     disabled={!selectedCard || !currentPlacement || snapshot.phase !== 'planning'}
                     onClick={() => sceneRef.current?.placeCard(snapshot.selectedCardId ?? '')}
+                    aria-label={selectedCard ? `Поставить: ${selectedCard.name}` : 'Поставить карту'}
                   >
-                    Поставить{selectedCard ? `: ${selectedCard.name}` : ''}
+                    +
                   </button>
                   <span aria-live="polite" className="tycoon-selected">
-                    {selectedCard ? `Выбрано: ${selectedCard.name}` : 'Карта не выбрана'}
+                    {selectedCard ? `✓ ${selectedCard.name}` : '—'}
                   </span>
                 </div>
               </div>
@@ -2125,11 +2141,6 @@ export default function ProductTycoon({ onResult }: ProductTycoonProps = {}) {
           </details>
         </section>
       </section>
-
-      <footer className="tycoon-foot">
-        <span>3 недели · 3 эксперимента максимум · локальный прогресс</span>
-        <span>Без таблиц. Только офис, карты и цифры.</span>
-      </footer>
     </main>
   )
 }

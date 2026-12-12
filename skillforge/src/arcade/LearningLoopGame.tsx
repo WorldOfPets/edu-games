@@ -274,8 +274,8 @@ function snapshotFor(levelIndex: number, carry: Carry | null): Snapshot {
     cursorDay: 0,
     message:
       state.dueReviews > 0
-        ? `${state.dueReviews} reviews are due. Pick a card.`
-        : 'Drag a card onto a day.',
+        ? `${state.dueReviews} DUE`
+        : '→',
     messageTone: 'neutral',
     projected: projection.final,
     risk: projection.risk,
@@ -384,7 +384,7 @@ class LearningScene extends Phaser.Scene {
     this.state = createWeekState(this.levelIndex, data.carry)
     this.metrics = { ...this.state.metrics }
     this.projected = { ...this.state.metrics }
-    this.message = this.state.dueReviews > 0 ? `${this.state.dueReviews} reviews are due.` : 'Drag a card onto a day.'
+    this.message = this.state.dueReviews > 0 ? `${this.state.dueReviews} DUE` : '→'
   }
 
   create() {
@@ -523,7 +523,7 @@ class LearningScene extends Phaser.Scene {
         : 'neutral'
     } else {
       const card = day.cardId ? cardById(day.cardId) : undefined
-      this.message = card ? `${card.title} on ${DAY_SHORT[day.day]}.` : `${DAY_SHORT[day.day]} passes.`
+      this.message = card ? `✓ ${DAY_SHORT[day.day]}` : `${DAY_SHORT[day.day]} —`
       this.messageTone = 'neutral'
     }
     this.statusText.setText(this.message)
@@ -768,7 +768,7 @@ class LearningScene extends Phaser.Scene {
         color: '#f4eddc',
       })
       .setShadow(0, 2, '#000000', 5, false, true)
-    this.add.text(title.x + 1, title.y + (portrait ? 24 : 30), '3 WEEKS · ONE LOOP', {
+    this.add.text(title.x + 1, title.y + (portrait ? 24 : 30), '3 WEEKS', {
       fontFamily: MONO,
       fontSize: portrait ? '7px' : '8px',
       color: '#7f9a91',
@@ -941,13 +941,13 @@ class LearningScene extends Phaser.Scene {
 
   private drawBoardFrame() {
     const { board, portrait } = this.layout
-    this.add.text(board.x + 18, board.y + 17, '3-WEEK CALENDAR', {
+    this.add.text(board.x + 18, board.y + 17, 'CALENDAR', {
       fontFamily: MONO,
       fontSize: portrait ? '7.5px' : '8px',
       color: '#8a7a60',
     })
     this.add
-      .text(board.x + board.w - 18, board.y + 17, portrait ? 'TAP A DAY' : 'DRAG → DAY', {
+      .text(board.x + board.w - 18, board.y + 17, '→', {
         fontFamily: MONO,
         fontSize: portrait ? '7.5px' : '8px',
         color: '#a4442c',
@@ -1119,7 +1119,7 @@ class LearningScene extends Phaser.Scene {
       if (past && !entry) {
         this.boardLayer.add(
           this.add
-            .text(week.x + week.w / 2, week.y + week.h / 2, 'not played', {
+            .text(week.x + week.w / 2, week.y + week.h / 2, '—', {
               fontFamily: MONO,
               fontSize: '7px',
               color: '#a2937c',
@@ -1200,7 +1200,7 @@ class LearningScene extends Phaser.Scene {
     if (!portrait) {
       this.handLayer.add(
         this.add
-          .text(hand.x + hand.w - 54, hand.y + 10, 'DRAG OR TAP', {
+          .text(hand.x + hand.w - 54, hand.y + 10, '→', {
             fontFamily: MONO,
             fontSize: '7px',
             color: '#5f7a72',
@@ -1241,7 +1241,7 @@ class LearningScene extends Phaser.Scene {
     const container = this.add.container(rect.x + rect.w / 2, rect.y + rect.h / 2)
     const bg = this.add.graphics()
     const label = this.add
-      .text(0, 0, 'RUN WEEK  →', {
+      .text(0, 0, 'RUN ▶', {
         fontFamily: MONO,
         fontSize: '12px',
         color: '#fff8ec',
@@ -1275,7 +1275,7 @@ class LearningScene extends Phaser.Scene {
       .lineStyle(1, enabled ? 0xf0b49f : 0x475c55, 0.8)
       .strokeRoundedRect(-rect.w / 2, -rect.h / 2, rect.w, rect.h, 10)
     view.label.setText(
-      this.phase === 'running' ? 'RUNNING…' : this.phase === 'planning' ? 'RUN WEEK  →' : 'RUN WEEK',
+      this.phase === 'running' ? '…' : 'RUN ▶',
     )
     view.label.setColor(enabled ? '#fff8ec' : 'rgba(244,237,220,0.42)')
     view.container.setAlpha(enabled ? 1 : 0.78)
@@ -1704,7 +1704,7 @@ class LearningScene extends Phaser.Scene {
     )
     overlay.add(
       this.add
-        .text(panelX + panelW / 2, panelY + 40, result ? result.headline : 'TIME OUT', {
+        .text(panelX + panelW / 2, panelY + 40, result ? (won ? '✓' : '✕') : 'TIME', {
           fontFamily: SERIF,
           fontSize: compact ? '27px' : '32px',
           color: '#1d2723',
@@ -1721,7 +1721,7 @@ class LearningScene extends Phaser.Scene {
 
     overlay.add(
       this.add
-        .text(panelX + panelW / 2, panelY + 112, this.reason, {
+        .text(panelX + panelW / 2, panelY + 112, result ? `${result.score} pts` : 'FAIL', {
           fontFamily: SANS,
           fontSize: compact ? '11px' : '12px',
           color: won ? '#4b514b' : '#81412f',
@@ -1747,9 +1747,9 @@ class LearningScene extends Phaser.Scene {
 
     const hint = won
       ? this.phase === 'complete'
-        ? 'CLICK TO PLAY AGAIN'
-        : 'CLICK FOR NEXT WEEK →'
-      : 'CLICK TO RETRY'
+        ? '↻'
+        : '→'
+      : '↻'
     overlay.add(
       this.add
         .text(panelX + panelW / 2, panelY + panelH - 28, hint, {
@@ -2142,7 +2142,6 @@ export default function LearningLoopGame() {
           </span>
           <span>
             <b>Learning Loop</b>
-            <small>SkillForge · arcade prototype</small>
           </span>
         </div>
 
@@ -2155,11 +2154,10 @@ export default function LearningLoopGame() {
                 type="button"
                 className={index === levelIndex ? 'is-active' : ''}
                 aria-pressed={index === levelIndex}
+                aria-label={`${item.title}. Week ${index + 1}.`}
                 onClick={() => chooseLevel(index)}
               >
-                <span className="visually-hidden">Week {index + 1}: </span>
-                <span>0{index + 1}</span>{' '}
-                <small>{item.title}</small>
+                <span>0{index + 1}</span>
                 {stars > 0 && <b aria-hidden="true">★{stars}</b>}
               </button>
             )
@@ -2179,10 +2177,10 @@ export default function LearningLoopGame() {
             className="loop-sound"
             aria-pressed={sound}
             title={sound ? 'Mute sound' : 'Unmute sound'}
+            aria-label={sound ? 'Mute sound' : 'Unmute sound'}
             onClick={toggleMute}
           >
-            <span aria-hidden="true">{sound ? '♪' : '×'}</span>
-            <span>{sound ? 'Sound' : 'Muted'}</span>
+            <span aria-hidden="true">{sound ? '🔊' : '🔇'}</span>
           </button>
         </div>
       </header>
@@ -2217,9 +2215,9 @@ export default function LearningLoopGame() {
           <div className="loop-console-top">
             <div className="loop-copy">
               <p className="loop-kicker">
-                WEEK {levelIndex + 1} / {LOOP_TOTAL_LEVELS} · {level.title.toUpperCase()}
+                WEEK {levelIndex + 1}/{LOOP_TOTAL_LEVELS}
               </p>
-              <h1 className="loop-brief">{level.brief}</h1>
+              <h1 className="loop-brief visually-hidden">{level.brief}</h1>
               <div className="loop-goal" role="group" aria-label="Goals">
                 <span className="loop-chip">
                   <i className="is-skill" aria-hidden="true" />
@@ -2234,13 +2232,13 @@ export default function LearningLoopGame() {
                   FINISH ≥ {level.energyGoal} E
                 </span>
                 <span className={`loop-chip ${snapshot.dueReviews > 0 ? 'is-due' : 'is-quiet'}`}>
-                  {snapshot.dueReviews > 0 ? `${snapshot.dueReviews} REVIEWS DUE` : 'LOOP CLEAR'}
+                  {snapshot.dueReviews > 0 ? `${snapshot.dueReviews} DUE` : '✓'}
                 </span>
                 <span className={`loop-chip risk-${snapshot.risk}`}>
                   {riskText}
                 </span>
               </div>
-              <p className={`loop-message tone-${snapshot.messageTone}`} aria-live={ended ? 'off' : 'polite'}>
+              <p className={`loop-message visually-hidden tone-${snapshot.messageTone}`} aria-live={ended ? 'off' : 'polite'}>
                 {snapshot.message}
               </p>
               <div className="loop-projections" role="group" aria-label="Projection">
@@ -2269,45 +2267,45 @@ export default function LearningLoopGame() {
                 >
                   <div className="loop-result-head">
                     <StarRow stars={snapshot.stars} />
-                    <strong>
+                    <strong aria-hidden="true">
                       {snapshot.phase === 'lost'
-                        ? 'Week not cleared'
+                        ? '✕'
                         : snapshot.phase === 'complete'
-                          ? 'Run complete'
-                          : 'Week cleared'}
+                          ? '★'
+                          : '✓'}
                     </strong>
                   </div>
-                  <p>{snapshot.reason}</p>
+                  <p className="visually-hidden">{snapshot.reason}</p>
                   <div className="loop-result-meta">
                     <span>{snapshot.score} pts</span>
                     {snapshot.result && snapshot.phase !== 'complete' && (
-                      <span>next due {snapshot.result.nextDue}</span>
+                      <span>{snapshot.result.nextDue}</span>
                     )}
                   </div>
                   <div className="loop-result-buttons">
                     {snapshot.phase === 'won' && (
-                      <button type="button" className="loop-primary" onClick={nextLevel}>
-                        Next week →
+                      <button type="button" className="loop-primary" onClick={nextLevel} aria-label="Next week">
+                        →
                       </button>
                     )}
                     {snapshot.phase === 'complete' && (
-                      <button type="button" className="loop-primary" onClick={restartRun}>
-                        Play again
+                      <button type="button" className="loop-primary" onClick={restartRun} aria-label="Play again">
+                        ↻
                       </button>
                     )}
                     {snapshot.phase === 'lost' && (
-                      <button type="button" className="loop-primary" onClick={retry}>
-                        Retry week
+                      <button type="button" className="loop-primary" onClick={retry} aria-label="Retry week">
+                        ↻
                       </button>
                     )}
                     {snapshot.phase !== 'lost' && (
-                      <button type="button" className="loop-secondary" onClick={retry}>
-                        Replay week
+                      <button type="button" className="loop-secondary" onClick={retry} aria-label="Replay week">
+                        ↺
                       </button>
                     )}
                     {snapshot.phase === 'lost' && (
-                      <button type="button" className="loop-secondary" onClick={restartRun}>
-                        Restart run
+                      <button type="button" className="loop-secondary" onClick={restartRun} aria-label="Restart run">
+                        ↺
                       </button>
                     )}
                   </div>
@@ -2319,17 +2317,18 @@ export default function LearningLoopGame() {
                     className="loop-primary loop-run"
                     onClick={() => apiRef.current?.runWeek()}
                     disabled={!canRun}
+                    aria-label={snapshot.phase === 'running' ? 'Running week' : 'Run week'}
                   >
-                    {snapshot.phase === 'running' ? 'Running week…' : 'Run week'}
+                    {snapshot.phase === 'running' ? '…' : '▶'}
                   </button>
-                  <span className="loop-run-note">
+                  <span className="loop-run-note" aria-hidden="true">
                     {snapshot.phase === 'running'
-                      ? 'Watching the days move.'
+                      ? '…'
                       : snapshot.planCount === 0
-                        ? 'Place at least one card.'
+                        ? '0'
                         : snapshot.planCount < level.maxCards
-                          ? `${level.maxCards - snapshot.planCount} more card slot${level.maxCards - snapshot.planCount === 1 ? '' : 's'}.`
-                          : 'Week is full.'}
+                          ? `+${level.maxCards - snapshot.planCount}`
+                          : '✓'}
                   </span>
                 </>
               )}
@@ -2338,12 +2337,8 @@ export default function LearningLoopGame() {
 
           <details className="loop-keyboard">
             <summary>
-              <span>Keyboard console</span>
-              <small>
-                {snapshot.phase === 'planning'
-                  ? 'pick a card, then a day'
-                  : 'result actions below'}
-              </small>
+              <span aria-hidden="true">⌨</span>
+              <span className="visually-hidden">Keyboard console</span>
             </summary>
             <div className="loop-keyboard-body">
               <div className="loop-keyboard-cards" role="group" aria-label="Practice cards">
@@ -2370,7 +2365,7 @@ export default function LearningLoopGame() {
                         <span>{card.minutes > 0 ? `${card.minutes}m` : 'rest'}</span>
                       </span>
                       <span className="loop-card-option-meta">
-                        {card.kind} · {used ? 'placed' : disabled ? 'locked' : 'in hand'}
+                        {card.kind} · {used ? '×' : disabled ? '·' : '✓'}
                       </span>
                       <span className="loop-card-effects">
                         <span className={card.energy > 0 ? 'is-up' : 'is-down'}>
@@ -2394,9 +2389,9 @@ export default function LearningLoopGame() {
 
               <div className="loop-weekledger">
                 <div className="loop-weekhead">
-                  <strong>Week {levelIndex + 1}</strong>
+                  <strong>W{levelIndex + 1}</strong>
                   <span>
-                    {snapshot.planCount}/{level.maxCards} cards · {snapshot.dueReviews} due
+                    {snapshot.planCount}/{level.maxCards} · {snapshot.dueReviews}
                   </span>
                 </div>
                 <div className="loop-days" role="group" aria-label="Days of the week">
@@ -2424,24 +2419,23 @@ export default function LearningLoopGame() {
                     className="loop-secondary"
                     disabled={!selectedCard || snapshot.phase !== 'planning'}
                     onClick={() => apiRef.current?.placeSelected()}
+                    aria-label={selectedCard ? `Place ${selectedCard.title}` : 'Pick a card'}
                   >
-                    {selectedCard ? `Place ${selectedCard.title}` : 'Pick a card'}
+                    +
                   </button>
                   <button
                     type="button"
                     className="loop-secondary"
                     disabled={snapshot.phase !== 'planning' || snapshot.planCount === 0}
                     onClick={() => apiRef.current?.clearWeek()}
+                    aria-label="Clear"
                   >
-                    Clear
+                    ⌫
                   </button>
                   <span className="loop-selected" aria-live="polite">
-                    {selectedCard ? `Selected: ${selectedCard.title}` : 'No card selected'}
+                    {selectedCard ? `✓ ${selectedCard.title}` : '—'}
                   </span>
                 </div>
-                <p className="loop-keys">
-                  1–8 card · ← → day · Enter place/run · R run · C clear
-                </p>
               </div>
             </div>
           </details>
@@ -2449,9 +2443,9 @@ export default function LearningLoopGame() {
       </section>
 
       <footer className="loop-foot">
-        <span>3 weeks · 60 s · spaced reviews return · no backend</span>
+        <span>3 · 60s</span>
         <span>
-          Best {bestTotal} / {LOOP_MAX_STARS} stars
+          ★ {bestTotal}/{LOOP_MAX_STARS}
         </span>
       </footer>
 

@@ -455,7 +455,7 @@ export function simulateWeek(level: LoopLevel, state: WeekState): WeekResult {
     if (metrics.energy <= 0) {
       burnout = true
       burnoutDay = day
-      notes.push('Energy hit zero.')
+      notes.push('ENERGY 0')
       days.push({
         day,
         cardId: plan[day] ?? null,
@@ -502,7 +502,7 @@ export function simulateWeek(level: LoopLevel, state: WeekState): WeekResult {
     if (metrics.energy <= 0 && card) {
       burnout = true
       burnoutDay = day
-      notes.push('Energy hit zero.')
+      notes.push('ENERGY 0')
     }
 
     days.push({

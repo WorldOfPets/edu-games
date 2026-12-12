@@ -612,3 +612,10 @@
     animation: none;
   }
 }
+
+/* Icon-first HUD: glyph tools stay legible at 390/768/1440. */
+.lmz-card-action,
+.lmz-cutover {
+  font-size: 16px;
+}
+

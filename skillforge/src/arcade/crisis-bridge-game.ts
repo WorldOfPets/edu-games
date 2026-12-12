@@ -357,7 +357,7 @@ export function startRun(run: RunState): RunState {
   return {
     ...run,
     phase: 'playing',
-    notice: 'Мост пуст. Найди факт и передай его в общий канал.',
+    notice: '0/3',
   }
 }
 
@@ -478,8 +478,8 @@ function pushWave(level: ProtoLevel, run: RunState, withheldCount: number): RunS
   }
 
   const dead = nodes.findIndex((health) => health <= 0)
-  if (dead >= 0) return lose(nextRun, 'systems', 'Сервис лёг.')
-  if (nextMinute >= MINUTE_BUDGET) return lose(nextRun, 'clock', 'Пятнадцать минут вышли.')
+  if (dead >= 0) return lose(nextRun, 'systems', 'DOWN')
+  if (nextMinute >= MINUTE_BUDGET) return lose(nextRun, 'clock', 'TIME')
   return nextRun
 }
 
@@ -523,7 +523,7 @@ export function deliverFact(
     return {
       ...ignored,
       outcome: 'locked',
-      run: { ...run, notice: 'Факт ещё закрыт.' },
+      run: { ...run, notice: 'LOCK' },
     }
   }
 
@@ -543,7 +543,7 @@ export function deliverFact(
       nodes,
       slots,
       delivered,
-      notice: 'Факт в мосту.',
+      notice: '+1',
     }
     const complete = slots.every(Boolean)
     if (complete) {
@@ -575,7 +575,7 @@ export function deliverFact(
       run: {
         ...run,
         rejected: [...run.rejected, factId],
-        notice: 'Мост уже знает это.',
+        notice: '✓',
       },
       outcome: 'redundant',
       slotIndex: null,
@@ -614,7 +614,7 @@ export function tickRun(run: RunState, deltaMs: number): RunState {
   if (run.phase !== 'playing' || deltaMs <= 0) return run
   const timeLeftMs = Math.max(0, run.timeLeftMs - deltaMs)
   if (timeLeftMs <= 0) {
-    return lose({ ...run, timeLeftMs: 0 }, 'shift', 'Смена кончилась.')
+    return lose({ ...run, timeLeftMs: 0 }, 'shift', 'TIME')
   }
   return { ...run, timeLeftMs }
 }
