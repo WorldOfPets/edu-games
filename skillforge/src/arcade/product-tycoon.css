@@ -1,0 +1,955 @@
+.tycoon-shell {
+  --ty-bg: #0c171b;
+  --ty-bg-2: #13242a;
+  --ty-paper: #f4eddc;
+  --ty-ink: #1b2421;
+  --ty-muted: #91a6a1;
+  --ty-line: rgba(248, 245, 238, 0.14);
+  --ty-accent: #d65a3a;
+  --ty-accent-soft: #f0b49f;
+  --ty-teal: #2a8f86;
+  --ty-gold: #e0b04a;
+  --ty-green: #8fd0a5;
+  min-height: 100vh;
+  overflow-x: clip;
+  color: #f8f5ee;
+  background:
+    radial-gradient(900px 560px at 92% -8%, rgba(214, 90, 58, 0.16), transparent 62%),
+    radial-gradient(760px 520px at -6% 28%, rgba(42, 143, 134, 0.12), transparent 60%),
+    var(--ty-bg);
+  font-family: var(--font-sans, "IBM Plex Sans", "Segoe UI", Arial, sans-serif);
+}
+
+.tycoon-shell *,
+.tycoon-shell *::before,
+.tycoon-shell *::after {
+  box-sizing: border-box;
+}
+
+.tycoon-shell button {
+  font: inherit;
+}
+
+.tycoon-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 66px;
+  padding: 10px clamp(12px, 3vw, 34px);
+  border-bottom: 1px solid var(--ty-line);
+  background: rgba(10, 20, 24, 0.82);
+  backdrop-filter: blur(14px);
+}
+
+.tycoon-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.tycoon-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(248, 245, 238, 0.26);
+  border-radius: 9px;
+  color: var(--ty-accent-soft);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+.tycoon-brand b,
+.tycoon-brand small {
+  display: block;
+}
+
+.tycoon-brand b {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.tycoon-brand small {
+  margin-top: 2px;
+  color: rgba(248, 245, 238, 0.5);
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tycoon-levels {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  margin-left: 14px;
+}
+
+.tycoon-levels button {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  gap: 1px 7px;
+  align-items: center;
+  min-width: 82px;
+  min-height: 44px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(248, 245, 238, 0.62);
+  text-align: left;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.tycoon-levels button:hover {
+  background: rgba(248, 245, 238, 0.06);
+  color: #f8f5ee;
+}
+
+.tycoon-levels button.is-active {
+  border-color: rgba(214, 90, 58, 0.55);
+  background: rgba(214, 90, 58, 0.14);
+  color: #f8f5ee;
+}
+
+.tycoon-levels button > span {
+  color: var(--ty-gold);
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 9px;
+}
+
+.tycoon-levels button > small {
+  overflow: hidden;
+  max-width: 92px;
+  font-size: 10px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tycoon-levels button > b {
+  grid-column: 1 / span 2;
+  color: var(--ty-gold);
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.tycoon-hud {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.tycoon-timer {
+  display: grid;
+  place-items: center;
+  min-width: 68px;
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 1px solid var(--ty-line);
+  border-radius: 999px;
+  color: #f8f5ee;
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tycoon-timer.is-low {
+  border-color: rgba(240, 180, 159, 0.55);
+  color: var(--ty-accent-soft);
+}
+
+.tycoon-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 5px 10px;
+  border: 1px solid var(--ty-line);
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(248, 245, 238, 0.68);
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.tycoon-sound:hover {
+  background: rgba(248, 245, 238, 0.06);
+}
+
+.tycoon-timerbar {
+  height: 3px;
+  background: rgba(248, 245, 238, 0.08);
+}
+
+.tycoon-timerbar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--ty-gold), var(--ty-accent));
+  transition: width 1s linear;
+}
+
+.tycoon-main {
+  padding: clamp(10px, 2vw, 22px) clamp(8px, 2.5vw, 26px) 0;
+  overflow-x: clip;
+}
+
+.tycoon-stage-wrap {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid rgba(248, 245, 238, 0.16);
+  border-radius: 20px;
+  background: #0e1c20;
+  box-shadow: 0 26px 80px rgba(0, 0, 0, 0.34);
+}
+
+.tycoon-stage {
+  position: relative;
+  width: 100%;
+}
+
+.tycoon-stage.is-landscape {
+  aspect-ratio: 3 / 2;
+}
+
+.tycoon-stage.is-portrait {
+  aspect-ratio: 1 / 2;
+}
+
+.tycoon-stage canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+}
+
+.tycoon-console {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  max-width: 1000px;
+  margin: 14px auto 0;
+  padding: clamp(13px, 2vw, 18px);
+  border: 1px solid var(--ty-line);
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(248, 245, 238, 0.055), rgba(248, 245, 238, 0.015)),
+    #101f24;
+}
+
+.tycoon-console-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.tycoon-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.tycoon-brief {
+  max-width: 660px;
+  margin: 0 0 9px;
+  color: rgba(248, 245, 238, 0.78);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.tycoon-goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.tycoon-goal-label {
+  margin-right: 2px;
+  color: rgba(248, 245, 238, 0.46);
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tycoon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border: 1px solid rgba(248, 245, 238, 0.16);
+  border-radius: 999px;
+  color: #f8f5ee;
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 8.5px;
+  letter-spacing: 0.02em;
+}
+
+.tycoon-chip i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.tycoon-chip.is-quiet {
+  border-style: dashed;
+  color: rgba(248, 245, 238, 0.56);
+}
+
+.tycoon-message {
+  min-height: 18px;
+  margin: 0;
+  color: var(--ty-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.tycoon-message.tone-good {
+  color: var(--ty-green);
+}
+
+.tycoon-message.tone-bad {
+  color: var(--ty-accent-soft);
+}
+
+.tycoon-actions {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 6px;
+  min-width: 218px;
+  align-content: start;
+}
+
+.tycoon-primary,
+.tycoon-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 16px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.tycoon-primary {
+  border: 1px solid rgba(240, 180, 159, 0.6);
+  background: var(--ty-accent);
+  color: #fff8ec;
+  box-shadow: 0 8px 24px rgba(214, 90, 58, 0.22);
+}
+
+.tycoon-primary:hover:not(:disabled) {
+  background: #c24d2f;
+  transform: translateY(-1px);
+}
+
+.tycoon-primary:disabled {
+  border-color: rgba(248, 245, 238, 0.14);
+  background: #31464a;
+  color: rgba(248, 245, 238, 0.45);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.tycoon-secondary {
+  border: 1px solid rgba(248, 245, 238, 0.22);
+  background: transparent;
+  color: #f8f5ee;
+}
+
+.tycoon-secondary:hover:not(:disabled) {
+  background: rgba(248, 245, 238, 0.07);
+}
+
+.tycoon-secondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.tycoon-run-note {
+  color: rgba(248, 245, 238, 0.48);
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 8px;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+.tycoon-result {
+  min-width: 240px;
+  padding: 11px 12px;
+  border: 1px solid rgba(248, 245, 238, 0.16);
+  border-radius: 12px;
+  background: rgba(248, 245, 238, 0.045);
+}
+
+.tycoon-result.is-win {
+  border-color: rgba(143, 208, 165, 0.42);
+  background: rgba(79, 138, 95, 0.1);
+}
+
+.tycoon-result.is-loss {
+  border-color: rgba(240, 180, 159, 0.4);
+  background: rgba(200, 100, 72, 0.08);
+}
+
+.tycoon-result-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tycoon-result-head strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tycoon-result p {
+  margin: 6px 0 0;
+  color: rgba(248, 245, 238, 0.62);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.tycoon-stars {
+  display: inline-flex;
+  gap: 2px;
+  color: rgba(248, 245, 238, 0.2);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.tycoon-stars .is-on {
+  color: var(--ty-gold);
+}
+
+.tycoon-result-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.tycoon-result-buttons .tycoon-primary,
+.tycoon-result-buttons .tycoon-secondary {
+  min-height: 36px;
+  padding: 7px 11px;
+  font-size: 10.5px;
+}
+
+.tycoon-keyboard {
+  padding-top: 8px;
+  border-top: 1px dashed rgba(248, 245, 238, 0.13);
+}
+
+.tycoon-keyboard summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  padding: 4px 2px;
+  color: rgba(248, 245, 238, 0.7);
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+}
+
+.tycoon-keyboard summary::-webkit-details-marker {
+  display: none;
+}
+
+.tycoon-keyboard summary::before {
+  content: "▸";
+  color: var(--ty-gold);
+}
+
+.tycoon-keyboard[open] summary::before {
+  content: "▾";
+}
+
+.tycoon-keyboard summary span {
+  flex: 1;
+}
+
+.tycoon-keyboard summary small {
+  color: rgba(248, 245, 238, 0.36);
+  font-size: 7.5px;
+  text-transform: none;
+}
+
+.tycoon-keyboard-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.65fr);
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.tycoon-keyboard-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tycoon-card-option {
+  --team: var(--ty-teal);
+  display: grid;
+  gap: 4px;
+  min-height: 72px;
+  padding: 7px 9px;
+  border: 1px solid rgba(248, 245, 238, 0.14);
+  border-left: 3px solid var(--team);
+  border-radius: 8px;
+  background: rgba(248, 245, 238, 0.035);
+  color: #f8f5ee;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.tycoon-card-option.team-product {
+  --team: #2a8f86;
+}
+
+.tycoon-card-option.team-engineering {
+  --team: #b7832f;
+}
+
+.tycoon-card-option.team-growth {
+  --team: #c86448;
+}
+
+.tycoon-card-option:hover:not(:disabled) {
+  background: rgba(248, 245, 238, 0.075);
+}
+
+.tycoon-card-option.is-selected {
+  border-color: var(--ty-accent);
+  background: rgba(214, 90, 58, 0.13);
+}
+
+.tycoon-card-option.is-used {
+  opacity: 0.35;
+}
+
+.tycoon-card-option:disabled {
+  cursor: not-allowed;
+}
+
+.tycoon-card-option-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+.tycoon-card-option-head b {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tycoon-card-option-head > span {
+  flex: 0 0 auto;
+  color: var(--ty-gold);
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 8px;
+}
+
+.tycoon-card-option-meta {
+  color: rgba(248, 245, 238, 0.42);
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 7px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.tycoon-card-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.tycoon-card-effects span {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(248, 245, 238, 0.05);
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 7.5px;
+}
+
+.tycoon-card-effects .is-up {
+  color: var(--ty-green);
+}
+
+.tycoon-card-effects .is-down {
+  color: var(--ty-accent-soft);
+}
+
+.tycoon-weekledger {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+  min-width: 0;
+  padding-left: 15px;
+  border-left: 1px dashed rgba(248, 245, 238, 0.14);
+}
+
+.tycoon-weekhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: rgba(248, 245, 238, 0.5);
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 8px;
+}
+
+.tycoon-weekhead strong {
+  color: #f8f5ee;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.tycoon-placed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 28px;
+}
+
+.tycoon-empty {
+  color: rgba(248, 245, 238, 0.35);
+  font-size: 10px;
+}
+
+.tycoon-placed-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 3px 6px;
+  border: 1px solid rgba(248, 245, 238, 0.17);
+  border-radius: 5px;
+  background: rgba(248, 245, 238, 0.05);
+  color: #f8f5ee;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.tycoon-placed-card:hover:not(:disabled) {
+  border-color: var(--ty-accent-soft);
+}
+
+.tycoon-placed-card b {
+  color: var(--ty-accent-soft);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.tycoon-placed-card:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.tycoon-warn {
+  margin: 0;
+  color: var(--ty-accent-soft);
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.tycoon-keyboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.tycoon-keyboard-actions .tycoon-secondary {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 10px;
+}
+
+.tycoon-selected {
+  color: rgba(248, 245, 238, 0.45);
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 7.5px;
+}
+
+.tycoon-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 14px 6px 20px;
+  color: rgba(248, 245, 238, 0.34);
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+  font-size: 7.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tycoon-shell button:focus-visible,
+.tycoon-shell summary:focus-visible {
+  outline: 2px solid var(--ty-gold);
+  outline-offset: 3px;
+}
+
+.tycoon-shell .visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+@media (max-width: 900px) {
+  .tycoon-head {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tycoon-levels {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .tycoon-levels button {
+    flex: 1;
+  }
+
+  .tycoon-levels button > small {
+    max-width: none;
+  }
+
+  .tycoon-console-top {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .tycoon-actions {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .tycoon-result {
+    min-width: 0;
+  }
+
+  .tycoon-keyboard-body {
+    grid-template-columns: 1fr;
+  }
+
+  .tycoon-weekledger {
+    padding-top: 10px;
+    padding-left: 0;
+    border-top: 1px dashed rgba(248, 245, 238, 0.14);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .tycoon-head {
+    min-height: 58px;
+    padding: 8px 10px;
+  }
+
+  .tycoon-brand small {
+    display: none;
+  }
+
+  .tycoon-brand b {
+    font-size: 12px;
+  }
+
+  .tycoon-mark {
+    width: 34px;
+    height: 34px;
+  }
+
+  .tycoon-levels {
+    gap: 4px;
+  }
+
+  .tycoon-levels button {
+    min-width: 0;
+    min-height: 40px;
+    padding: 4px 6px;
+  }
+
+  .tycoon-levels button > small {
+    font-size: 9px;
+  }
+
+  .tycoon-hud {
+    gap: 5px;
+  }
+
+  .tycoon-timer {
+    min-width: 58px;
+    min-height: 36px;
+    font-size: 12px;
+  }
+
+  .tycoon-sound {
+    min-height: 36px;
+    padding: 4px 8px;
+  }
+
+  .tycoon-sound span:last-child {
+    display: none;
+  }
+
+  .tycoon-main {
+    padding: 8px 7px 0;
+  }
+
+  .tycoon-stage-wrap {
+    border-radius: 13px;
+  }
+
+  .tycoon-console {
+    margin-top: 9px;
+    padding: 11px;
+    border-radius: 13px;
+  }
+
+  .tycoon-brief {
+    font-size: 12px;
+  }
+
+  .tycoon-message {
+    font-size: 11px;
+  }
+
+  .tycoon-keyboard-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tycoon-card-option {
+    min-height: 66px;
+  }
+
+  .tycoon-foot {
+    padding: 12px 4px 16px;
+  }
+
+  .tycoon-foot span:last-child {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .tycoon-brand {
+    gap: 7px;
+  }
+
+  .tycoon-brand b {
+    font-size: 11px;
+  }
+
+  .tycoon-levels button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 38px;
+  }
+
+  .tycoon-levels button > span {
+    font-size: 8px;
+  }
+
+  .tycoon-levels button > small {
+    display: block;
+    overflow: hidden;
+    max-width: 76px;
+    font-size: 8px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tycoon-levels button > b {
+    grid-column: auto;
+    font-size: 7.5px;
+  }
+
+  .tycoon-keyboard-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .tycoon-goal {
+    gap: 4px;
+  }
+
+  .tycoon-chip {
+    font-size: 8px;
+  }
+
+  .tycoon-actions {
+    width: 100%;
+  }
+
+  .tycoon-primary,
+  .tycoon-secondary {
+    width: 100%;
+  }
+
+  .tycoon-result-buttons {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .tycoon-keyboard summary small {
+    display: none;
+  }
+
+  .tycoon-keyboard-actions .tycoon-secondary {
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tycoon-shell *,
+  .tycoon-shell *::before,
+  .tycoon-shell *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

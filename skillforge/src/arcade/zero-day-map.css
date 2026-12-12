@@ -1,0 +1,652 @@
+.zdm-shell {
+  --zdm-bg: #061114;
+  --zdm-bg-2: #0a1c20;
+  --zdm-paper: #f4f0e7;
+  --zdm-muted: #8fa6a1;
+  --zdm-line: rgba(244, 240, 231, 0.16);
+  --zdm-accent: #d65a3a;
+  --zdm-accent-dark: #b44327;
+  --zdm-teal: #5bc4b4;
+  --zdm-amber: #d9a441;
+  --zdm-ink: #151a21;
+
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow-x: clip;
+  color: var(--zdm-paper);
+  background:
+    radial-gradient(900px 520px at 78% -12%, rgba(214, 90, 58, 0.07), transparent 62%),
+    radial-gradient(760px 460px at -6% 28%, rgba(91, 196, 180, 0.045), transparent 70%),
+    var(--zdm-bg);
+  font-family: var(--font-sans, "IBM Plex Sans", "Segoe UI", Arial, sans-serif);
+}
+
+.zdm-shell *,
+.zdm-shell *::before,
+.zdm-shell *::after {
+  box-sizing: border-box;
+}
+
+.zdm-shell button {
+  font: inherit;
+}
+
+.zdm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.zdm-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.zdm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px clamp(12px, 4vw, 44px);
+  border-bottom: 1px solid var(--zdm-line);
+}
+
+.zdm-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.zdm-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--zdm-line);
+  border-radius: 8px;
+  color: var(--zdm-paper);
+  text-decoration: none;
+  font-family: var(--font-mono, monospace);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.zdm-back:hover {
+  background: rgba(244, 240, 231, 0.06);
+}
+
+.zdm-wordmark {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+}
+
+.zdm-sub {
+  color: var(--zdm-muted);
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.zdm-sub::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 1px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: var(--zdm-line);
+}
+
+.zdm-head-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.zdm-levels {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zdm-level-dot {
+  display: block;
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(244, 240, 231, 0.18);
+}
+
+.zdm-level-dot.is-current {
+  background: var(--zdm-paper);
+}
+
+.zdm-level-dot.is-done {
+  background: var(--zdm-teal);
+}
+
+.zdm-level-dot.is-seen {
+  background: rgba(244, 240, 231, 0.42);
+}
+
+.zdm-sound {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--zdm-line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--zdm-paper);
+}
+
+.zdm-sound:hover {
+  background: rgba(244, 240, 231, 0.06);
+}
+
+.zdm-sound svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.zdm-sound svg > path:first-child {
+  fill: currentColor;
+  stroke: none;
+}
+
+.zdm-main {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  padding: clamp(9px, 2vw, 16px) clamp(9px, 4vw, 44px) 0;
+}
+
+.zdm-stage-wrap {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.zdm-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(430px, calc(100dvh - 226px), 760px);
+  overflow: hidden;
+  border: 1px solid rgba(244, 240, 231, 0.17);
+  border-radius: 15px;
+  background: var(--zdm-bg);
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, 0.36),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  outline: none;
+}
+
+.zdm-stage:focus-visible {
+  border-color: rgba(91, 196, 180, 0.55);
+  box-shadow:
+    0 0 0 2px var(--zdm-bg),
+    0 0 0 4px var(--zdm-teal),
+    0 30px 90px rgba(0, 0, 0, 0.36);
+}
+
+.zdm-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.zdm-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+
+.zdm-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vw, 24px);
+  background: rgba(4, 12, 14, 0.68);
+  animation: zdm-fade 180ms ease-out both;
+}
+
+.zdm-card {
+  width: min(430px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: clamp(20px, 4vw, 30px);
+  border-top: 3px solid var(--zdm-accent);
+  border-radius: 14px;
+  background: var(--zdm-paper);
+  color: var(--zdm-ink);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.44);
+  animation: zdm-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.zdm-kicker {
+  margin: 0 0 8px;
+  color: #9a351e;
+  font-family: var(--font-mono, monospace);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.zdm-card h1 {
+  margin: 0 0 12px;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(27px, 4.6vw, 35px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+}
+
+.zdm-brief {
+  margin: 0;
+  color: #38413e;
+  font-size: 14px;
+  line-height: 1.52;
+}
+
+.zdm-hint {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px dashed #cfc6b6;
+  color: #56605b;
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.zdm-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.zdm-primary {
+  min-height: 46px;
+  padding: 11px 26px;
+  border: 1px solid #9a351e;
+  border-radius: 8px;
+  background: #b44327;
+  color: #fff8f2;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.zdm-primary:hover {
+  background: #9a351e;
+}
+
+.zdm-secondary {
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 1px solid #c9c0b1;
+  border-radius: 8px;
+  background: transparent;
+  color: #414a46;
+}
+
+.zdm-secondary:hover {
+  background: #e9e2d5;
+}
+
+.zdm-card-meta {
+  color: #56605b;
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+}
+
+.zdm-stars {
+  display: flex;
+  gap: 5px;
+  margin: 16px 0 4px;
+  color: #b8ad9c;
+}
+
+.zdm-stars svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+.zdm-stars svg.is-filled {
+  color: #a2761c;
+  fill: #a2761c;
+}
+
+.zdm-result-line {
+  margin: 10px 0 0;
+  color: #5a6560;
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.zdm-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px clamp(12px, 4vw, 44px) 18px;
+}
+
+.zdm-keys {
+  min-width: 0;
+  margin: 0;
+  color: var(--zdm-muted);
+  font-family: var(--font-mono, monospace);
+  font-size: 8.5px;
+  letter-spacing: 0.02em;
+  line-height: 1.9;
+}
+
+.zdm-key {
+  display: inline-block;
+  min-width: 17px;
+  padding: 0 4px;
+  border: 1px solid rgba(244, 240, 231, 0.2);
+  border-radius: 3px;
+  color: var(--zdm-paper);
+  font-size: 8px;
+  line-height: 15px;
+  text-align: center;
+}
+
+.zdm-sep {
+  margin: 0 5px;
+  opacity: 0.45;
+}
+
+.zdm-keys-mobile {
+  display: none;
+}
+
+.zdm-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+}
+
+.zdm-restart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid rgba(244, 240, 231, 0.18);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--zdm-paper);
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+}
+
+.zdm-restart:hover {
+  background: rgba(244, 240, 231, 0.06);
+}
+
+.zdm-restart:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.zdm-restart svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.zdm-tick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  min-width: 196px;
+  padding: 0 17px;
+  border: 1px solid #c9573a;
+  border-radius: 9px;
+  background: #b44327;
+  color: #fff8f2;
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(214, 90, 58, 0.16);
+}
+
+.zdm-tick:hover:not(:disabled) {
+  background: #9a351e;
+}
+
+.zdm-tick:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.zdm-tick svg {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.zdm-tick-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.zdm-tick-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.zdm-tick-cost {
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+}
+
+.zdm-shell :focus-visible {
+  outline: 2px solid var(--zdm-paper);
+  outline-offset: 3px;
+}
+
+.zdm-card :focus-visible {
+  outline: 2px solid var(--zdm-accent-dark);
+  outline-offset: 3px;
+}
+
+@keyframes zdm-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes zdm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .zdm-head {
+    padding: 8px 12px;
+  }
+
+  .zdm-brand {
+    gap: 8px;
+  }
+
+  .zdm-back {
+    width: 44px;
+    height: 44px;
+  }
+
+  .zdm-wordmark {
+    font-size: 10px;
+  }
+
+  .zdm-sub {
+    display: none;
+  }
+
+  .zdm-head-right {
+    gap: 10px;
+  }
+
+  .zdm-level-dot {
+    width: 15px;
+  }
+
+  .zdm-sound {
+    width: 44px;
+    height: 44px;
+  }
+
+  .zdm-main {
+    padding: 7px 7px 0;
+  }
+
+  .zdm-stage {
+    height: calc(100dvh - 210px);
+    min-height: 430px;
+    border-radius: 11px;
+  }
+
+  .zdm-foot {
+    padding: 8px 10px 12px;
+    gap: 8px;
+  }
+
+  .zdm-keys {
+    order: 2;
+    width: 100%;
+    font-size: 8px;
+    line-height: 1.6;
+  }
+
+  .zdm-keys-desktop {
+    display: none;
+  }
+
+  .zdm-keys-mobile {
+    display: inline;
+  }
+
+  .zdm-actions {
+    order: 1;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .zdm-restart {
+    flex: 0 0 auto;
+    width: 46px;
+    padding: 0;
+  }
+
+  .zdm-restart span {
+    display: none;
+  }
+
+  .zdm-tick {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+    min-height: 48px;
+  }
+
+  .zdm-card {
+    padding: 19px;
+  }
+
+  .zdm-card h1 {
+    font-size: 27px;
+  }
+
+  .zdm-overlay {
+    padding: 9px;
+  }
+}
+
+@media (max-height: 620px) and (min-width: 641px) {
+  .zdm-stage {
+    height: 420px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zdm-shell *,
+  .zdm-shell *::before,
+  .zdm-shell *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.zdm-shell[data-motion="reduced"] .zdm-overlay,
+.zdm-shell[data-motion="reduced"] .zdm-card {
+  animation: none;
+}

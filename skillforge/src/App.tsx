@@ -4,6 +4,8 @@ import type { ChartData, Level, Progress, ScoreResult } from './types'
 
 const PromptForgeArcade = lazy(() => import('./prompt-forge/PromptForgeArcade'))
 const SignalHunt = lazy(() => import('./arcade/SignalHunt'))
+const ProductTycoon = lazy(() => import('./arcade/ProductTycoon'))
+const ZeroDayMap = lazy(() => import('./arcade/ZeroDayMap'))
 const ZeroDayApp = lazy(() => import('./games/zero-day/GameApp'))
 const ArchipelagoApp = lazy(() => import('./games/archipelago/GameApp'))
 const ProductPulseApp = lazy(() => import('./games/product-pulse/GameApp'))
@@ -1403,7 +1405,11 @@ function RootApp() {
   useEffect(() => {
     const title = hash.startsWith('#/arcade/signal')
       ? 'Signal Hunt — SkillForge'
-      : hash.startsWith('#/prompt-forge')
+      : hash.startsWith('#/arcade/product-tycoon')
+        ? 'Product Tycoon — SkillForge'
+        : hash.startsWith('#/arcade/zero-day')
+          ? 'Zero Day: Crisis Map — SkillForge'
+          : hash.startsWith('#/prompt-forge')
         ? 'Prompt Forge — SkillForge'
       : hash.startsWith('#/games/zero-day')
         ? 'Zero Day: Office — SkillForge'
@@ -1445,7 +1451,11 @@ function RootApp() {
 
   const game = hash.startsWith('#/arcade/signal')
     ? <SignalHunt />
-    : hash.startsWith('#/prompt-forge')
+    : hash.startsWith('#/arcade/product-tycoon')
+      ? <ProductTycoon />
+      : hash.startsWith('#/arcade/zero-day')
+        ? <ZeroDayMap />
+        : hash.startsWith('#/prompt-forge')
       ? <PromptForgeArcade />
     : hash.startsWith('#/games/zero-day')
       ? <ZeroDayApp />
