@@ -178,6 +178,8 @@ src/games/<slug>/
 - [ ] Domain Detective
 - [ ] Learning Loop
 
+Оценка завершённости и приоритеты: [`TODO.md`](TODO.md).
+
 Полный план: [`it-skills-games-production-plan.html`](it-skills-games-production-plan.html).
 Реестр: [`games.registry.json`](games.registry.json). Ближайшие задачи:
 [`docs/ROADMAP.md`](docs/ROADMAP.md).
