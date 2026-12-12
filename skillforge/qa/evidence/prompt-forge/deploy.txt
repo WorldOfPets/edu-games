@@ -1,0 +1,19 @@
+GitHub Pages base simulation — 2026-12-12
+
+Build:
+  VITE_BASE=/skillforge/ npm run build
+
+Serve:
+  http://127.0.0.1:5201/skillforge/
+
+Routes tested:
+  /skillforge/                    → Signal / Noise
+  /skillforge/#/prompt-forge      → Prompt Forge
+
+Result:
+  - both titles load
+  - CSS/JS/favicon 200
+  - no 4xx/5xx
+  - no page errors
+
+Actual public Pages deployment: pending repository setup.

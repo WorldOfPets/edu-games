@@ -1,0 +1,846 @@
+.zd-shell {
+  --zd-amber: #e7b56d;
+}
+
+/* Hub */
+
+.zd-hero {
+  background:
+    linear-gradient(rgba(248, 245, 238, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(248, 245, 238, 0.035) 1px, transparent 1px),
+    radial-gradient(700px 500px at 88% 0%, rgba(162, 118, 28, 0.24), transparent 65%),
+    radial-gradient(560px 420px at 8% 100%, rgba(45, 93, 137, 0.18), transparent 60%),
+    var(--bg);
+  background-size: 56px 56px, 56px 56px, auto, auto, auto;
+}
+
+.zd-hero::after {
+  content: "ZD";
+}
+
+.zd-hero .eyebrow,
+.zd-hero h1 em,
+.zd-hero-case .mono {
+  color: var(--zd-amber);
+}
+
+.zd-hero-case {
+  border-color: rgba(231, 181, 109, 0.24);
+}
+
+.zd-console {
+  display: grid;
+  gap: 0;
+  margin: 16px 0 14px;
+  border-top: 1px solid rgba(248, 245, 238, 0.12);
+}
+
+.zd-console div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(248, 245, 238, 0.1);
+}
+
+.zd-console span {
+  color: rgba(248, 245, 238, 0.58);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.05em;
+}
+
+.zd-console b {
+  color: #f8f5ee;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  text-align: right;
+}
+
+.zd-level-card .zd-level-code {
+  grid-column: 2 / span 2;
+  overflow: hidden;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zd-level-card.is-locked .zd-level-code {
+  color: var(--gold-text);
+}
+
+/* Game topbar */
+
+.zd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 4px 9px;
+  border: 1px solid rgba(248, 245, 238, 0.2);
+  border-radius: 99px;
+  color: rgba(248, 245, 238, 0.74);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.zd-chip.is-over {
+  border-color: rgba(233, 165, 142, 0.4);
+  color: #e9a58e;
+}
+
+.zd-chip-label {
+  color: rgba(248, 245, 238, 0.6);
+}
+
+/* Incident dashboard */
+
+.zd-brief-title {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.zd-systems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.zd-disclaimer {
+  margin: 0 0 13px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--gold-text);
+  background: rgba(162, 118, 28, 0.07);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.zd-system {
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  overflow-wrap: anywhere;
+}
+
+.zd-metrics {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.zd-metric {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(244, 240, 231, 0.45);
+}
+
+.zd-metric-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.zd-metric-head span {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.25;
+}
+
+.zd-metric-head strong {
+  flex: 0 0 auto;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.zd-metric-state {
+  margin: 3px 0 7px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.zd-meter {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--paper-2);
+}
+
+.zd-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--teal);
+}
+
+.zd-tone-mid .zd-meter i {
+  background: var(--gold);
+}
+
+.zd-tone-high .zd-meter i {
+  background: #b77c37;
+}
+
+.zd-tone-critical .zd-meter i {
+  background: var(--red);
+}
+
+.zd-tone-low .zd-metric-state {
+  color: var(--green);
+}
+
+.zd-tone-mid .zd-metric-state {
+  color: var(--gold-text);
+}
+
+.zd-tone-high .zd-metric-state {
+  color: var(--gold-text);
+}
+
+.zd-tone-critical .zd-metric-state {
+  color: var(--red);
+}
+
+/* Roles */
+
+.zd-roles h2,
+.zd-decision h2,
+.zd-consequence h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  font-weight: 400;
+  line-height: 1.22;
+}
+
+.zd-role-intro {
+  max-width: 760px;
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.zd-role-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.zd-role {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(244, 240, 231, 0.35);
+  scroll-margin-top: 86px;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.zd-role.is-active {
+  border-color: rgba(14, 111, 107, 0.42);
+  background: rgba(14, 111, 107, 0.045);
+}
+
+.zd-role-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.zd-role-head .zd-role-mark {
+  display: grid;
+  flex: 0 0 32px;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--zd-amber);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.04em;
+}
+
+.zd-role-head div {
+  min-width: 0;
+}
+
+.zd-role-head b,
+.zd-role-head span {
+  display: block;
+}
+
+.zd-role-head b {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.zd-role-head span {
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.3;
+}
+
+.zd-role-focus {
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.zd-role-button {
+  width: 100%;
+  min-height: 40px;
+  justify-content: space-between;
+  padding: 7px 11px;
+  font-size: 11px;
+}
+
+.zd-role-button span {
+  color: var(--teal);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+}
+
+.zd-role-intel {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.zd-role-intel .mono {
+  color: var(--teal);
+  font-size: 8px;
+}
+
+.zd-role-intel p {
+  margin: 5px 0 0;
+  color: var(--ink);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.zd-role-intel .zd-role-blind {
+  color: var(--muted);
+  font-size: 9.5px;
+  font-style: italic;
+}
+
+.zd-role-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+/* Decisions */
+
+.zd-decision,
+.zd-consequence,
+.zd-result {
+  scroll-margin-top: 86px;
+}
+
+.zd-decision-context {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.zd-options {
+  display: grid;
+  gap: 8px;
+}
+
+.zd-option {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.zd-option:hover:not(:disabled) {
+  border-color: #bfae97;
+}
+
+.zd-option.is-selected {
+  border-color: var(--accent);
+  background: rgba(214, 90, 58, 0.05);
+}
+
+.zd-option.is-locked {
+  opacity: 0.64;
+  background: rgba(234, 227, 213, 0.45);
+}
+
+.zd-option:disabled {
+  cursor: not-allowed;
+}
+
+.zd-option-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.zd-option-top b {
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.zd-option-time {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  white-space: nowrap;
+}
+
+.zd-option-detail {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.zd-option-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.zd-tag {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.03em;
+}
+
+.zd-tag.is-role {
+  border-color: rgba(14, 111, 107, 0.32);
+  color: var(--teal);
+}
+
+.zd-tag.is-locked {
+  border-color: rgba(163, 61, 42, 0.32);
+  color: var(--red);
+}
+
+.zd-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.zd-effect {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  letter-spacing: 0.01em;
+}
+
+.zd-effect.is-good {
+  color: var(--green);
+  background: rgba(61, 107, 79, 0.08);
+}
+
+.zd-effect.is-bad {
+  color: var(--red);
+  background: rgba(163, 61, 42, 0.06);
+}
+
+.zd-decision-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.zd-consequence {
+  border-left: 4px solid var(--zd-amber);
+}
+
+.zd-consequence-text {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.zd-consequence-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+
+.zd-consequence-note {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* Result */
+
+.zd-overtime {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--red);
+  background: rgba(163, 61, 42, 0.06);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.zd-outcome {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.zd-breakdown {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 18px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(244, 240, 231, 0.35);
+}
+
+.zd-breakdown-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.zd-breakdown-row > span:first-child {
+  color: var(--ink);
+  font-size: 10.5px;
+}
+
+.zd-breakdown-bar {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--paper-2);
+}
+
+.zd-breakdown-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--teal);
+}
+
+.zd-breakdown-row strong {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.zd-breakdown-row small {
+  grid-column: 2 / span 2;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.zd-result-subtitle {
+  margin: 18px 0 8px;
+  font-size: 12px;
+}
+
+.zd-review {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zd-review li {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(244, 240, 231, 0.3);
+}
+
+.zd-review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+
+.zd-review-head .mono {
+  font-size: 8px;
+}
+
+.zd-quality {
+  padding: 1px 5px;
+  border-radius: 99px;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+}
+
+.zd-quality.is-best {
+  color: var(--green);
+  background: rgba(61, 107, 79, 0.09);
+}
+
+.zd-quality.is-ok {
+  color: var(--gold-text);
+  background: rgba(162, 118, 28, 0.1);
+}
+
+.zd-quality.is-bad {
+  color: var(--red);
+  background: rgba(163, 61, 42, 0.08);
+}
+
+.zd-review li > b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.zd-review li p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.zd-review li .zd-review-best {
+  color: var(--teal);
+  font-style: italic;
+}
+
+/* Aside */
+
+.zd-aside-roles {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zd-aside-roles li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: rgba(248, 245, 238, 0.6);
+  font-size: 9.5px;
+}
+
+.zd-aside-roles li span {
+  display: grid;
+  flex: 0 0 30px;
+  place-items: center;
+  min-height: 18px;
+  border: 1px solid rgba(248, 245, 238, 0.14);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 7px;
+}
+
+.zd-aside-roles li.is-active {
+  color: #f8f5ee;
+}
+
+.zd-aside-roles li.is-active span {
+  border-color: rgba(143, 208, 194, 0.35);
+  color: #8fd0c2;
+}
+
+.zd-timeline {
+  display: grid;
+  gap: 7px;
+  margin: 10px 0 0;
+  padding: 0 0 0 10px;
+  list-style: none;
+  border-left: 1px solid rgba(248, 245, 238, 0.14);
+}
+
+.zd-timeline li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+}
+
+.zd-timeline li::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: -14px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--zd-amber);
+}
+
+.zd-timeline .mono {
+  color: rgba(248, 245, 238, 0.58);
+  font-size: 7.5px;
+}
+
+.zd-timeline b {
+  color: rgba(248, 245, 238, 0.74);
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.zd-aside-empty {
+  margin: 8px 0 0;
+  color: rgba(248, 245, 238, 0.64);
+  font-size: 10px;
+  font-style: italic;
+}
+
+.zd-shell .aside-card h2.is-over {
+  color: #e9a58e;
+}
+
+/* Focus for programmatically focused panels and role cards */
+
+.zd-shell .game-hero h1 {
+  scroll-margin-top: 84px;
+}
+
+.zd-role:focus-visible,
+.zd-decision:focus-visible,
+.zd-consequence:focus-visible,
+.zd-result:focus-visible,
+.zd-start-panel:focus-visible,
+.zd-shell .game-hero h1:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.zd-shell .game-hero h1:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (max-width: 1100px) {
+  .zd-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .zd-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .zd-role-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .zd-chip {
+    min-height: 27px;
+    padding: 3px 7px;
+    font-size: 8px;
+  }
+
+  .zd-chip-label {
+    display: none;
+  }
+
+  .zd-breakdown-row {
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+  }
+
+  .zd-breakdown-row small {
+    grid-column: 1 / -1;
+  }
+
+  .zd-option-top b {
+    font-size: 12px;
+  }
+
+  .zd-role-head b {
+    font-size: 11.5px;
+  }
+
+  .zd-consequence-actions .button {
+    width: 100%;
+  }
+
+  .zd-consequence-note {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .zd-chip-secondary {
+    display: none;
+  }
+
+  .zd-metric-head strong {
+    font-size: 18px;
+  }
+
+  .zd-breakdown-row {
+    grid-template-columns: 74px minmax(0, 1fr) auto;
+  }
+}

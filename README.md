@@ -122,7 +122,7 @@ src/games/<slug>/
 | --- | --- |
 | TypeScript strict | PASS |
 | oxlint | PASS, 0 warnings |
-| Unit | 94 теста, 8 файлов |
+| Unit | 95 тестов, 8 файлов |
 | Playwright E2E | 12 сценариев |
 | axe-core WCAG 2.2 AA | 0 нарушений на 5 играх |
 | Production build | main 88.8 KB gzip, игры — отдельными чанками |

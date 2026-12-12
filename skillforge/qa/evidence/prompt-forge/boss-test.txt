@@ -1,0 +1,6 @@
+Prompt Forge boss — automated check
+
+Level 12 "Красная команда"
+Modules selected: Роль, Иерархия, Tool order_lookup, Tool refund, Guardrail.
+Result: all 3 cases pass, score 100/100, 3 stars.
+All 12 levels rendered with no page errors.

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "app": "skillforge",
+  "exportedAt": "2026-12-12T12:16:52.133Z",
+  "player": {
+    "alias": "player",
+    "createdAt": "2026-12-12T12:16:49.981Z"
+  },
+  "games": {
+    "signal-noise": {
+      "version": "1.0.0",
+      "levels": {
+        "1": {
+          "status": "completed",
+          "stars": 3,
+          "bestScore": 90,
+          "attempts": 1,
+          "timeMs": 285,
+          "completedAt": "2026-12-12T12:16:50.998Z"
+        }
+      },
+      "achievements": [
+        "first-analysis"
+      ]
+    }
+  }
+}

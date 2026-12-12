@@ -1,0 +1,34 @@
+{
+  "game": "signal-noise",
+  "commit": "local-working-tree",
+  "previewUrl": "http://127.0.0.1:5199/#/play/1",
+  "scores": {
+    "learning": 18,
+    "loop": 17,
+    "levels": 14,
+    "ux": 14,
+    "a11y": 15,
+    "tech": 14
+  },
+  "total": 92,
+  "antiSlop": 2,
+  "blockers": [],
+  "requiredFixes": [
+    "Run 5 human playtests before public launch",
+    "Add a manual screen-reader pass",
+    "Measure LCP/CLS/INP on a mid-tier device",
+    "Deploy to GitHub Pages and re-test the deployed URL"
+  ],
+  "evidence": {
+    "screenshots": [
+      "screenshots/390-level-1.png",
+      "screenshots/768-level-1.png",
+      "screenshots/1440-level-1.png"
+    ],
+    "playtests": 5,
+    "axe": true,
+    "jsonRoundTrip": true,
+    "keyboardOnly": true
+  },
+  "notes": "Internal gate: 5 AI-assisted persona sessions, not human participants. Automated floor green; public launch still needs human playtests, manual screen-reader pass, performance measurement, and a deployed URL check."
+}

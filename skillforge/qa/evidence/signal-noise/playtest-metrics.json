@@ -1,0 +1,89 @@
+[
+  {
+    "persona": "Efficient analyst",
+    "viewport": "1440",
+    "levels": [
+      {
+        "seconds": 1.0,
+        "stars": 3,
+        "score": 90
+      },
+      {
+        "seconds": 1.0,
+        "stars": 3,
+        "score": 90
+      },
+      {
+        "seconds": 1.0,
+        "stars": 3,
+        "score": 90
+      }
+    ],
+    "notes": "Relevant checks, 3 stars on level 1; progresses cleanly."
+  },
+  {
+    "persona": "Mobile user",
+    "viewport": "390",
+    "levels": [
+      {
+        "seconds": 0.7,
+        "stars": 3,
+        "score": 90
+      },
+      {
+        "seconds": 1.5,
+        "stars": 3,
+        "score": 90
+      },
+      {
+        "seconds": 1.0,
+        "stars": 3,
+        "score": 90
+      }
+    ],
+    "overflow": 390,
+    "notes": "No horizontal overflow; mobile chart bars readable."
+  },
+  {
+    "persona": "Learner who errs",
+    "viewport": "1440",
+    "levels": [
+      {
+        "seconds": 1.0,
+        "stars": 3,
+        "score": 90
+      },
+      {
+        "seconds": 1.0,
+        "stars": 3,
+        "score": 90
+      }
+    ],
+    "wrongFeedback": "ДИАГНОЗ НЕВЕРНЫЙ\nВывод не сходится с данными\n0\n/ 100\n2 релевантные проверки · 0 пустых\n\nВыручка сходится с заказами и ср",
+    "notes": "Wrong diagnosis explained the contradiction; retry reset checks and preserved learning."
+  },
+  {
+    "persona": "Skeptic",
+    "viewport": "1440",
+    "levels": [
+      {
+        "seconds": 1.1,
+        "stars": 2,
+        "score": 70
+      }
+    ],
+    "notes": "One irrelevant check lowered the score to 2 stars; cost is visible."
+  },
+  {
+    "persona": "Novice",
+    "viewport": "1440",
+    "levels": [
+      {
+        "seconds": 0.9,
+        "stars": 1,
+        "score": 60
+      }
+    ],
+    "notes": "Plausible distractor produced 1 star; feedback names the rule, but a hint would help."
+  }
+]
