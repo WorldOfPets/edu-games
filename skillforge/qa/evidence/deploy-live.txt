@@ -26,3 +26,11 @@ Third deploy (commit 0f563c0) — Prompt Forge arcade:
   #/prompt-forge             map with agent, 0 errors, 0 4xx
   level 1 run                three gates pass, result "Чисто!", 0 errors
   Screenshot: prompt-forge/screenshots/arcade-live-1440.png
+
+
+Fourth deploy (commit eeadabd) — 11 live games:
+  #/games/data-detective    title ok, hub ok, level 1 ok, 0 errors, 0 4xx
+  #/games/bridge-the-gap    title ok, hub ok, level 1 ok, 0 errors, 0 4xx
+  #/games/crisis-bridge     title ok, hub ok, level 1 ok, 0 errors, 0 4xx
+
+Total live routes: 11 games + hub cards.
