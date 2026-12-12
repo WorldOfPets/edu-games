@@ -1,0 +1,53 @@
+# Parallel development board
+
+Updated: 2026-12-12
+
+Five games are integrated into the hub. Three more are being built as independent
+modules in `skillforge/src/games/`.
+
+| Game | Folder | Status | Route |
+| --- | --- | --- | --- |
+| Signal / Noise | `skillforge/src/` | internal SHIP (92/100) | `#/` |
+| Prompt Forge | `skillforge/src/prompt-forge/` | MVP, gate BLOCK | `#/prompt-forge` |
+| Zero Day: Office | `skillforge/src/games/zero-day/` | MVP, automated green | `#/games/zero-day` |
+| Archipelago | `skillforge/src/games/archipelago/` | MVP, automated green | `#/games/archipelago` |
+| Product Pulse | `skillforge/src/games/product-pulse/` | MVP, automated green | `#/games/product-pulse` |
+| Legacy Maze | `skillforge/src/games/legacy-maze/` | in progress | `#/games/legacy-maze` |
+| ML Flow | `skillforge/src/games/ml-flow/` | in progress | `#/games/ml-flow` |
+| Flow Factory | `skillforge/src/games/flow-factory/` | in progress | `#/games/flow-factory` |
+
+## Module contract
+
+```text
+src/games/<slug>/
+  GameApp.tsx    # default export, self-contained
+  levels.ts      # 12 levels, 3 chapters × 4
+  engine.ts      # pure deterministic simulation
+  progress.ts    # localStorage + JSON merge/validation
+  types.ts
+  styles.css     # scoped prefix
+  README.md
+tests/unit/<slug>.test.ts
+```
+
+Rules for parallel agents:
+
+- Do not edit `src/App.tsx`, `src/index.css`, `package.json`, or another game.
+- Reuse tokens/classes from `src/index.css`.
+- Route prefix `#/games/<slug>`.
+- Progress key `skillforge.<slug>.v1`.
+- No new dependencies, network calls, API keys, PII, or real LLM calls.
+- Run only the module's unit test while other agents work.
+
+## Integration checklist
+
+- [x] Lazy routes in `src/App.tsx`
+- [x] Hub cards on Signal / Noise
+- [x] `document.title` per route
+- [x] Unit tests per module
+- [x] E2E smoke for all routes
+- [x] Screenshots 390 / 768 / 1440
+- [x] axe WCAG 2.2 AA
+- [x] Registry statuses
+- [x] Root GitHub Actions workflow
+- [ ] 5 human playtests per game (public release gate)

@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="ru" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Навыки IT-специалистов 2026–2036 — аналитический отчёт</title>
+<meta name="description" content="Аналитический отчёт о ключевых навыках IT-специалистов на 2026–2036 годы: международные тренды, российские реалии, 12 навыков, 12 профессий и три сценария.">
+<meta name="author" content="Аналитический обзор">
+<meta name="theme-color" content="#0c1720">
+<style>
+  :root{
+    --paper:#f4f0e7;
+    --paper-2:#eae3d5;
+    --card:#fffcf5;
+    --ink:#151a21;
+    --muted:#5e665f;
+    --line:#d7cfc0;
+    --accent:#d65a3a;
+    --accent-dark:#b44327;
+    --accent-soft:#f3d9cf;
+    --teal:#0e6f6b;
+    --blue:#2d5d89;
+    --gold:#a2761c;
+    --green:#3d6b4f;
+    --dark:#0c1720;
+    --dark-2:#132530;
+    --white:#f8f5ee;
+    --radius:18px;
+    --shadow:0 22px 60px rgba(21,26,33,.09);
+    --sans:"Segoe UI","Inter","Helvetica Neue",Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+    --mono:"Cascadia Mono",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:86px}
+  body{
+    margin:0;background:
+      radial-gradient(1100px 700px at 92% -8%,rgba(214,90,58,.08),transparent 62%),
+      radial-gradient(900px 650px at -8% 18%,rgba(14,111,107,.07),transparent 60%),
+      var(--paper);
+    color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  }
+  ::selection{background:var(--accent);color:#fff}
+  a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:3px}
+  a:hover{color:var(--accent-dark)}
+  img,svg{max-width:100%}
+  h1,h2,h3,h4{text-wrap:balance}
+  p{text-wrap:pretty}
+  .skip-link{position:fixed;left:16px;top:-80px;z-index:200;background:var(--accent);color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;transition:top .2s}
+  .skip-link:focus{top:16px}
+  .progress{position:fixed;inset:0 0 auto 0;height:3px;background:transparent;z-index:120}
+  .progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#e9a083);transition:width .12s linear}
+  .topbar{position:sticky;top:0;z-index:100;background:rgba(12,23,32,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(248,245,238,.1);color:var(--white)}
+  .topbar-inner{max-width:1240px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--white);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:.14em;line-height:1.2;text-transform:uppercase;white-space:nowrap}
+  .brand-mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(248,245,238,.28);border-radius:9px;color:#f0b49f;font-family:var(--serif);font-size:14px;letter-spacing:0}
+  .brand b{color:#f0b49f;font-weight:600}
+  .nav{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{color:rgba(248,245,238,.66);text-decoration:none;font-size:12.5px;padding:8px 10px;border-radius:8px;white-space:nowrap}
+  .nav a:hover{color:#fff;background:rgba(248,245,238,.07)}
+  .nav a[aria-current="true"]{color:#fff;background:rgba(248,245,238,.1)}
+  .topbar-cta{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(248,245,238,.22);background:transparent;color:var(--white);border-radius:99px;padding:7px 13px;font:600 12px var(--sans);cursor:pointer;white-space:nowrap}
+  .topbar-cta:hover{background:rgba(248,245,238,.08)}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+  .hero{position:relative;overflow:hidden;background:var(--dark);color:var(--white);border-bottom:1px solid rgba(248,245,238,.12)}
+  .hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(248,245,238,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(248,245,238,.045) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),transparent 78%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),transparent 78%);pointer-events:none}
+  .hero::after{content:"";position:absolute;width:720px;height:720px;right:-180px;top:-240px;border-radius:50%;background:radial-gradient(circle,rgba(214,90,58,.26),transparent 66%);pointer-events:none}
+  .hero-year{position:absolute;right:8px;bottom:-56px;font-family:var(--serif);font-size:clamp(150px,22vw,300px);line-height:.8;color:rgba(248,245,238,.035);letter-spacing:-.08em;pointer-events:none;user-select:none}
+  .hero-inner{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:78px 24px 58px;display:grid;grid-template-columns:1.12fr .88fr;gap:48px;align-items:center}
+  .kicker{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.19em;text-transform:uppercase;color:#e9a58e}
+  .kicker::before{content:"";display:block;width:36px;height:1px;background:#e9a58e;opacity:.7}
+  .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(3.1rem,6.2vw,5.7rem);line-height:.97;letter-spacing:-.035em;margin:20px 0 24px;max-width:760px}
+  .hero h1 em{font-style:italic;color:#f0b49f}
+  .hero-lead{font-size:18px;line-height:1.62;color:rgba(248,245,238,.74);max-width:660px;margin:0}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0 38px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid transparent;border-radius:99px;padding:12px 20px;font:600 13.5px var(--sans);cursor:pointer;text-decoration:none;transition:transform .18s,background .18s,border-color .18s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.primary:hover{background:#e06a49}
+  .btn.ghost{background:transparent;color:var(--white);border-color:rgba(248,245,238,.25)}
+  .btn.ghost:hover{background:rgba(248,245,238,.08)}
+  .btn.dark{background:var(--dark);color:var(--white);border-color:var(--dark)}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:rgba(248,245,238,.45)}
+  .hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;border-top:1px solid rgba(248,245,238,.14);padding-top:24px;margin-top:34px}
+  .hero-stat b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(1.55rem,2.4vw,2.2rem);line-height:1;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .hero-stat span{display:block;margin-top:7px;font-size:11.5px;line-height:1.4;color:rgba(248,245,238,.52)}
+  .radar-card{position:relative;border:1px solid rgba(248,245,238,.15);border-radius:24px;background:linear-gradient(160deg,rgba(248,245,238,.07),rgba(248,245,238,.02));padding:18px 18px 14px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+  .radar-card svg{display:block;width:100%;height:auto}
+  .radar-legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;padding:2px 0 8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:rgba(248,245,238,.6)}
+  .radar-legend i{display:inline-block;width:18px;height:0;border-top:2px dashed #8fa5ad;margin-right:6px;vertical-align:middle}
+  .radar-legend .solid i{border-top:2px solid #e88a6d}
+  .radar-legend .dot26{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8fa5ad;margin-right:6px;border-top:0}
+  .radar-legend .dot36{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e88a6d;margin-right:6px;border-top:0}
+  .radar-note{margin:0;padding:0 6px 4px;font-size:11px;line-height:1.5;color:rgba(248,245,238,.42);text-align:center}
+  .section{padding:88px 0;border-bottom:1px solid var(--line)}
+  .section-head{display:grid;grid-template-columns:170px minmax(0,1fr);gap:34px;align-items:start;margin-bottom:40px}
+  .section-label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);padding-top:11px;white-space:nowrap}
+  .section-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,3.65vw,3.35rem);line-height:1.06;letter-spacing:-.025em;margin:0}
+  .section-intro{max-width:780px;margin:16px 0 0;color:var(--muted);font-size:16.5px;line-height:1.66}
+  .section-note{margin:28px 0 0;padding:18px 22px;border-left:3px solid var(--accent);background:rgba(214,90,58,.055);border-radius:0 12px 12px 0;font-size:14.5px;line-height:1.6;color:var(--ink)}
+  .mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase}
+  .summary-grid{display:grid;grid-template-columns:1.18fr .82fr;gap:42px;align-items:start}
+  .thesis{font-family:var(--serif);font-weight:400;font-size:clamp(1.85rem,3vw,2.65rem);line-height:1.18;letter-spacing:-.02em;margin:0 0 30px;max-width:720px}
+  .thesis em{color:var(--accent)}
+  .points{display:grid}
+  .point{display:grid;grid-template-columns:42px 1fr;gap:16px;padding:19px 0;border-top:1px solid var(--line)}
+  .point:last-child{border-bottom:1px solid var(--line)}
+  .point-num{font-family:var(--mono);font-size:11px;color:var(--accent);padding-top:3px}
+  .point h3{font-size:16.5px;line-height:1.35;margin:0 0 5px}
+  .point p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.6}
+  .aside-stack{display:grid;gap:14px}
+  .aside-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:24px}
+  .aside-card.dark{background:var(--dark);border-color:var(--dark);color:var(--white);position:relative;overflow:hidden}
+  .aside-card.dark::after{content:"";position:absolute;width:220px;height:220px;right:-80px;bottom:-100px;border-radius:50%;background:radial-gradient(circle,rgba(214,90,58,.35),transparent 68%)}
+  .aside-card.dark p{position:relative;z-index:1;font-family:var(--serif);font-size:22px;line-height:1.3;margin:14px 0 0;color:#f6eee5}
+  .aside-card .mono{color:var(--accent)}
+  .aside-card.dark .mono{color:#e9a58e}
+  .aside-card ul{margin:12px 0 0;padding-left:18px;color:var(--muted);font-size:14px;line-height:1.65}
+  .force-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .force{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:21px 20px 20px;transition:transform .2s,border-color .2s,box-shadow .2s}
+  .force:hover{transform:translateY(-4px);border-color:#c7b9a4;box-shadow:var(--shadow)}
+  .force-code{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--accent)}
+  .force h3{font-size:16px;line-height:1.3;margin:13px 0 7px}
+  .force p{margin:0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+  .force-stat{display:block;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-family:var(--mono);font-size:10.5px;line-height:1.45;color:var(--ink)}
+  .force-stat b{color:var(--accent);font-weight:700}
+  .model-grid{display:grid;grid-template-columns:1.06fr .94fr;gap:38px;align-items:start}
+  .contours{display:grid;gap:10px}
+  .contour{display:grid;grid-template-columns:58px 1fr;gap:16px;align-items:start;padding:20px 22px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+  .contour:nth-child(1){border-left:3px solid var(--accent)}
+  .contour:nth-child(2){border-left:3px solid var(--teal)}
+  .contour:nth-child(3){border-left:3px solid var(--blue)}
+  .contour:nth-child(4){border-left:3px solid var(--gold)}
+  .contour-num{font-family:var(--serif);font-size:36px;line-height:1;color:var(--accent);opacity:.75}
+  .contour h3{font-size:16px;margin:0 0 4px}
+  .contour p{margin:0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+  .formula-card{border-radius:var(--radius);background:var(--dark);color:var(--white);padding:28px;position:relative;overflow:hidden}
+  .formula-card::after{content:"";position:absolute;width:220px;height:220px;right:-80px;top:-100px;border-radius:50%;background:radial-gradient(circle,rgba(14,111,107,.45),transparent 68%)}
+  .formula-card .mono{color:#e9a58e}
+  .formula{position:relative;z-index:1;font-family:var(--mono);font-size:15px;line-height:1.6;color:#f0b49f;margin:14px 0 18px;overflow-wrap:anywhere}
+  .formula-card p{position:relative;z-index:1;margin:0;color:rgba(248,245,238,.68);font-size:14px;line-height:1.65}
+  .shape-card{margin-top:14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);padding:24px}
+  .shape-card h3{font-size:16px;margin:0 0 8px}
+  .shape-card p{margin:0;font-size:14px;line-height:1.62;color:var(--muted)}
+  .shape-diagram{display:flex;align-items:end;gap:5px;height:58px;margin:16px 0 10px}
+  .shape-diagram i{display:block;background:var(--accent);border-radius:4px 4px 0 0;opacity:.85}
+  .shape-diagram i:nth-child(1){width:14px;height:26px}
+  .shape-diagram i:nth-child(2){width:14px;height:44px}
+  .shape-diagram i:nth-child(3){width:14px;height:58px}
+  .shape-diagram i:nth-child(4){width:14px;height:44px}
+  .shape-diagram i:nth-child(5){width:14px;height:26px}
+  .shape-diagram i:nth-child(6){width:34px;height:10px;background:var(--teal);align-self:end}
+  .shape-diagram i:nth-child(7){width:34px;height:10px;background:var(--blue);align-self:end}
+  .table-shell{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);margin-top:26px}
+  table{border-collapse:collapse;width:100%}
+  .skills-table{min-width:760px}
+  .skills-table th,.skills-table td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  .skills-table tr:last-child td{border-bottom:0}
+  .skills-table th{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--paper-2);font-weight:500}
+  .skills-table th:not(:first-child),.skills-table td:not(:first-child){text-align:center;width:150px}
+  .skills-table td:first-child{font-size:13.5px;font-weight:600}
+  .skills-table td:first-child a{color:var(--ink);text-decoration:none}
+  .skills-table td:first-child a:hover{color:var(--accent)}
+  .lvl{display:flex;align-items:center;justify-content:center;gap:9px}
+  .lvl .bar{display:block;width:72px;height:6px;border-radius:99px;background:var(--paper-2);overflow:hidden}
+  .lvl .bar i{display:block;height:100%;width:calc(var(--v) * 20%);border-radius:99px;background:var(--teal)}
+  .lvl.l4 .bar i{background:var(--blue)}
+  .lvl.l3 .bar i{background:var(--gold)}
+  .lvl b{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted);min-width:8px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .legend i{display:inline-block;width:22px;height:6px;border-radius:99px;background:var(--teal)}
+  .legend .l4{background:var(--blue)}
+  .legend .l3{background:var(--gold)}
+  .global-signal{display:grid;grid-template-columns:1.12fr .88fr;gap:28px;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:24px;margin:0 0 26px}
+  .global-signal h3{font-family:var(--serif);font-weight:400;font-size:22px;line-height:1.2;margin:9px 0 6px}
+  .global-signal p{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 16px}
+  .mini-bars{display:grid;gap:9px}
+  .mini-bar{display:grid;grid-template-columns:minmax(130px,1.1fr) minmax(80px,2fr) 38px;gap:9px;align-items:center;font-size:12px;color:var(--ink)}
+  .mini-bar .track{height:7px;border-radius:99px;background:var(--paper-2);overflow:hidden}
+  .mini-bar .track i{display:block;height:100%;width:var(--w);border-radius:99px;background:var(--accent)}
+  .mini-bar b{font-family:var(--mono);font-size:10px;color:var(--accent);text-align:right}
+  .rank-list ol{margin:9px 0 0;padding-left:20px;columns:2;column-gap:18px;font-size:12px;line-height:1.75;color:var(--muted)}
+  .rank-list li::marker{color:var(--accent);font-family:var(--mono);font-size:10px}
+  .signal-source{margin-top:14px;font-size:10.5px;line-height:1.45;color:#8a8175}
+  .skill-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:24px}
+  .skill-card{position:relative;border:1px solid var(--line);border-radius:17px;background:var(--card);padding:22px 24px 20px;transition:transform .2s,border-color .2s,box-shadow .2s}
+  .skill-card:hover{transform:translateY(-3px);border-color:#c7b9a4;box-shadow:var(--shadow)}
+  .skill-card::before{content:"";position:absolute;left:0;top:24px;bottom:24px;width:3px;border-radius:0 3px 3px 0;background:var(--accent);opacity:.9}
+  .skill-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .skill-num{font-family:var(--serif);font-size:26px;line-height:1;color:var(--accent);opacity:.8}
+  .tag{display:inline-flex;align-items:center;border-radius:99px;padding:4px 9px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;background:rgba(14,111,107,.08);color:var(--teal);white-space:nowrap}
+  .tag.sec{background:rgba(214,90,58,.09);color:var(--accent-dark)}
+  .tag.arch{background:rgba(45,93,137,.09);color:var(--blue)}
+  .tag.infra{background:rgba(21,26,33,.06);color:#4a535c}
+  .tag.prod{background:rgba(162,118,28,.1);color:var(--gold)}
+  .tag.human{background:rgba(61,107,79,.1);color:var(--green)}
+  .skill-card h3{font-size:18px;line-height:1.3;margin:9px 0 7px}
+  .skill-card p{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .skill-learn{margin-top:11px;font-size:12.5px;line-height:1.55;color:var(--ink)}
+  .skill-learn b{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:3px}
+  .skill-ru{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;line-height:1.5;color:var(--green)}
+  .skill-marker{margin-top:10px;font-size:12px;line-height:1.5;color:var(--muted);font-style:italic}
+  .skill-marker b{font-style:normal;color:var(--ink)}
+  .watchlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+  .watchlist span{border:1px solid var(--line);background:rgba(255,252,245,.7);border-radius:99px;padding:6px 11px;font-size:11.5px;color:var(--muted)}
+  .watchlist span b{color:var(--ink);font-weight:600}
+  .filters{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 22px}
+  .filter{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:7px 12px;font:500 12px var(--sans);cursor:pointer;transition:all .18s}
+  .filter:hover{border-color:#bfae97;color:var(--ink)}
+  .filter[aria-pressed="true"]{background:var(--dark);border-color:var(--dark);color:var(--white)}
+  .prof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .prof-card{min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:20px;transition:transform .2s,border-color .2s,box-shadow .2s}
+  .prof-card:hover{transform:translateY(-3px);border-color:#c7b9a4;box-shadow:var(--shadow)}
+  .prof-card.is-hidden{display:none}
+  .prof-head{display:flex;align-items:start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .prof-card h3{font-size:16.5px;line-height:1.3;margin:0}
+  .demand{font-family:var(--mono);font-size:9.5px;line-height:1.35;letter-spacing:.04em;text-align:right;color:var(--green)}
+  .demand.flat{color:var(--gold)}
+  .demand small{display:block;font-size:8.5px;color:var(--muted);letter-spacing:.06em}
+  .prof-card p{margin:10px 0 0;font-size:13px;line-height:1.55;color:var(--muted)}
+  .prof-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+  .prof-tags span{background:var(--paper-2);border-radius:99px;padding:3px 7px;font-size:10px;color:#535c54}
+  .risk-box{display:grid;grid-template-columns:180px 1fr;gap:22px;align-items:start;margin-top:24px;padding:24px;border:1px solid #e5c7ba;border-radius:16px;background:rgba(214,90,58,.055)}
+  .risk-box h3{font-family:var(--serif);font-size:24px;line-height:1.15;margin:0;color:var(--accent-dark)}
+  .risk-box p{margin:0;font-size:14px;line-height:1.65;color:var(--muted)}
+  .risk-box b{color:var(--ink)}
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+  .stat{border:1px solid var(--line);border-radius:15px;background:var(--card);padding:20px 22px}
+  .stat b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(1.75rem,3.3vw,2.55rem);line-height:1;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
+  .stat b span{font-size:.55em;letter-spacing:0;color:var(--muted);font-family:var(--sans)}
+  .stat small{display:block;margin-top:8px;font-size:12px;line-height:1.45;color:var(--muted)}
+  .stat small em{font-style:normal;color:var(--accent)}
+  .ru-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .ru-card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:22px}
+  .ru-card .mono{color:var(--accent)}
+  .ru-card h3{font-size:16.5px;line-height:1.3;margin:11px 0 7px}
+  .ru-card p{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .stack-table{min-width:780px;margin-top:0}
+  .stack-table th,.stack-table td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .stack-table th{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--paper-2);font-weight:500}
+  .stack-table tr:last-child td{border-bottom:0}
+  .stack-table td{font-size:13px;line-height:1.5}
+  .stack-table td:first-child{font-weight:600;white-space:nowrap}
+  .stack-table .ru{color:var(--green)}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+  .compare-card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:22px}
+  .compare-card h3{font-size:15px;margin:0 0 10px}
+  .compare-card ul{margin:0;padding-left:18px;font-size:13px;line-height:1.65;color:var(--muted)}
+  .compare-card.highlight{background:var(--dark);color:var(--white);border-color:var(--dark)}
+  .compare-card.highlight h3{color:#f0b49f}
+  .compare-card.highlight ul{color:rgba(248,245,238,.7)}
+  .scenario-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .scenario{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:22px;position:relative;overflow:hidden}
+  .scenario::after{content:"";position:absolute;right:-30px;top:-40px;width:110px;height:110px;border-radius:50%;background:rgba(214,90,58,.06)}
+  .prob{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--accent)}
+  .prob b{font-size:18px;letter-spacing:-.02em;color:var(--accent)}
+  .scenario h3{font-size:18px;line-height:1.25;margin:10px 0 8px}
+  .scenario p{margin:0;font-size:13px;line-height:1.58;color:var(--muted)}
+  .scenario dl{margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line);font-size:12px;line-height:1.55}
+  .scenario dt{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-top:8px}
+  .scenario dt:first-child{margin-top:0}
+  .scenario dd{margin:2px 0 0;color:var(--muted)}
+  .timeline{margin-top:30px;border-top:1px solid var(--line)}
+  .tl-item{display:grid;grid-template-columns:180px 1fr;gap:30px;padding:22px 0;border-bottom:1px solid var(--line)}
+  .tl-year{font-family:var(--serif);font-size:27px;line-height:1.1;color:var(--accent);letter-spacing:-.02em}
+  .tl-year small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  .tl-content h3{font-size:17px;margin:0 0 6px}
+  .tl-content p{margin:0;font-size:13.5px;line-height:1.65;color:var(--muted)}
+  .tl-content p b{color:var(--ink)}
+  .action-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .action-card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:22px}
+  .action-card .mono{color:var(--accent)}
+  .action-card h3{font-size:18px;margin:10px 0 12px}
+  .action-card ol{margin:0;padding-left:19px;font-size:13.5px;line-height:1.65;color:var(--muted)}
+  .action-card li{margin:0 0 7px}
+  .action-card li::marker{color:var(--accent);font-family:var(--mono);font-size:11px}
+  .roles-table{margin-top:24px}
+  .roles-table th,.roles-table td{padding:13px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .roles-table th{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--paper-2);font-weight:500}
+  .roles-table tr:last-child td{border-bottom:0}
+  .roles-table td{font-size:13.5px;line-height:1.55}
+  .roles-table td:first-child{font-weight:600;white-space:nowrap}
+  .metrics{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .metrics span{border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:11px;color:var(--muted);background:rgba(255,252,245,.6)}
+  .myth-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .myth{border:1px solid var(--line);border-radius:15px;background:var(--card);padding:20px 22px}
+  .myth .myth-label{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#9b8d7c}
+  .myth h3{font-size:16px;line-height:1.35;margin:7px 0 9px;color:#7e4d3d;text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:rgba(126,77,61,.45)}
+  .myth p{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .myth p b{color:var(--green)}
+  .check-layout{display:grid;grid-template-columns:1.35fr .65fr;gap:22px;align-items:start}
+  .check-card{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:10px 24px 18px}
+  .check-item{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .check-item:last-child{border-bottom:0}
+  .check-item input{appearance:none;-webkit-appearance:none;flex:0 0 19px;width:19px;height:19px;margin:2px 0 0;border:1.5px solid #b9ad9b;border-radius:5px;background:#fffdf8;cursor:pointer;position:relative}
+  .check-item input:checked{background:var(--accent);border-color:var(--accent)}
+  .check-item input:checked::after{content:"";position:absolute;left:5px;top:1px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .check-item input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .check-item span{font-size:13.5px;line-height:1.5;color:var(--ink)}
+  .score-panel{position:sticky;top:88px;border:1px solid var(--line);border-radius:18px;background:var(--dark);color:var(--white);padding:26px}
+  .score-panel .mono{color:#e9a58e}
+  .score-number{font-family:var(--serif);font-size:64px;line-height:1;margin:12px 0 2px;color:#fff;font-variant-numeric:tabular-nums}
+  .score-number span{font-size:22px;color:rgba(248,245,238,.45)}
+  .score-number #scoreValue{font-size:64px;color:#fff}
+  .score-track{height:9px;border-radius:99px;background:rgba(248,245,238,.14);overflow:hidden;margin:16px 0 14px}
+  .score-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e88a6d,#d65a3a);border-radius:99px;transition:width .25s}
+  .score-text{font-size:13.5px;line-height:1.6;color:rgba(248,245,238,.7);min-height:66px}
+  .score-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .score-actions .btn{padding:9px 14px;font-size:12px}
+  .score-actions .btn.ghost{border-color:rgba(248,245,238,.22)}
+  .sources-method{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px}
+  .method-card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:22px}
+  .method-card h3{font-size:15px;margin:0 0 8px}
+  .method-card p,.method-card li{font-size:13px;line-height:1.6;color:var(--muted)}
+  .method-card ul{margin:0;padding-left:18px}
+  .source-list{display:grid;grid-template-columns:1fr 1fr;gap:0 30px}
+  .source{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:12.5px;line-height:1.55;color:var(--muted)}
+  .source-num{font-family:var(--mono);font-size:10px;color:var(--accent);padding-top:3px}
+  .source b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+  .source a{overflow-wrap:anywhere}
+  .footer{background:var(--dark);color:rgba(248,245,238,.62);padding:48px 0 58px}
+  .footer-inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:26px;align-items:start}
+  .footer h3{font-family:var(--serif);font-weight:400;font-size:26px;color:#fff;margin:0 0 8px;letter-spacing:-.02em}
+  .footer p{margin:0;max-width:640px;font-size:12.5px;line-height:1.65}
+  .footer .btn{flex:0 0 auto}
+  .footer-meta{margin-top:22px;padding-top:16px;border-top:1px solid rgba(248,245,238,.12);display:flex;flex-wrap:wrap;gap:10px 22px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:rgba(248,245,238,.35)}
+  .print-cover-note{display:none}
+  .to-top{position:fixed;right:20px;bottom:20px;z-index:90;width:42px;height:42px;border-radius:50%;border:1px solid rgba(21,26,33,.16);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:all .2s;box-shadow:0 10px 30px rgba(21,26,33,.12)}
+  .to-top.show{opacity:1;pointer-events:auto;transform:none}
+  .to-top:hover{background:var(--dark);color:#fff}
+  .js .reveal{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
+  .js .reveal.in{opacity:1;transform:none}
+  .no-js .reveal{opacity:1}
+  @media (max-width:1080px){
+    .hero-inner{grid-template-columns:1fr;gap:34px;padding-top:64px}
+    .radar-card{max-width:560px}
+    .hero-year{font-size:220px;opacity:.7}
+    .force-grid{grid-template-columns:repeat(2,1fr)}
+    .summary-grid,.model-grid,.check-layout{grid-template-columns:1fr}
+    .score-panel{position:static}
+    .prof-grid,.ru-grid,.scenario-grid{grid-template-columns:repeat(2,1fr)}
+    .prof-grid .prof-card:last-child{grid-column:auto}
+  }
+  @media (max-width:760px){
+    .topbar-inner{height:58px;padding:0 16px}
+    .nav{display:none}
+    .brand{font-size:10px}
+    .hero-inner{padding:46px 18px 44px}
+    .hero h1{font-size:clamp(2.7rem,12vw,4.4rem)}
+    .hero-lead{font-size:16px}
+    .hero-stats{grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+    .hero-stat b{font-size:1.7rem}
+    .hero-actions{margin:24px 0 28px}
+    .wrap{padding:0 18px}
+    .section{padding:62px 0}
+    .section-head{grid-template-columns:1fr;gap:10px;margin-bottom:28px}
+    .section-label{padding-top:0}
+    .summary-grid,.model-grid,.check-layout{gap:24px}
+    .point{grid-template-columns:32px 1fr;gap:10px}
+    .force-grid,.prof-grid,.ru-grid,.scenario-grid,.action-grid,.myth-grid,.stat-grid,.sources-method,.source-list,.compare{grid-template-columns:1fr}
+    .skill-grid{grid-template-columns:1fr}
+    .prof-head{display:block}
+    .demand{text-align:left;margin-top:6px}
+    .global-signal{grid-template-columns:1fr;gap:18px;padding:20px}
+    .rank-list ol{columns:1}
+    .risk-box{grid-template-columns:1fr;gap:10px}
+    .tl-item{grid-template-columns:1fr;gap:8px}
+    .tl-year{font-size:23px}
+    .skills-table th:not(:first-child),.skills-table td:not(:first-child){width:96px}
+    .lvl .bar{width:44px}
+    .source-list{gap:0}
+    .footer-inner{flex-direction:column}
+    .aside-card.dark p{font-size:20px}
+    .score-panel{padding:22px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{transition:none!important;animation:none!important}
+    .js .reveal{opacity:1;transform:none}
+  }
+  @media print{
+    @page{size:A4;margin:13mm}
+    body{background:#fff;color:#000;font-size:10.5pt;line-height:1.45}
+    .topbar,.progress,.to-top,.hero-actions,.filters,.score-actions,.skip-link,.topbar-cta{display:none!important}
+    .hero{background:#fff;color:#000;border-bottom:1px solid #999}
+    .hero::before,.hero::after,.hero-year,.radar-card{display:none}
+    .hero-inner{display:block;padding:0 0 12mm}
+    .kicker{color:#a33d24}
+    .hero h1{font-size:38pt;margin:2mm 0 5mm;max-width:none}
+    .hero h1 em{color:#b44327}
+    .hero-lead{color:#222;font-size:11.5pt;max-width:none}
+    .hero-meta{color:#555;margin-top:5mm}
+    .hero-stats{grid-template-columns:repeat(4,1fr);border-top-color:#999;margin-top:8mm;padding-top:4mm;gap:5mm}
+    .hero-stat b{color:#000;font-size:18pt}
+    .hero-stat span{color:#333;font-size:8pt;line-height:1.35}
+    #summary{break-before:page}
+    .section{padding:7mm 0;break-inside:auto;border-bottom:1px solid #ccc}
+    .section-head{grid-template-columns:28mm 1fr;gap:6mm;margin-bottom:5mm;break-after:avoid;break-inside:avoid}
+    .global-signal{grid-template-columns:1.1fr .9fr;gap:6mm;padding:4mm;margin-bottom:5mm;break-inside:avoid}
+    .global-signal h3{font-size:15pt}
+    .mini-bar{grid-template-columns:32mm 1fr 10mm;font-size:8.5pt}
+    .rank-list ol{font-size:8.5pt}
+    .print-cover-note{display:block;margin-top:10mm;padding-top:5mm;border-top:1px solid #999;max-width:155mm}
+    .print-cover-note .mono{color:#a33d24}
+    .print-cover-note p{font-family:var(--serif);font-size:16pt;line-height:1.3;margin:3mm 0 0;color:#222}
+    .section-label{padding-top:2.5mm;font-size:8pt}
+    .section-head h2{font-size:22pt;line-height:1.12}
+    .section-intro{font-size:10pt;margin-top:2mm}
+    .summary-grid{grid-template-columns:1.1fr .9fr;gap:6mm}
+    .thesis{font-size:16pt;margin-bottom:5mm}
+    .point{padding:2.5mm 0;break-inside:avoid}
+    .point h3{font-size:10.5pt}
+    .point p{font-size:9pt}
+    .aside-card{padding:4mm}
+    .aside-card.dark p{font-size:13pt}
+    .force-grid,.skill-grid,.prof-grid,.ru-grid,.scenario-grid,.action-grid,.myth-grid,.source-list{display:block;column-count:2;column-gap:6mm}
+    .force,.skill-card,.prof-card,.ru-card,.scenario,.action-card,.myth,.source{display:inline-block;width:100%;break-inside:avoid;margin:0 0 4mm;vertical-align:top}
+    .force{min-height:0;padding:4mm}
+    .skill-card,.prof-card,.ru-card,.scenario,.action-card{padding:4mm}
+    .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;column-count:auto}
+    .stat{display:block;width:auto;break-inside:avoid;margin:0;padding:4mm}
+    .stat b{font-size:18pt}
+    .stat small{font-size:8pt}
+    .contours{column-count:2;column-gap:6mm}
+    .contour{break-inside:avoid;margin:0 0 3mm;padding:4mm}
+    .compare{grid-template-columns:1fr 1fr;gap:5mm}
+    .compare-card{break-inside:avoid}
+    .check-layout{grid-template-columns:1.35fr .65fr;gap:5mm;align-items:start}
+    .check-card{padding:2mm 4mm}
+    .check-item{padding:2.5mm 0}
+    .check-item span{font-size:8.5pt;line-height:1.4}
+    .score-panel{position:static;background:#fff;color:#000;border:1px solid #999;padding:4mm;break-inside:avoid}
+    .score-panel .mono{color:#a33d24}
+    .score-number,.score-text{color:#000}
+    .score-number{font-size:38pt}
+    .score-number span{font-size:13pt;color:#333}
+    .score-number #scoreValue{font-size:38pt;color:#000}
+    .score-text{font-size:8.5pt}
+    .score-track{background:#ddd}
+    .table-shell{overflow:visible;border:1px solid #aaa;break-inside:auto}
+    .skills-table,.stack-table,.roles-table{min-width:0;font-size:8pt}
+    .skills-table th,.skills-table td{padding:1.4mm 2mm;line-height:1.25}
+    .skills-table th:not(:first-child),.skills-table td:not(:first-child){width:auto}
+    .lvl .bar{width:13mm}
+    .stack-table th,.stack-table td,.roles-table th,.roles-table td{padding:2mm 2.5mm}
+    .timeline{break-inside:auto}
+    .tl-item{grid-template-columns:33mm 1fr;gap:5mm;padding:3mm 0;break-inside:avoid}
+    .tl-year{font-size:15pt;white-space:nowrap}
+    .risk-box{grid-template-columns:35mm 1fr;gap:5mm;padding:4mm;break-inside:avoid}
+    .risk-box h3{font-size:18pt}
+    .myth-grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm;column-count:auto}
+    .myth{display:block;width:auto;margin:0;padding:4mm}
+    .source-list{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm;column-count:auto}
+    .source{display:block;width:auto;margin:0}
+    .footer{background:#fff;color:#333;padding:6mm 0}
+    .footer h3{color:#000}
+    .footer p,.footer-meta{color:#444}
+    .footer .btn{display:none}
+    .source a{color:#000}
+    .js .reveal{opacity:1!important;transform:none!important}
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Перейти к содержанию</a>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="В начало отчёта">
+      <span class="brand-mark">IT</span>
+      <span>Навыки<br><b>2026—2036</b></span>
+    </a>
+    <nav class="nav" aria-label="Разделы отчёта">
+      <a href="#summary">Резюме</a>
+      <a href="#context">Контекст</a>
+      <a href="#model">Модель</a>
+      <a href="#skills">Навыки</a>
+      <a href="#professions">Профессии</a>
+      <a href="#russia">Россия</a>
+      <a href="#scenarios">Сценарии</a>
+      <a href="#action">План</a>
+      <a href="#myths">Мифы</a>
+      <a href="#check">Проверка</a>
+      <a href="#sources">Источники</a>
+    </nav>
+    <button class="topbar-cta" type="button" data-print>Печать / PDF</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="hero-year" aria-hidden="true">2036</div>
+    <div class="hero-inner">
+      <div>
+        <div class="kicker">Аналитический отчёт · декабрь 2026</div>
+        <h1>Навыки IT-специалистов <em>2026–2036</em></h1>
+        <p class="hero-lead">Десять лет — достаточный горизонт, чтобы сменился стек, но не сменилась суть профессии. Отчёт о том, какие компетенции переживут смену инструментов — в глобальной экономике и в российских условиях.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#summary">Читать резюме <span aria-hidden="true">↓</span></a>
+          <button class="btn ghost" type="button" data-print>Скачать PDF</button>
+        </div>
+        <div class="hero-meta">
+          <span>12 навыков</span><span>12 профессий</span><span>3 сценария</span><span>15 источников</span>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>39%</b><span>ключевых навыков изменятся к 2030 году</span></div>
+          <div class="hero-stat"><b>0,5–1 млн</b><span>дефицит IT-кадров в России, оценки</span></div>
+          <div class="hero-stat"><b>+56%</b><span>зарплатная премия за AI-навыки</span></div>
+          <div class="hero-stat"><b>4,8 млн</b><span>дефицит специалистов по ИБ в мире</span></div>
+        </div>
+        <div class="print-cover-note">
+          <span class="mono">Главный вывод</span>
+          <p>AI не отменяет профессию. Он меняет пропорцию: меньше рутинного производства, больше постановки задач, проверки, архитектуры и ответственности.</p>
+        </div>
+      </div>
+      <div class="radar-card">
+        <svg viewBox="-30 -10 580 480" role="img" aria-labelledby="radarTitle radarDesc">
+          <title id="radarTitle">Сдвиг профиля ценности IT-специалиста к 2036 году</title>
+          <desc>Радарная диаграмма по восьми осям: код, данные, искусственный интеллект, информационная безопасность, архитектура, продукт, люди, регуляторика. Пунктирный профиль 2026 года смещён в сторону кода, сплошной профиль 2036 года — в сторону данных, ИИ, безопасности, архитектуры, людей и регуляторики.</desc>
+          <g fill="none" stroke="rgba(248,245,238,.11)" stroke-width="1">
+            <polygon points="260,225 284.7,235.3 295,260 284.7,284.7 260,295 235.3,284.7 225,260 235.3,235.3"/>
+            <polygon points="260,190 309.5,210.5 330,260 309.5,309.5 260,330 210.5,309.5 190,260 210.5,210.5"/>
+            <polygon points="260,155 334.2,185.8 365,260 334.2,334.2 260,365 185.8,334.2 155,260 185.8,185.8"/>
+            <polygon points="260,120 359,161 400,260 359,359 260,400 161,359 120,260 161,161"/>
+            <line x1="260" y1="260" x2="260" y2="120"/>
+            <line x1="260" y1="260" x2="359" y2="161"/>
+            <line x1="260" y1="260" x2="400" y2="260"/>
+            <line x1="260" y1="260" x2="359" y2="359"/>
+            <line x1="260" y1="260" x2="260" y2="400"/>
+            <line x1="260" y1="260" x2="161" y2="359"/>
+            <line x1="260" y1="260" x2="120" y2="260"/>
+            <line x1="260" y1="260" x2="161" y2="161"/>
+          </g>
+          <polygon points="260,120 339.2,180.8 344,260 339.2,339.2 260,372 200.6,319.4 148,260 220.4,220.4" fill="rgba(143,165,173,.07)" stroke="#8fa5ad" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <polygon points="260,176 359,161 400,260 359,359 260,400 180.8,339.2 120,260 180.8,180.8" fill="rgba(232,138,109,.12)" stroke="#e88a6d" stroke-width="2"/>
+          <g fill="#8fa5ad">
+            <circle cx="260" cy="120" r="3"/><circle cx="339.2" cy="180.8" r="3"/><circle cx="344" cy="260" r="3"/><circle cx="339.2" cy="339.2" r="3"/>
+            <circle cx="260" cy="372" r="3"/><circle cx="200.6" cy="319.4" r="3"/><circle cx="148" cy="260" r="3"/><circle cx="220.4" cy="220.4" r="3"/>
+          </g>
+          <g fill="#e88a6d">
+            <circle cx="260" cy="176" r="4"/><circle cx="359" cy="161" r="4"/><circle cx="400" cy="260" r="4"/><circle cx="359" cy="359" r="4"/>
+            <circle cx="260" cy="400" r="4"/><circle cx="180.8" cy="339.2" r="4"/><circle cx="120" cy="260" r="4"/><circle cx="180.8" cy="180.8" r="4"/>
+          </g>
+          <g fill="#efe9df" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" letter-spacing=".03em">
+            <text x="260" y="72" text-anchor="middle">Код</text>
+            <text x="387" y="128" text-anchor="middle">Данные</text>
+            <text x="448" y="264" text-anchor="start">ИИ</text>
+            <text x="387" y="398" text-anchor="middle">ИБ</text>
+            <text x="260" y="454" text-anchor="middle">Архитектура</text>
+            <text x="133" y="398" text-anchor="middle">Продукт</text>
+            <text x="72" y="264" text-anchor="end">Люди</text>
+            <text x="133" y="128" text-anchor="middle">Регуляторика</text>
+          </g>
+        </svg>
+        <div class="radar-legend">
+          <span><i></i>2026</span>
+          <span class="solid"><i></i>2036, прогноз</span>
+        </div>
+        <p class="radar-note">Схема показывает смещение относительной ценности, а не исчезновение кода. Программирование остаётся языком инженерии, но перестаёт быть единственным источником ценности.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="summary">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">01 / Резюме</div>
+        <div>
+          <h2>Редкость смещается от кода к суждению</h2>
+          <p class="section-intro">Главный дефицит следующего десятилетия — не люди, которые умеют писать код, а люди, которые умеют выбирать, что строить, проверять результат и отвечать за него в условиях регуляторики, нехватки данных и постоянной смены инструментов.</p>
+        </div>
+      </div>
+      <div class="summary-grid">
+        <div>
+          <p class="thesis">Через десять лет будут спрашивать не «что вы знаете», а <em>«что вы сделали и как проверили, что это работает»</em>.</p>
+          <div class="points">
+            <div class="point">
+              <div class="point-num">01</div>
+              <div><h3>ИИ становится базовой грамотностью, а не отдельной профессией</h3><p>84% разработчиков уже используют или планируют использовать AI-инструменты, но 46% не доверяют точности результата. Побеждает не тот, кто генерирует код, а тот, кто ставит задачу, проверяет и встраивает результат в систему.</p></div>
+            </div>
+            <div class="point">
+              <div class="point-num">02</div>
+              <div><h3>Дефицит стал структурным и поляризованным</h3><p>В России около 1,15 млн IT-специалистов, но нехватка оценивается в 500 тыс.–1 млн человек. Входных позиций много, сильных сеньоров мало: конкуренция смещается к доказанному опыту.</p></div>
+            </div>
+            <div class="point">
+              <div class="point-num">03</div>
+              <div><h3>Данные и безопасность — самые устойчивые ставки</h3><p>Качество ИИ ограничено качеством данных, а 80% российских организаций испытывают нехватку ИБ-специалистов. Эти навыки не зависят от моды на конкретную модель или фреймворк.</p></div>
+            </div>
+            <div class="point">
+              <div class="point-num">04</div>
+              <div><h3>Импортозамещение — это интеграция, а не только 1С</h3><p>Ценится не пользователь отечественного стека, а архитектор перехода: умеет соединить российские и глобальные решения, провести миграцию и объяснить комплаенс.</p></div>
+            </div>
+            <div class="point">
+              <div class="point-num">05</div>
+              <div><h3>Выигрывают «π-образные» специалисты</h3><p>Две глубины — инженерия плюс домен или ИИ — и широкий кругозор. В неопределённости быстрее пересобирает набор навыков не самый узкий, а самый адаптивный.</p></div>
+            </div>
+          </div>
+        </div>
+        <aside class="aside-stack">
+          <div class="aside-card dark">
+            <span class="mono">Главный вывод</span>
+            <p>AI не отменяет профессию. Он меняет пропорцию: меньше рутинного производства, больше постановки задач, проверки, архитектуры и ответственности.</p>
+          </div>
+          <div class="aside-card">
+            <span class="mono">Кому читать</span>
+            <ul>
+              <li>Специалистам, которые выбирают направление роста.</li>
+              <li>Тимлидам и архитекторам, которые собирают команды.</li>
+              <li>HR и L&amp;D, которые перестраивают модели компетенций.</li>
+              <li>Преподавателям и авторам образовательных продуктов.</li>
+            </ul>
+          </div>
+          <div class="aside-card">
+            <span class="mono">Как читать</span>
+            <p style="font-family:var(--sans);font-size:13px;line-height:1.6;color:var(--muted);margin-top:10px">Оценки навыков — экспертные, по шкале 1–5. Это не рейтинг профессий и не гарантия зарплаты, а карта ставок с горизонтом до 2036 года. Все ключевые цифры снабжены ссылками на источники.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="context">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">02 / Контекст</div>
+        <div>
+          <h2>Восемь сил, которые перестраивают спрос</h2>
+          <p class="section-intro">Навыки не растут в вакууме. Их ценность определяется технологиями, экономикой, регуляторикой и демографией. Ниже — силы, которые будут действовать одновременно и иногда друг против друга.</p>
+        </div>
+      </div>
+      <div class="force-grid">
+        <article class="force">
+          <div class="force-code">AI / AGENTS</div>
+          <h3>Агентный ИИ</h3>
+          <p>От чат-ботов к агентам, которые выполняют задачи. Gartner ожидает, что к концу 2026 года 40% корпоративных приложений будут включать специализированных агентов, но более 40% агентных проектов могут быть закрыты к 2027 году.</p>
+          <span class="force-stat"><b>Навык:</b> оркестрация, evals, guardrails, контроль стоимости — не только промпты.</span>
+        </article>
+        <article class="force">
+          <div class="force-code">DATA</div>
+          <h3>Данные как продукт</h3>
+          <p>RAG и агенты работают настолько хорошо, насколько качественны данные. Data contracts, lineage, качество и наблюдаемость становятся обязательной инфраструктурой, а не побочной задачей.</p>
+          <span class="force-stat"><b>Навык:</b> инженерия данных, управление качеством, происхождение данных.</span>
+        </article>
+        <article class="force">
+          <div class="force-code">SECURITY</div>
+          <h3>Киберустойчивость</h3>
+          <p>Атаки на цепочки поставок, промышленные и IoT-системы, утечки данных. Безопасность перестаёт быть отделом и становится свойством архитектуры, кода и процесса.</p>
+          <span class="force-stat"><b>4,8 млн</b> незаполненных ролей по ИБ в мире, оценка ISC2.</span>
+        </article>
+        <article class="force">
+          <div class="force-code">CLOUD</div>
+          <h3>Облака и платформа</h3>
+          <p>Kubernetes, IaC, CI/CD, наблюдаемость и FinOps. После периода оптимизации затрат гибрид и on-prem возвращаются; platform engineering снижает когнитивную нагрузку на разработчиков.</p>
+          <span class="force-stat"><b>Навык:</b> надёжность, автоматизация, стоимость и безопасность инфраструктуры.</span>
+        </article>
+        <article class="force">
+          <div class="force-code">REGULATION</div>
+          <h3>Регулирование ИИ</h3>
+          <p>Основная часть положений EU AI Act применяется с августа 2026 года; в России с сентября 2026 действует 243-ФЗ о поддержке технологий ИИ. Регуляторика становится продуктовым требованием.</p>
+          <span class="force-stat"><b>Навык:</b> классификация рисков, документация, аудит, AI governance.</span>
+        </article>
+        <article class="force">
+          <div class="force-code">SOVEREIGNTY</div>
+          <h3>Технологический суверенитет</h3>
+          <p>Локализация данных, реестры отечественного ПО, собственные облака и модели. Компании живут в двух экосистемах одновременно — и это создаёт отдельный спрос на интеграторов.</p>
+          <span class="force-stat"><b>Навык:</b> миграции, интеграции, работа с отечественным стеком.</span>
+        </article>
+        <article class="force">
+          <div class="force-code">PEOPLE</div>
+          <h3>Демография и конкуренция за людей</h3>
+          <p>Старение населения, нехватка сеньоров, удалёнка и глобальный рынок. Найм всё чаще строится на доказанных навыках, а не на дипломах и названиях компаний.</p>
+          <span class="force-stat"><b>500 тыс.–1 млн</b> дефицит IT-кадров в России, оценки 2025–2026.</span>
+        </article>
+        <article class="force">
+          <div class="force-code">HUMAN</div>
+          <h3>Человеческий премиум</h3>
+          <p>Чем дешевле генерация, тем дороже проверка, вкус, переговоры и ответственность. WEF ставит аналитическое мышление на первое место среди ключевых навыков, а креативность и любопытство — в топ роста.</p>
+          <span class="force-stat"><b>Навык:</b> суждение, коммуникация, этика, способность учиться.</span>
+        </article>
+      </div>
+      <p class="section-note"><b>Общий вектор:</b> от исполнителя задач — к владельцу результата. Технологии меняются быстрее, чем принципы; инвестировать стоит в принципы, но осваивать — инструменты.</p>
+    </div>
+  </section>
+
+  <section class="section" id="model">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">03 / Модель</div>
+        <div>
+          <h2>Четыре контура компетенций</h2>
+          <p class="section-intro">Навык — это не строка в резюме, а связка «знание × практика × доказательство». Мы раскладываем компетенции на четыре контура; российская специфика проходит через каждый из них.</p>
+        </div>
+      </div>
+      <div class="model-grid">
+        <div class="contours">
+          <div class="contour">
+            <div class="contour-num">01</div>
+            <div><h3>Фундамент</h3><p>Алгоритмы, сети, операционные системы, базы данных, Git, тестирование. То, что не устаревает вместе с очередным фреймворком.</p></div>
+          </div>
+          <div class="contour">
+            <div class="contour-num">02</div>
+            <div><h3>Инструменты</h3><p>AI и LLM, инженерия данных, облака, информационная безопасность, автоматизация. То, что даёт скорость и масштаб.</p></div>
+          </div>
+          <div class="contour">
+            <div class="contour-num">03</div>
+            <div><h3>Продукт</h3><p>Домен, метрики, экономика, UX, интеграции. То, что превращает код в ценность для пользователя и бизнеса.</p></div>
+          </div>
+          <div class="contour">
+            <div class="contour-num">04</div>
+            <div><h3>Человек</h3><p>Критическое мышление, коммуникация, этика, обучаемость. То, что нельзя сгенерировать и сложно заменить.</p></div>
+          </div>
+        </div>
+        <div>
+          <div class="formula-card">
+            <span class="mono">Формула ценности</span>
+            <div class="formula">Ценность = (глубина × контекст) + доказательство</div>
+            <p>Глубина без контекста превращается в узкий инструмент. Контекст без глубины — в поверхностные решения. Доказательство — проекты, метрики, публикации, отзывы — делает навык видимым для рынка.</p>
+          </div>
+          <div class="shape-card">
+            <h3>T-shaped → π-shaped</h3>
+            <div class="shape-diagram" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <p>Классическая «T» — одна глубина и широкий кругозор. Для следующего десятилетия устойчивее «π»: две глубокие вертикали, например инженерия и домен, инженерия и ИИ, данные и безопасность. В условиях неопределённости выигрывает тот, кто быстрее пересобирает набор навыков.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="skills">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">04 / Навыки</div>
+        <div>
+          <h2>12 навыков, которые переживут смену инструментов</h2>
+          <p class="section-intro">Мы отобрали навыки по четырём критериям: частота в международных прогнозах, устойчивость к автоматизации, наличие зарплатной премии и подтверждённый спрос в России. Оценки — экспертные, по шкале 1–5.</p>
+        </div>
+      </div>
+      <div class="global-signal">
+        <div>
+          <span class="mono" style="color:var(--accent)">Глобальный сигнал · WEF 2025</span>
+          <h3>Что растёт быстрее всего</h3>
+          <p>39% ключевых навыков изменятся к 2030 году; 63% работодателей называют нехватку навыков главным барьером для трансформации. Быстрее всего растёт спрос на ИИ и данные, кибербезопасность и технологическую грамотность.</p>
+          <div class="mini-bars">
+            <div class="mini-bar"><span>AI и большие данные</span><span class="track"><i style="--w:87%"></i></span><b>87%</b></div>
+            <div class="mini-bar"><span>Сети и кибербезопасность</span><span class="track"><i style="--w:70%"></i></span><b>70%</b></div>
+            <div class="mini-bar"><span>Технологическая грамотность</span><span class="track"><i style="--w:68%"></i></span><b>68%</b></div>
+          </div>
+        </div>
+        <div class="rank-list">
+          <span class="mono" style="color:var(--accent)">Далее в топ-10</span>
+          <ol start="4">
+            <li>Креативное мышление</li>
+            <li>Устойчивость, гибкость и адаптивность</li>
+            <li>Любознательность и обучение</li>
+            <li>Лидерство и социальное влияние</li>
+            <li>Управление талантами</li>
+            <li>Ориентация на клиента</li>
+            <li>Системное мышление</li>
+          </ol>
+          <p class="signal-source">Доля респондентов, ожидающих роста значимости навыка к 2030 году; для первых трёх указаны значения, далее — позиции рейтинга. Источник: WEF, Future of Jobs Report 2025.</p>
+        </div>
+      </div>
+      <div class="table-shell">
+        <table class="skills-table">
+          <caption class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Матрица критичности навыков по трём горизонтам</caption>
+          <thead>
+            <tr><th>Навык</th><th>2026–2028</th><th>2029–2032</th><th>2033–2036</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="#skill-01">AI-инженерия и агенты</a></td><td><div class="lvl l4" style="--v:4"><span class="bar"><i></i></span><b>4</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td></tr>
+            <tr><td><a href="#skill-02">Инженерия данных</a></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td><td><div class="lvl l4" style="--v:4"><span class="bar"><i></i></span><b>4</b></div></td></tr>
+            <tr><td><a href="#skill-03">Кибербезопасность и DevSecOps</a></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td></tr>
+            <tr><td><a href="#skill-04">Архитектура и системное мышление</a></td><td><div class="lvl l4" style="--v:4"><span class="bar"><i></i></span><b>4</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td></tr>
+            <tr><td><a href="#skill-05">Облака и платформенная инженерия</a></td><td><div class="lvl l4" style="--v:4"><span class="bar"><i></i></span><b>4</b></div></td><td><div class="lvl l4" style="--v:4"><span class="bar"><i></i></span><b>4</b></div></td><td><div class="lvl l4" style="--v:4"><span class="bar"><i></i></span><b>4</b></div></td></tr>
+            <tr><td><a href="#skill-06">Продуктовое мышление и бизнес-анализ</a></td><td><div class="lvl l4" style="--v:4"><span class="bar"><i></i></span><b>4</b></div></td><td><div class="lvl l4" style="--v:4"><span class="bar"><i></i></span><b>4</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td></tr>
+            <tr><td><a href="#skill-07">Критическое мышление и верификация AI</a></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td></tr>
+            <tr><td><a href="#skill-08">Коммуникация и фасилитация</a></td><td><div class="lvl l4" style="--v:4"><span class="bar"><i></i></span><b>4</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td></tr>
+            <tr><td><a href="#skill-09">Регуляторика и AI governance</a></td><td><div class="lvl l3" style="--v:3"><span class="bar"><i></i></span><b>3</b></div></td><td><div class="lvl l4" style="--v:4"><span class="bar"><i></i></span><b>4</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td></tr>
+            <tr><td><a href="#skill-10">Английский и глобальная кооперация</a></td><td><div class="lvl l4" style="--v:4"><span class="bar"><i></i></span><b>4</b></div></td><td><div class="lvl l4" style="--v:4"><span class="bar"><i></i></span><b>4</b></div></td><td><div class="lvl l4" style="--v:4"><span class="bar"><i></i></span><b>4</b></div></td></tr>
+            <tr><td><a href="#skill-11">Доменная экспертиза</a></td><td><div class="lvl l4" style="--v:4"><span class="bar"><i></i></span><b>4</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td></tr>
+            <tr><td><a href="#skill-12">Обучаемость и адаптивность</a></td><td><div class="lvl l4" style="--v:4"><span class="bar"><i></i></span><b>4</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td><td><div class="lvl l5" style="--v:5"><span class="bar"><i></i></span><b>5</b></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="legend"><span><i></i>5 — критичный</span><span><i class="l4"></i>4 — сильный</span><span><i class="l3"></i>3 — растущий</span><span>Оценка учитывает глобальный и российский спрос</span></div>
+
+      <div class="skill-grid">
+        <article class="skill-card" id="skill-01">
+          <div class="skill-top"><span class="skill-num">01</span><span class="tag">AI · данные</span></div>
+          <h3>AI-инженерия и оркестрация агентов</h3>
+          <p>LLM уже встроены в продукты, но 65% компаний сообщают о пилотах, которые не дошли до промышленной эксплуатации. Нужны люди, которые превращают демо в систему: с оценкой качества, защитой от галлюцинаций, контролем стоимости и мониторингом.</p>
+          <div class="skill-learn"><b>Что осваивать</b>Python и API, RAG, векторные БД, tool calling и MCP, evals, guardrails, LLMOps; понимание GigaChat, YandexGPT и open-source моделей.</div>
+          <div class="skill-ru"><b>РФ-контекст:</b> on-prem и закрытый контур, русскоязычные данные, требования 243-ФЗ.</div>
+          <div class="skill-marker"><b>Маркер зрелости:</b> объясняет, почему агент ошибается, и измеряет это на наборе тестов.</div>
+        </article>
+        <article class="skill-card" id="skill-02">
+          <div class="skill-top"><span class="skill-num">02</span><span class="tag">Инженерия</span></div>
+          <h3>Инженерия данных и аналитика</h3>
+          <p>Качество ИИ ограничено качеством данных. Data contracts, lineage и наблюдаемость становятся обязательными. Компания, которая не умеет управлять данными, не может масштабировать ИИ.</p>
+          <div class="skill-learn"><b>Что осваивать</b>SQL, Python, dbt, Kafka, ClickHouse/Postgres, Airflow, моделирование, BI и статистику.</div>
+          <div class="skill-ru"><b>РФ-контекст:</b> Postgres Pro, ClickHouse, Yandex Cloud; 152-ФЗ и локализация данных.</div>
+          <div class="skill-marker"><b>Маркер зрелости:</b> строит пайплайн, который не падает и объясняет происхождение каждой метрики.</div>
+        </article>
+        <article class="skill-card" id="skill-03">
+          <div class="skill-top"><span class="skill-num">03</span><span class="tag sec">Безопасность</span></div>
+          <h3>Кибербезопасность и DevSecOps</h3>
+          <p>4,8 млн незакрытых ролей в мире; 80% российских организаций испытывают нехватку ИБ-специалистов. Безопасность встраивается в жизненный цикл разработки, а не прикручивается после инцидента.</p>
+          <div class="skill-learn"><b>Что осваивать</b>Threat modeling, OWASP, SAST/DAST, IAM, secrets management, SIEM, безопасность Kubernetes и КИИ.</div>
+          <div class="skill-ru"><b>РФ-контекст:</b> 187-ФЗ, ФСТЭК, ГОСТ, отечественные вендоры; комплаенс как часть архитектуры.</div>
+          <div class="skill-marker"><b>Маркер зрелости:</b> проводит threat model и переводит риск на язык бизнеса.</div>
+        </article>
+        <article class="skill-card" id="skill-04">
+          <div class="skill-top"><span class="skill-num">04</span><span class="tag arch">Архитектура</span></div>
+          <h3>Архитектура и системное мышление</h3>
+          <p>AI пишет код, но не выбирает границы, не договаривается о trade-offs и не отвечает за legacy через три года. Чем больше генерации, тем важнее тот, кто видит систему целиком.</p>
+          <div class="skill-learn"><b>Что осваивать</b>C4, ADR, DDD, API design, event-driven архитектуры, интеграции, надёжность и стоимость.</div>
+          <div class="skill-ru"><b>РФ-контекст:</b> миграции и импортозамещение: спроектировать переход, а не только новый сервис.</div>
+          <div class="skill-marker"><b>Маркер зрелости:</b> объясняет, что сломается через три года и почему это приемлемо.</div>
+        </article>
+        <article class="skill-card" id="skill-05">
+          <div class="skill-top"><span class="skill-num">05</span><span class="tag infra">Инфраструктура</span></div>
+          <h3>Облака, Kubernetes и платформенная инженерия</h3>
+          <p>Скорость и стоимость инфраструктуры становятся конкурентным преимуществом. Platform engineering снижает когнитивную нагрузку на разработчиков и делает среду предсказуемой.</p>
+          <div class="skill-learn"><b>Что осваивать</b>Linux, Docker, Kubernetes, Terraform, GitOps, CI/CD, observability, FinOps.</div>
+          <div class="skill-ru"><b>РФ-контекст:</b> Yandex Cloud, VK Cloud, гибрид и on-prem; ограничения доступа к части глобальных сервисов.</div>
+          <div class="skill-marker"><b>Маркер зрелости:</b> поднимает среду с нуля, делает её наблюдаемой и считает стоимость.</div>
+        </article>
+        <article class="skill-card" id="skill-06">
+          <div class="skill-top"><span class="skill-num">06</span><span class="tag prod">Продукт</span></div>
+          <h3>Продуктовое мышление и бизнес-анализ</h3>
+          <p>Когда производство кода дешевеет, дороже становится выбрать, что производить. Требования, метрики и экономика важнее синтаксиса.</p>
+          <div class="skill-learn"><b>Что осваивать</b>JTBD, метрики, unit economics, BPMN, A/B-тесты, интервью, управление стейкхолдерами.</div>
+          <div class="skill-ru"><b>РФ-контекст:</b> госсектор и крупный бизнес: длинные согласования, документы, интеграции. Системный аналитик — одна из самых устойчивых ролей.</div>
+          <div class="skill-marker"><b>Маркер зрелости:</b> формулирует проблему на языке бизнеса и проверяет гипотезу до разработки.</div>
+        </article>
+        <article class="skill-card" id="skill-07">
+          <div class="skill-top"><span class="skill-num">07</span><span class="tag human">Мета-навык</span></div>
+          <h3>Критическое мышление и верификация AI</h3>
+          <p>46% разработчиков не доверяют точности AI; «почти правильный» код опаснее очевидной ошибки. Проверка становится отдельной компетенцией, а не бонусом к генерации.</p>
+          <div class="skill-learn"><b>Что осваивать</b>Code review, evals, статистику, логику, тестирование, фактчекинг, red teaming.</div>
+          <div class="skill-ru"><b>РФ-контекст:</b> меньше внешних бенчмарков — больше собственных проверок и инженерной дисциплины.</div>
+          <div class="skill-marker"><b>Маркер зрелости:</b> ловит ошибку AI до продакшена и знает, как её воспроизвести.</div>
+        </article>
+        <article class="skill-card" id="skill-08">
+          <div class="skill-top"><span class="skill-num">08</span><span class="tag human">Люди</span></div>
+          <h3>Коммуникация и фасилитация</h3>
+          <p>AI ускоряет производство, но согласование, доверие и ответственность остаются человеческими. Распределённые команды повышают цену ясной письменной речи.</p>
+          <div class="skill-learn"><b>Что осваивать</b>Письмо, презентации, фасилитацию, переговоры, менторство, английский.</div>
+          <div class="skill-ru"><b>РФ-контекст:</b> работа с заказчиком, госсектор, удалённые команды; умение объяснить сложное за пять минут.</div>
+          <div class="skill-marker"><b>Маркер зрелости:</b> доводит решение до внедрения, а не только до презентации.</div>
+        </article>
+        <article class="skill-card" id="skill-09">
+          <div class="skill-top"><span class="skill-num">09</span><span class="tag sec">Регуляторика</span></div>
+          <h3>Регуляторная грамотность и AI governance</h3>
+          <p>EU AI Act, 243-ФЗ, 152-ФЗ, 187-ФЗ. Регулирование становится продуктовым требованием, а не задачей юристов. Компании нужны люди, которые переводят требования в архитектуру и процессы.</p>
+          <div class="skill-learn"><b>Что осваивать</b>Классификацию рисков, DPIA, документацию, аудит, ГОСТ, соответствие и этику ИИ.</div>
+          <div class="skill-ru"><b>РФ-контекст:</b> 243-ФЗ с сентября 2026; 152-ФЗ; 187-ФЗ; ФСТЭК. Роль AI-комплаенс будет расти.</div>
+          <div class="skill-marker"><b>Маркер зрелости:</b> составляет карту рисков AI-системы и план контроля.</div>
+        </article>
+        <article class="skill-card" id="skill-10">
+          <div class="skill-top"><span class="skill-num">10</span><span class="tag infra">Кооперация</span></div>
+          <h3>Английский и глобальная кооперация</h3>
+          <p>Первоисточники, open source, международные заказчики. Даже в локальном проекте английский — доступ к знаниям и рынку.</p>
+          <div class="skill-learn"><b>Что осваивать</b>Чтение документации, письменную коммуникацию, async, OSS, конференции.</div>
+          <div class="skill-ru"><b>РФ-контекст:</b> экспорт в СНГ, Азию, MENA; удалённая работа на глобальном рынке.</div>
+          <div class="skill-marker"><b>Маркер зрелости:</b> читает документацию без переводчика и работает в международной команде.</div>
+        </article>
+        <article class="skill-card" id="skill-11">
+          <div class="skill-top"><span class="skill-num">11</span><span class="tag prod">Домен</span></div>
+          <h3>Доменная экспертиза</h3>
+          <p>AI знает общее, но не знает контекст вашей отрасли. Ценность — в комбинации «IT + X»: финансы, ритейл, промышленность, госсектор, edtech, медицина.</p>
+          <div class="skill-learn"><b>Что осваивать</b>Процессы, данные, регуляторику и экономику выбранной отрасли; язык бизнеса.</div>
+          <div class="skill-ru"><b>РФ-контекст:</b> fintech, retail, oil&amp;gas, govtech; импортозамещение и отраслевые интеграции.</div>
+          <div class="skill-marker"><b>Маркер зрелости:</b> говорит с бизнесом на его языке и предлагает решение, а не технологию.</div>
+        </article>
+        <article class="skill-card" id="skill-12">
+          <div class="skill-top"><span class="skill-num">12</span><span class="tag human">Адаптивность</span></div>
+          <h3>Обучаемость и адаптивность</h3>
+          <p>39% ключевых навыков изменятся к 2030 году; стек сменится несколько раз. Учиться — не курсом раз в год, а циклом каждую неделю.</p>
+          <div class="skill-learn"><b>Что осваивать</b>Learning loops, эксперименты, портфолио, сообщество, рефлексию, управление вниманием.</div>
+          <div class="skill-ru"><b>РФ-контекст:</b> быстрый дрейф стека и регуляторики; умение пересобирать набор навыков.</div>
+          <div class="skill-marker"><b>Маркер зрелости:</b> за последний год освоил новый инструмент и применил его в проекте.</div>
+        </article>
+      </div>
+
+      <div class="watchlist" aria-label="Навыки на радаре">
+        <span><b>На радаре:</b></span>
+        <span>Постквантовая криптография</span>
+        <span>Green software</span>
+        <span>Synthetic data</span>
+        <span>Confidential computing</span>
+        <span>Rust / WebAssembly</span>
+        <span>Edge AI</span>
+      </div>
+      <p class="section-note"><b>Чего в списке нет:</b> «чистого» промпт-инжиниринга как отдельной профессии. Промпты коммодифицируются; ценность смещается к контексту, оценке качества, интеграции и безопасности. Также мы не ставим в топ отдельный язык программирования: через десять лет важнее будет способность переходить между языками и парадигмами.</p>
+    </div>
+  </section>
+
+  <section class="section" id="professions">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">05 / Профессии</div>
+        <div>
+          <h2>Карта профессий: где спрос устойчив, а где сжимается</h2>
+          <p class="section-intro">Оценка «2026 → 2036» показывает направление, а не гарантию. Даже устойчивые роли изменятся по содержанию: меньше рутины, больше ответственности за результат.</p>
+        </div>
+      </div>
+      <div class="filters" role="group" aria-label="Фильтр профессий">
+        <button class="filter" type="button" data-filter="all" aria-pressed="true">Все</button>
+        <button class="filter" type="button" data-filter="ai" aria-pressed="false">ИИ и данные</button>
+        <button class="filter" type="button" data-filter="data" aria-pressed="false">Данные</button>
+        <button class="filter" type="button" data-filter="sec" aria-pressed="false">Безопасность</button>
+        <button class="filter" type="button" data-filter="infra" aria-pressed="false">Инженерия</button>
+        <button class="filter" type="button" data-filter="product" aria-pressed="false">Продукт</button>
+        <button class="filter" type="button" data-filter="ru" aria-pressed="false">Россия</button>
+      </div>
+      <div class="prof-grid">
+        <article class="prof-card" data-cat="ai">
+          <div class="prof-head"><h3>AI / LLM-инженер</h3><div class="demand">очень высокий → очень высокий<small>2026 → 2036</small></div></div>
+          <p>Собирает RAG, агентов и evals; отвечает за качество, стоимость и безопасность. Самая быстрорастущая, но и самая конкурентная роль — нужен портфель, а не только сертификаты.</p>
+          <div class="prof-tags"><span>Python</span><span>RAG</span><span>evals</span><span>LLMOps</span><span>GigaChat / YandexGPT</span></div>
+        </article>
+        <article class="prof-card" data-cat="data">
+          <div class="prof-head"><h3>Data engineer</h3><div class="demand">высокий → очень высокий<small>2026 → 2036</small></div></div>
+          <p>Строит данные как продукт: пайплайны, качество, происхождение, стоимость хранения. Без этой роли ИИ остаётся красивым демо.</p>
+          <div class="prof-tags"><span>SQL</span><span>Kafka</span><span>dbt</span><span>ClickHouse</span><span>Airflow</span></div>
+        </article>
+        <article class="prof-card" data-cat="sec">
+          <div class="prof-head"><h3>Кибербезопасность / DevSecOps</h3><div class="demand">очень высокий → очень высокий<small>2026 → 2036</small></div></div>
+          <p>Встраивает безопасность в жизненный цикл: threat modeling, AppSec, контейнеры, КИИ, комплаенс. Один из самых устойчивых дефицитов на рынке.</p>
+          <div class="prof-tags"><span>AppSec</span><span>SIEM</span><span>K8s security</span><span>187-ФЗ</span><span>ФСТЭК</span></div>
+        </article>
+        <article class="prof-card" data-cat="infra">
+          <div class="prof-head"><h3>Platform / DevOps / SRE</h3><div class="demand">высокий → высокий<small>2026 → 2036</small></div></div>
+          <p>Делает инфраструктуру скучной и надёжной: Kubernetes, IaC, CI/CD, наблюдаемость, стоимость. Роль смещается от «администрирования» к платформенной инженерии.</p>
+          <div class="prof-tags"><span>Kubernetes</span><span>Terraform</span><span>GitOps</span><span>FinOps</span><span>observability</span></div>
+        </article>
+        <article class="prof-card" data-cat="infra">
+          <div class="prof-head"><h3>Backend-инженер</h3><div class="demand">высокий → высокий<small>2026 → 2036</small></div></div>
+          <p>API, данные, распределённые системы. Рутинное написание кода сжимается, ответственность за надёжность, стоимость и безопасность растёт.</p>
+          <div class="prof-tags"><span>Go / Java / Python / C#</span><span>API</span><span>Postgres</span><span>highload</span></div>
+        </article>
+        <article class="prof-card" data-cat="product">
+          <div class="prof-head"><h3>Системный / бизнес-аналитик</h3><div class="demand">очень высокий → очень высокий<small>2026 → 2036</small></div></div>
+          <p>Переводит бизнес в требования и интеграции. В России — одна из самых устойчивых ролей: сложные заказчики, госсектор, длинные согласования.</p>
+          <div class="prof-tags"><span>BPMN</span><span>SQL</span><span>требования</span><span>интеграции</span><span>домен</span></div>
+        </article>
+        <article class="prof-card" data-cat="product">
+          <div class="prof-head"><h3>Продакт-менеджер / AI-продукт</h3><div class="demand">средний → высокий<small>2026 → 2036</small></div></div>
+          <p>Выбирает, что строить, и отвечает за метрики. AI-грамотность становится обязательной, но главное — понимание пользователя и экономики.</p>
+          <div class="prof-tags"><span>discovery</span><span>метрики</span><span>unit economics</span><span>AI literacy</span></div>
+        </article>
+        <article class="prof-card" data-cat="ru">
+          <div class="prof-head"><h3>1С / интеграционный архитектор</h3><div class="demand">высокий → высокий<small>2026 → 2036</small></div></div>
+          <p>Соединяет 1С с современным стеком, ведёт миграции и интеграции. Импортозамещение создаёт спрос не на «пользователя 1С», а на архитектора решений.</p>
+          <div class="prof-tags"><span>1С</span><span>SQL</span><span>интеграции</span><span>миграции</span><span>учётный домен</span></div>
+        </article>
+        <article class="prof-card" data-cat="infra">
+          <div class="prof-head"><h3>QA-автоматизатор / AI test engineer</h3><div class="demand">средний → высокий<small>2026 → 2036</small></div></div>
+          <p>Тестирует API, UI и AI-выходы. Ручной QA сжимается, но растёт спрос на автоматизацию, evals и инженерию качества.</p>
+          <div class="prof-tags"><span>Python</span><span>Playwright</span><span>API testing</span><span>evals</span><span>CI</span></div>
+        </article>
+        <article class="prof-card" data-cat="product">
+          <div class="prof-head"><h3>UX / продуктовый дизайнер</h3><div class="demand">средний → высокий<small>2026 → 2036</small></div></div>
+          <p>Исследует, прототипирует и проектирует взаимодействие с ИИ. Рутинная графика автоматизируется, ценность смещается к исследованию и сценариям.</p>
+          <div class="prof-tags"><span>research</span><span>prototyping</span><span>design systems</span><span>AI UX</span></div>
+        </article>
+        <article class="prof-card" data-cat="infra">
+          <div class="prof-head"><h3>Solution architect</h3><div class="demand">высокий → очень высокий<small>2026 → 2036</small></div></div>
+          <p>Отвечает за границы, стоимость и риск. Чем больше компонентов и регуляторики, тем дороже ошибка на уровне архитектуры.</p>
+          <div class="prof-tags"><span>архитектура</span><span>cloud</span><span>ИБ</span><span>интеграции</span><span>cost</span></div>
+        </article>
+        <article class="prof-card" data-cat="ai">
+          <div class="prof-head"><h3>AI-тренер / evaluator</h3><div class="demand">новая → высокая<small>2026 → 2036</small></div></div>
+          <p>Готовит данные, оценивает модели, проводит red teaming. Роль на стыке домена, качества и безопасности; особенно важна там, где нет готовых бенчмарков.</p>
+          <div class="prof-tags"><span>разметка</span><span>evals</span><span>red teaming</span><span>домен</span><span>этика</span></div>
+        </article>
+      </div>
+      <div class="risk-box">
+        <h3>Зона сжатия</h3>
+        <p><b>Ручной QA, «промпт-инженер» без инженерии, узкий системный администратор, copy-paste frontend, аналитик-«отчётописец».</b> Это не исчезновение профессий, а сжатие рутинной части. Люди в этих ролях могут перейти в автоматизацию, безопасность, данные или продуктовую аналитику — но только с новыми доказательствами навыков.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="russia">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">06 / Россия</div>
+        <div>
+          <h2>Российская специфика: дефицит, суверенитет, комплаенс</h2>
+          <p class="section-intro">Глобальные тренды действуют и в России, но с поправкой на структуру рынка, доступ к инструментам и регуляторику. Ниже — цифры и шесть особенностей, которые меняют ценность навыков.</p>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><b>1,15 млн</b><small>IT-специалистов в отрасли, конец 2025 года. <em>Минцифры</em></small></div>
+        <div class="stat"><b>500 тыс.–1 млн</b><small>оценка дефицита IT-кадров. <em>Минцифры и рыночные оценки</em></small></div>
+        <div class="stat"><b>191 тыс. ₽</b><small>медианная зарплата IT-специалиста, H1 2026; +4% за полугодие. <em>Хабр Карьера</em></small></div>
+        <div class="stat"><b>2,72 трлн ₽</b><small>корпоративный IT-рынок в 2026 году, +10%. <em>Коммерсантъ</em></small></div>
+        <div class="stat"><b>80%</b><small>организаций испытывают нехватку ИБ-специалистов. <em>Инфосистемы Джет</em></small></div>
+        <div class="stat"><b>71%</b><small>компаний используют ИИ хотя бы в одной функции, +17 п.п. за год. <em>СберПро / РБК</em></small></div>
+      </div>
+      <div class="ru-grid">
+        <article class="ru-card">
+          <div class="mono">RU-01</div>
+          <h3>Дефицит и поляризация</h3>
+          <p>1,15 млн занятых — много по абсолютной величине, но мало относительно спроса. Конкуренция за входные позиции выше, чем за сеньорские; зарплаты растут медленнее, чем в 2021–2023 годах. Рынок ценит доказанный опыт.</p>
+        </article>
+        <article class="ru-card">
+          <div class="mono">RU-02</div>
+          <h3>Импортозамещение 2.0</h3>
+          <p>От экстренной замены ПО к системной перестройке ландшафта. Нужны не просто пользователи 1С или Astra Linux, а архитекторы миграции, интеграции и сопровождения. Повторное импортозамещение — отдельный рынок.</p>
+        </article>
+        <article class="ru-card">
+          <div class="mono">RU-03</div>
+          <h3>Суверенный ИИ</h3>
+          <p>GigaChat, YandexGPT и open-source модели в закрытом контуре. 243-ФЗ задаёт рамку поддержки технологий ИИ. Спрос на on-prem, русскоязычные данные и контроль доступа будет расти.</p>
+        </article>
+        <article class="ru-card">
+          <div class="mono">RU-04</div>
+          <h3>Регуляторика и ИБ</h3>
+          <p>152-ФЗ, 187-ФЗ, требования ФСТЭК и ГОСТ. Комплаенс становится конкурентным преимуществом: умение перевести требования в архитектуру и процессы отличает сильного инженера от исполнителя.</p>
+        </article>
+        <article class="ru-card">
+          <div class="mono">RU-05</div>
+          <h3>Экономика эффективности</h3>
+          <p>Корпоративный IT-рынок растёт, но бюджеты оптимизируют. Ценятся FinOps, надёжность, снижение стоимости владения и умение доказать ROI, а не только запустить пилот.</p>
+        </article>
+        <article class="ru-card">
+          <div class="mono">RU-06</div>
+          <h3>Глобальная кооперация</h3>
+          <p>Экспорт в СНГ, Азию, MENA, удалённая работа на международном рынке. Английский и умение работать на стыке культур — не «бонус», а доступ к более широкому рынку.</p>
+        </article>
+      </div>
+
+      <div class="table-shell" style="margin-top:24px">
+        <table class="stack-table">
+          <caption class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Сравнение глобального и российского технологического стека</caption>
+          <thead>
+            <tr><th>Слой</th><th>Глобальный ориентир</th><th>Российские примеры</th><th>Что развивать</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ОС</td><td>Linux, Windows</td><td class="ru">Astra Linux, RED OS, ALT</td><td>Linux internals, hardening, совместимость</td></tr>
+            <tr><td>СУБД</td><td>Oracle, PostgreSQL</td><td class="ru">Postgres Pro, Tantor, ClickHouse</td><td>SQL, миграции, производительность</td></tr>
+            <tr><td>Облако</td><td>AWS, Azure, GCP</td><td class="ru">Yandex Cloud, VK Cloud, Cloud.ru</td><td>IaaS/PaaS, безопасность, FinOps</td></tr>
+            <tr><td>ERP</td><td>SAP, Oracle</td><td class="ru">1С</td><td>1С + интеграции + домен</td></tr>
+            <tr><td>ИИ</td><td>OpenAI, Anthropic</td><td class="ru">GigaChat, YandexGPT</td><td>LLM-интеграция, RAG, on-prem</td></tr>
+            <tr><td>ИБ</td><td>CrowdStrike, Fortinet</td><td class="ru">Kaspersky, Positive Technologies</td><td>SIEM, AppSec, КИИ, комплаенс</td></tr>
+            <tr><td>DevOps</td><td>GitLab</td><td class="ru">GitFlic, GitVerse</td><td>CI/CD, миграция, автоматизация</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="compare">
+        <div class="compare-card">
+          <h3>Что общего с миром</h3>
+          <ul>
+            <li>Дефицит сильных сеньоров и рост цены суждения.</li>
+            <li>Быстрое распространение ИИ и разрыв между пилотом и продакшеном.</li>
+            <li>Спрос на данные, безопасность, архитектуру и коммуникацию.</li>
+            <li>Переход к найму по доказанным навыкам.</li>
+          </ul>
+        </div>
+        <div class="compare-card highlight">
+          <h3>Что отличается</h3>
+          <ul>
+            <li>Стек: отечественные ОС, СУБД, облака и ERP.</li>
+            <li>Регуляторика: 152-ФЗ, 187-ФЗ, 243-ФЗ, ФСТЭК, ГОСТ.</li>
+            <li>Структура заказчиков: госсектор и крупный бизнес.</li>
+            <li>Ограничения доступа к части глобальных сервисов и лицензий.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="section-note"><b>Вывод:</b> глобальные навыки + локальный контекст = редкая комбинация. Специалист, который знает мировой стек и умеет работать с российским, стоит дороже, чем носитель одного стека.</p>
+    </div>
+  </section>
+
+  <section class="section" id="scenarios">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">07 / Сценарии</div>
+        <div>
+          <h2>Три сценария до 2036 года</h2>
+          <p class="section-intro">Прогноз — не предсказание. Мы фиксируем три траектории и признаки, по которым можно понять, какая реализуется. Вероятности — экспертная оценка, сумма — 100%.</p>
+        </div>
+      </div>
+      <div class="scenario-grid">
+        <article class="scenario">
+          <div class="prob"><b>45%</b> вероятности</div>
+          <h3>Агентный мейнстрим</h3>
+          <p>Быстрое внедрение агентов, глобальная интеграция, падение стоимости инференса. ИИ встроен в большинство бизнес-процессов.</p>
+          <dl>
+            <dt>Кто выигрывает</dt><dd>AI-инженеры, архитекторы, продакты, ИБ.</dd>
+            <dt>Ранние сигналы</dt><dd>Доля агентов в продакшене выше 30%; стоимость токена падает; AI Act работает без пауз.</dd>
+          </dl>
+        </article>
+        <article class="scenario">
+          <div class="prob"><b>35%</b> вероятности</div>
+          <h3>Суверенные экосистемы</h3>
+          <p>Фрагментация рынков, локальные стеки и регуляторика. Компании живут в двух экосистемах и платят за интеграцию.</p>
+          <dl>
+            <dt>Кто выигрывает</dt><dd>Интеграторы, ИБ, комплаенс, 1С-архитекторы.</dd>
+            <dt>Ранние сигналы</dt><dd>Новые требования локализации; рост доли отечественного ПО; локальные LLM в продакшене.</dd>
+          </dl>
+        </article>
+        <article class="scenario">
+          <div class="prob"><b>20%</b> вероятности</div>
+          <h3>Инструментальная эпоха</h3>
+          <p>Хайп спадает, бюджеты режут, legacy остаётся. ИИ помогает точечно, но не меняет экономику большинства компаний.</p>
+          <dl>
+            <dt>Кто выигрывает</dt><dd>Фундаментальные инженеры, SRE, cost optimization.</dd>
+            <dt>Ранние сигналы</dt><dd>Более 40% агентных проектов закрыты; давление на ROI; консолидация вендоров.</dd>
+          </dl>
+        </article>
+      </div>
+
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-year">2026–2028<small>Ассистент</small></div>
+          <div class="tl-content"><h3>ИИ помогает, но не решает</h3><p>AI-копилоты становятся нормой, доверие к ним — низким. Junior-роли сжимаются, данные и ИБ в дефиците. <b>Что делать:</b> освоить AI-инструменты и evals, укрепить фундамент, собрать портфолио из реальных задач.</p></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2029–2032<small>Агент</small></div>
+          <div class="tl-content"><h3>Агенты входят в бизнес-процессы</h3><p>Появляются оркестрация, AI governance и платформенная инженерия. Ценность смещается к архитектуре, комплаенсу и домену. <b>Что делать:</b> научиться вести агентные проекты до продакшена и считать их экономику.</p></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2033–2036<small>Автономия под контролем</small></div>
+          <div class="tl-content"><h3>Люди ставят цели и границы</h3><p>Системы действуют автономно, но человек отвечает за цели, этику и guardrails. Постквантовая криптография, суверенный ИИ и энергоэффективность становятся частью мейнстрима. <b>Что делать:</b> инвестировать в суждение, системный дизайн и междисциплинарность.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="action">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">08 / План</div>
+        <div>
+          <h2>Что делать: 90 дней, год и три года</h2>
+          <p class="section-intro">Стратегия без календаря остаётся намерением. Ниже — минимальный набор действий, который можно начать на этой неделе, и рамка для команд и образовательных программ.</p>
+        </div>
+      </div>
+      <div class="action-grid">
+        <article class="action-card">
+          <div class="mono">Горизонт 01</div>
+          <h3>90 дней</h3>
+          <ol>
+            <li>Пройдите самооценку в разделе 10 и зафиксируйте 2–3 пробела.</li>
+            <li>Выберите домен и один навык глубины.</li>
+            <li>Соберите проект с AI-компонентом и evals.</li>
+            <li>Опубликуйте результат: GitHub, статья, выступление.</li>
+          </ol>
+        </article>
+        <article class="action-card">
+          <div class="mono">Горизонт 02</div>
+          <h3>1 год</h3>
+          <ol>
+            <li>Углубите второй навык: данные, ИБ или архитектура.</li>
+            <li>Доведите миграцию или AI-пилот до продакшена.</li>
+            <li>Возьмите менторство или наставничество.</li>
+            <li>Соберите три кейса с измеримыми результатами.</li>
+          </ol>
+        </article>
+        <article class="action-card">
+          <div class="mono">Горизонт 03</div>
+          <h3>3 года</h3>
+          <ol>
+            <li>Станьте «π-образным»: инженерия + домен или ИИ.</li>
+            <li>Ведите проект или направление, а не только задачи.</li>
+            <li>Стройте публичную экспертизу и сеть контактов.</li>
+            <li>Пересоберите карту навыков под новый рынок.</li>
+          </ol>
+        </article>
+      </div>
+
+      <div class="table-shell roles-table">
+        <table>
+          <caption class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Первые шаги для разных ролей</caption>
+          <thead><tr><th>Роль</th><th>Что сделать в первую очередь</th></tr></thead>
+          <tbody>
+            <tr><td>Специалист</td><td>Портфолио → глубина → публичность. Не коллекционируйте курсы; доказывайте навык проектами.</td></tr>
+            <tr><td>Тимлид</td><td>Матрица навыков команды, AI governance, security champions, регулярная проверка качества AI-кода.</td></tr>
+            <tr><td>HR / L&amp;D</td><td>Найм по доказанным навыкам, внутренние академии, метрики времени до продуктивности.</td></tr>
+            <tr><td>Вуз / образование</td><td>Проектные лаборатории, отечественный стек, ИИ-грамотность, комплаенс и soft skills.</td></tr>
+            <tr><td>Руководитель</td><td>Инвестировать в данные и ИБ, а не только в пилоты; считать ROI и стоимость владения.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="metrics" aria-label="Метрики, которые стоит отслеживать">
+        <span>Время до продуктивности</span><span>Доля AI-кода, прошедшего ревью</span><span>MTTR</span><span>Покрытие миграции</span><span>Индекс навыков</span><span>Стоимость инференса</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="myths">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">09 / Мифы</div>
+        <div>
+          <h2>Пять мифов, которые мешают инвестировать в навыки</h2>
+          <p class="section-intro">Хайп искажает ожидания с обеих сторон: одни ждут, что ИИ заменит всех, другие — что достаточно выучить промпты. Реальность сложнее и интереснее.</p>
+        </div>
+      </div>
+      <div class="myth-grid">
+        <article class="myth">
+          <div class="myth-label">Миф 01</div>
+          <h3>ИИ заменит разработчиков</h3>
+          <p><b>Реальность:</b> ИИ меняет набор задач. WEF оценивает 78 млн чистых новых рабочих мест к 2030 году, но 92 млн сокращений. Рутина уходит, ответственность и архитектура остаются.</p>
+        </article>
+        <article class="myth">
+          <div class="myth-label">Миф 02</div>
+          <h3>Достаточно промпт-инжиниринга</h3>
+          <p><b>Реальность:</b> промпты коммодифицируются. Ценность — в контексте, evals, интеграции, безопасности и способности довести до продакшена.</p>
+        </article>
+        <article class="myth">
+          <div class="myth-label">Миф 03</div>
+          <h3>Soft skills — для менеджеров</h3>
+          <p><b>Реальность:</b> для инженера это рычаг. Ясность, доверие и скорость согласования часто важнее ещё одного фреймворка.</p>
+        </article>
+        <article class="myth">
+          <div class="myth-label">Миф 04</div>
+          <h3>Импортозамещение = только 1С</h3>
+          <p><b>Реальность:</b> нужны фундамент, интеграция, ИБ и миграция. 1С — один из стеков, а не вся стратегия.</p>
+        </article>
+        <article class="myth">
+          <div class="myth-label">Миф 05</div>
+          <h3>Диплом гарантирует работу</h3>
+          <p><b>Реальность:</b> работодатели всё чаще нанимают по доказанным навыкам. Портфолио, кейсы и рекомендации весят больше, чем название курса.</p>
+        </article>
+        <article class="myth">
+          <div class="myth-label">Миф 06</div>
+          <h3>Английский больше не нужен</h3>
+          <p><b>Реальность:</b> документация, open source и глобальные заказчики остаются на английском. Даже локально это доступ к знаниям и рынку.</p>
+        </article>
+      </div>
+      <p class="section-note"><b>Ограничения прогноза:</b> горизонт десять лет имеет высокую неопределённость; данные по России фрагментированы; оценки навыков экспертные и не сравнимы напрямую с зарплатными исследованиями. Проверяйте актуальность регуляторики и рыночных цифр перед решениями.</p>
+    </div>
+  </section>
+
+  <section class="section" id="check">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">10 / Проверка</div>
+        <div>
+          <h2>Проверьте себя: 10 вопросов</h2>
+          <p class="section-intro">Это не экзамен, а карта пробелов. Отметьте утверждения, которые верны для вас сегодня, и посмотрите, какие контуры требуют внимания.</p>
+        </div>
+      </div>
+      <div class="check-layout">
+        <div class="check-card">
+          <label class="check-item"><input type="checkbox" class="check"><span>Я умею формулировать задачу для AI и оценивать качество результата, а не только генерировать код.</span></label>
+          <label class="check-item"><input type="checkbox" class="check"><span>Я понимаю данные: SQL, качество, происхождение и ограничения метрик.</span></label>
+          <label class="check-item"><input type="checkbox" class="check"><span>Я могу объяснить архитектурный trade-off и его последствия через три года.</span></label>
+          <label class="check-item"><input type="checkbox" class="check"><span>Я знаю базовую ИБ и умею проводить threat model хотя бы для своего сервиса.</span></label>
+          <label class="check-item"><input type="checkbox" class="check"><span>Я работал с российским стеком или готов быстро его освоить.</span></label>
+          <label class="check-item"><input type="checkbox" class="check"><span>Я читаю регуляторику и понимаю, как она меняет продукт и процессы.</span></label>
+          <label class="check-item"><input type="checkbox" class="check"><span>Я умею писать понятно и вести переговоры со стейкхолдерами.</span></label>
+          <label class="check-item"><input type="checkbox" class="check"><span>У меня есть публичное доказательство навыка: проект, OSS, статья или выступление.</span></label>
+          <label class="check-item"><input type="checkbox" class="check"><span>Я учусь каждую неделю и готов пересобирать стек без паники.</span></label>
+          <label class="check-item"><input type="checkbox" class="check"><span>Я владею английским хотя бы на уровне чтения документации.</span></label>
+        </div>
+        <aside class="score-panel" aria-live="polite">
+          <span class="mono">Ваш результат</span>
+          <div class="score-number"><span id="scoreValue">0</span><span>/10</span></div>
+          <div class="score-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" aria-label="Количество отмеченных утверждений"><i id="scoreBar"></i></div>
+          <p class="score-text" id="scoreText">Отметьте утверждения, которые уже верны для вас. Результат покажет, какой контур усиливать первым.</p>
+          <div class="score-actions">
+            <button class="btn primary" type="button" id="resetCheck">Сбросить</button>
+            <button class="btn ghost" type="button" data-print>Печать</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sources">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">11 / Источники</div>
+        <div>
+          <h2>Методология и источники</h2>
+          <p class="section-intro">Отчёт построен на кабинетном исследовании: международные прогнозы, отраслевые опросы, российская рыночная статистика и нормативные документы. Цифры триангулированы; прогнозные оценки помечены.</p>
+        </div>
+      </div>
+      <div class="sources-method">
+        <div class="method-card">
+          <h3>Как мы оценивали навыки</h3>
+          <ul>
+            <li>Частота упоминания в международных прогнозах (WEF, PwC, Gartner, ISC2).</li>
+            <li>Устойчивость к автоматизации: остаётся ли человеческое суждение.</li>
+            <li>Наличие зарплатной премии и дефицита на рынке.</li>
+            <li>Подтверждённый спрос в российских компаниях и госсекторе.</li>
+          </ul>
+        </div>
+        <div class="method-card">
+          <h3>Ограничения</h3>
+          <p>Горизонт десять лет принципиально неопределён. Прогнозы описывают направления, а не гарантии. Российская статистика фрагментирована, оценки дефицита различаются, а регуляторика продолжает меняться. Отчёт не является карьерной или инвестиционной рекомендацией.</p>
+        </div>
+      </div>
+      <div class="source-list">
+        <div class="source"><div class="source-num">01</div><div><b>World Economic Forum. Future of Jobs Report 2025</b><a href="https://www.weforum.org/publications/the-future-of-jobs-report-2025/" target="_blank" rel="noopener noreferrer">weforum.org</a></div></div>
+        <div class="source"><div class="source-num">02</div><div><b>PwC. Global AI Jobs Barometer 2025</b><a href="https://www.pwc.com/gx/en/issues/artificial-intelligence/job-barometer/2025/report.pdf" target="_blank" rel="noopener noreferrer">pwc.com</a></div></div>
+        <div class="source"><div class="source-num">03</div><div><b>Stack Overflow. Developer Survey 2025: AI</b><a href="https://survey.stackoverflow.co/2025/ai" target="_blank" rel="noopener noreferrer">survey.stackoverflow.co</a></div></div>
+        <div class="source"><div class="source-num">04</div><div><b>ISC2. Cybersecurity Workforce Study 2025</b><a href="https://www.isc2.org/Insights/2025/12/2025-ISC2-Cybersecurity-Workforce-Study" target="_blank" rel="noopener noreferrer">isc2.org</a></div></div>
+        <div class="source"><div class="source-num">05</div><div><b>Gartner. Predicts 2026: AI’s Impact on Enterprise Applications</b><a href="https://www.gartner.com/en/documents/7244130" target="_blank" rel="noopener noreferrer">gartner.com</a></div></div>
+        <div class="source"><div class="source-num">06</div><div><b>EU AI Act. Implementation Timeline</b><a href="https://artificialintelligenceact.eu/implementation-timeline/" target="_blank" rel="noopener noreferrer">artificialintelligenceact.eu</a></div></div>
+        <div class="source"><div class="source-num">07</div><div><b>Минцифры: численность IT-отрасли — около 1,15 млн человек</b><a href="https://habr.com/ru/articles/981536/" target="_blank" rel="noopener noreferrer">habr.com</a></div></div>
+        <div class="source"><div class="source-num">08</div><div><b>Хабр Карьера. Зарплаты IT-специалистов, H1 2026</b><a href="https://habr.com/ru/specials/1060148/" target="_blank" rel="noopener noreferrer">habr.com</a></div></div>
+        <div class="source"><div class="source-num">09</div><div><b>Коммерсантъ. Корпоративный IT-рынок России в 2026 году</b><a href="https://www.kommersant.ru/doc/9165677" target="_blank" rel="noopener noreferrer">kommersant.ru</a></div></div>
+        <div class="source"><div class="source-num">10</div><div><b>SberPro / TAdviser. Генеративный ИИ в российских компаниях</b><a href="https://www.kommersant.ru/doc/9063485" target="_blank" rel="noopener noreferrer">kommersant.ru</a></div></div>
+        <div class="source"><div class="source-num">11</div><div><b>Федеральный закон № 243-ФЗ о поддержке технологий ИИ</b><a href="http://kremlin.ru/acts/bank/53467" target="_blank" rel="noopener noreferrer">kremlin.ru</a></div></div>
+        <div class="source"><div class="source-num">12</div><div><b>Нацпроект «Экономика данных и цифровая трансформация государства»</b><a href="https://xn--80aapampemcchfmo7a3c9ehj.xn--p1ai/new-projects/ekonomika-dannykh/" target="_blank" rel="noopener noreferrer">нацпроекты.рф</a></div></div>
+        <div class="source"><div class="source-num">13</div><div><b>Коммерсантъ. Дефицит ИБ-специалистов в российских организациях</b><a href="https://www.kommersant.ru/doc/8973436" target="_blank" rel="noopener noreferrer">kommersant.ru</a></div></div>
+        <div class="source"><div class="source-num">14</div><div><b>РБК / СберПро. 71% компаний используют ИИ хотя бы в одной функции</b><a href="https://www.rbc.ru/industries/news/6b002d85c0518bee9953fd51" target="_blank" rel="noopener noreferrer">rbc.ru</a></div></div>
+        <div class="source"><div class="source-num">15</div><div><b>Anti-Malware.ru. Прогноз киберугроз и средств защиты в России на 2026 год</b><a href="https://www.anti-malware.ru/analytics/Technology_Analysis/Cyber-Threat-and-Information-Security-Forecast-2026" target="_blank" rel="noopener noreferrer">anti-malware.ru</a></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-inner">
+      <div>
+        <h3>Навыки IT-специалистов 2026–2036</h3>
+        <p>Аналитический отчёт о компетенциях, которые определят карьеру в мире и в России. Подготовлен по открытым источникам в декабре 2026 года. Прогнозы не гарантируют будущее; проверяйте данные перед принятием решений.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn ghost" href="it-skills-roadmap-games.html">Roadmap и игры</a>
+        <button class="btn ghost" type="button" data-print>Скачать PDF</button>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <span>Декабрь 2026</span><span>12 навыков</span><span>12 профессий</span><span>3 сценария</span><span>15 источников</span>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" type="button" id="toTop" aria-label="Наверх">↑</button>
+
+<script>
+(function(){
+  document.documentElement.classList.remove('no-js');
+  document.documentElement.classList.add('js');
+
+  var progressBar = document.getElementById('progressBar');
+  var toTop = document.getElementById('toTop');
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav a'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id]'));
+
+  function onScroll(){
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    var pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+    if (progressBar) progressBar.style.width = pct.toFixed(2) + '%';
+    if (toTop) toTop.classList.toggle('show', window.scrollY > 700);
+
+    var current = '';
+    sections.forEach(function(s){
+      if (s.getBoundingClientRect().top <= 140) current = s.id;
+    });
+    if (!current && sections.length) current = sections[0].id;
+    navLinks.forEach(function(a){
+      if (a.getAttribute('href') === '#' + current) a.setAttribute('aria-current','true');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  if (toTop) toTop.addEventListener('click', function(){ window.scrollTo({top:0,behavior:'smooth'}); });
+
+  var printButtons = document.querySelectorAll('[data-print]');
+  printButtons.forEach(function(btn){ btn.addEventListener('click', function(){ window.print(); }); });
+
+  var revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+      });
+    }, {threshold:0.12, rootMargin:'0px 0px -40px 0px'});
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  var filterButtons = Array.prototype.slice.call(document.querySelectorAll('.filter'));
+  var profCards = Array.prototype.slice.call(document.querySelectorAll('.prof-card'));
+  filterButtons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var f = btn.getAttribute('data-filter');
+      filterButtons.forEach(function(b){ b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      profCards.forEach(function(card){
+        var show = f === 'all' || card.getAttribute('data-cat') === f;
+        card.classList.toggle('is-hidden', !show);
+      });
+    });
+  });
+
+  var checks = Array.prototype.slice.call(document.querySelectorAll('.check'));
+  var scoreValue = document.getElementById('scoreValue');
+  var scoreBar = document.getElementById('scoreBar');
+  var scoreText = document.getElementById('scoreText');
+  var scoreTrack = document.querySelector('.score-track');
+  var resetCheck = document.getElementById('resetCheck');
+
+  var messages = [
+    {max:3, text:'Старт: зафиксируйте фундамент и соберите один проект с AI-компонентом. Не пытайтесь закрыть все пробелы сразу.'},
+    {max:6, text:'База есть. Усильте проверку AI-решений, данные и безопасность — это самые устойчивые ставки на горизонте десяти лет.'},
+    {max:8, text:'Сильный профиль. Добавьте регуляторику, публичные доказательства и опыт ведения проекта, а не только задачи.'},
+    {max:10, text:'Лидерский профиль. Масштабируйте влияние через людей, архитектуру и системы обучения команды.'}
+  ];
+
+  function updateScore(){
+    var n = checks.filter(function(c){ return c.checked; }).length;
+    if (scoreValue) scoreValue.textContent = n;
+    if (scoreBar) scoreBar.style.width = (n * 10) + '%';
+    if (scoreTrack) scoreTrack.setAttribute('aria-valuenow', String(n));
+    if (scoreText) {
+      var msg = messages.find(function(m){ return n <= m.max; });
+      scoreText.textContent = msg ? msg.text : messages[3].text;
+    }
+  }
+  checks.forEach(function(c){ c.addEventListener('change', updateScore); });
+  if (resetCheck) resetCheck.addEventListener('click', function(){
+    checks.forEach(function(c){ c.checked = false; });
+    updateScore();
+  });
+  updateScore();
+
+  var revealObserver = null;
+  if ('IntersectionObserver' in window) {
+    revealObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, {threshold:0.08});
+  }
+  document.querySelectorAll('.force, .skill-card, .prof-card, .ru-card, .scenario, .action-card, .myth, .stat, .contour, .source, .compare-card').forEach(function(el){
+    el.classList.add('reveal');
+    if (revealObserver) revealObserver.observe(el);
+    else el.classList.add('in');
+  });
+  window.setTimeout(function(){
+    document.querySelectorAll('.reveal:not(.in)').forEach(function(el){ el.classList.add('in'); });
+  }, 1800);
+})();
+</script>
+</body>
+</html>

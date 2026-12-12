@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skillforge.local/schemas/progress-v1.json",
+  "title": "SkillForge Progress",
+  "description": "Экспорт/импорт прогресса SkillForge. Не содержит персональных данных; alias необязателен.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "app", "exportedAt", "player", "games"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "description": "Версия схемы. При изменении добавляется мигратор."
+    },
+    "app": {
+      "const": "skillforge"
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "player": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alias", "createdAt"],
+      "properties": {
+        "alias": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "games": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/gameProgress"
+      }
+    },
+    "skills": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ai": { "type": "number", "minimum": 0, "maximum": 1 },
+        "data": { "type": "number", "minimum": 0, "maximum": 1 },
+        "security": { "type": "number", "minimum": 0, "maximum": 1 },
+        "architecture": { "type": "number", "minimum": 0, "maximum": 1 },
+        "cloud": { "type": "number", "minimum": 0, "maximum": 1 },
+        "product": { "type": "number", "minimum": 0, "maximum": 1 },
+        "critical": { "type": "number", "minimum": 0, "maximum": 1 },
+        "communication": { "type": "number", "minimum": 0, "maximum": 1 },
+        "regulation": { "type": "number", "minimum": 0, "maximum": 1 },
+        "english": { "type": "number", "minimum": 0, "maximum": 1 },
+        "domain": { "type": "number", "minimum": 0, "maximum": 1 },
+        "learning": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    }
+  },
+  "$defs": {
+    "gameProgress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "levels"],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "levels": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(?:[1-9]|1[0-2])$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/levelProgress"
+          }
+        },
+        "achievements": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          }
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "levelProgress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "stars", "bestScore", "attempts"],
+      "properties": {
+        "status": {
+          "enum": ["locked", "unlocked", "in_progress", "completed"]
+        },
+        "stars": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "bestScore": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timeMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completedAt": {
+          "oneOf": [
+            { "type": "string", "format": "date-time" },
+            { "type": "null" }
+          ]
+        },
+        "state": {
+          "type": "object",
+          "description": "Game-specific snapshot; схема игры валидирует его отдельно.",
+          "additionalProperties": true
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "app": "skillforge",
+      "exportedAt": "2026-12-12T12:00:00.000Z",
+      "player": {
+        "alias": "player",
+        "createdAt": "2026-12-01T09:00:00.000Z"
+      },
+      "games": {
+        "signal-noise": {
+          "version": "1.0.0",
+          "levels": {
+            "1": {
+              "status": "completed",
+              "stars": 3,
+              "bestScore": 920,
+              "attempts": 2,
+              "timeMs": 420000,
+              "completedAt": "2026-12-12T11:55:00.000Z"
+            }
+          },
+          "achievements": ["first-signal"],
+          "settings": { "sound": true }
+        }
+      },
+      "skills": {
+        "data": 0.7,
+        "critical": 0.5
+      }
+    }
+  ]
+}

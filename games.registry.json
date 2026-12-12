@@ -1,0 +1,456 @@
+{
+  "schemaVersion": 1,
+  "project": "SkillForge",
+  "updatedAt": "2026-12-12",
+  "hosting": "github-pages",
+  "totalGames": 19,
+  "totalLevels": 228,
+  "levelPolicy": {
+    "levelsPerGame": 12,
+    "chaptersPerGame": 3,
+    "levelsPerChapter": 4,
+    "stars": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "skills": [
+    {
+      "id": "ai",
+      "title": "AI-инженерия"
+    },
+    {
+      "id": "data",
+      "title": "Данные и аналитика"
+    },
+    {
+      "id": "security",
+      "title": "Кибербезопасность"
+    },
+    {
+      "id": "architecture",
+      "title": "Архитектура и системное мышление"
+    },
+    {
+      "id": "cloud",
+      "title": "Облака и платформа"
+    },
+    {
+      "id": "product",
+      "title": "Продукт и бизнес-анализ"
+    },
+    {
+      "id": "critical",
+      "title": "Критическое мышление"
+    },
+    {
+      "id": "communication",
+      "title": "Коммуникация"
+    },
+    {
+      "id": "regulation",
+      "title": "Регуляторика и AI governance"
+    },
+    {
+      "id": "english",
+      "title": "Английский и глобальная кооперация"
+    },
+    {
+      "id": "domain",
+      "title": "Доменная экспертиза"
+    },
+    {
+      "id": "learning",
+      "title": "Обучаемость и адаптивность"
+    }
+  ],
+  "engines": [
+    "data-sim",
+    "systems-sim",
+    "puzzle-vm",
+    "narrative",
+    "comms",
+    "learning",
+    "prompt-sim"
+  ],
+  "games": [
+    {
+      "id": "signal-noise",
+      "title": "Signal / Noise",
+      "wave": 1,
+      "effortPersonWeeks": 4,
+      "engine": "data-sim",
+      "status": "internal-ship",
+      "levels": 12,
+      "anchor": "#g01",
+      "skills": {
+        "ai": "secondary",
+        "data": "primary",
+        "product": "secondary",
+        "critical": "primary",
+        "communication": "secondary",
+        "domain": "secondary",
+        "learning": "secondary"
+      },
+      "implemented": true,
+      "qualityGate": "SHIP WITH CAVEATS",
+      "qualityScore": 92
+    },
+    {
+      "id": "prompt-forge",
+      "title": "Prompt Forge",
+      "wave": 1,
+      "effortPersonWeeks": 5,
+      "engine": "prompt-sim",
+      "status": "mvp",
+      "levels": 12,
+      "anchor": "#g02",
+      "skills": {
+        "ai": "primary",
+        "data": "secondary",
+        "security": "primary",
+        "critical": "primary",
+        "regulation": "secondary",
+        "learning": "secondary"
+      },
+      "implemented": true,
+      "qualityGate": "BLOCK",
+      "qualityScore": 89
+    },
+    {
+      "id": "zero-day-office",
+      "title": "Zero Day: Office",
+      "wave": 1,
+      "effortPersonWeeks": 6,
+      "engine": "narrative",
+      "status": "mvp",
+      "levels": 12,
+      "anchor": "#g03",
+      "skills": {
+        "data": "secondary",
+        "security": "primary",
+        "architecture": "secondary",
+        "cloud": "secondary",
+        "critical": "primary",
+        "communication": "primary",
+        "regulation": "primary",
+        "english": "secondary",
+        "domain": "secondary",
+        "learning": "secondary"
+      },
+      "implemented": true,
+      "qualityGate": "automated-green"
+    },
+    {
+      "id": "archipelago",
+      "title": "Archipelago",
+      "wave": 2,
+      "effortPersonWeeks": 5,
+      "engine": "systems-sim",
+      "status": "mvp",
+      "levels": 12,
+      "anchor": "#g04",
+      "skills": {
+        "data": "secondary",
+        "security": "secondary",
+        "architecture": "primary",
+        "cloud": "primary",
+        "critical": "primary",
+        "communication": "secondary",
+        "regulation": "secondary",
+        "domain": "secondary",
+        "learning": "secondary"
+      },
+      "implemented": true,
+      "qualityGate": "automated-green"
+    },
+    {
+      "id": "legacy-maze",
+      "title": "Legacy Maze",
+      "wave": 2,
+      "effortPersonWeeks": 6,
+      "engine": "systems-sim",
+      "status": "planned",
+      "levels": 12,
+      "anchor": "#g05",
+      "skills": {
+        "ai": "secondary",
+        "data": "primary",
+        "security": "primary",
+        "architecture": "primary",
+        "cloud": "primary",
+        "product": "secondary",
+        "critical": "primary",
+        "communication": "secondary",
+        "regulation": "primary",
+        "english": "secondary",
+        "domain": "primary",
+        "learning": "secondary"
+      }
+    },
+    {
+      "id": "ml-flow",
+      "title": "ML Flow",
+      "wave": 2,
+      "effortPersonWeeks": 4,
+      "engine": "prompt-sim",
+      "status": "planned",
+      "levels": 12,
+      "anchor": "#g06",
+      "skills": {
+        "ai": "primary",
+        "data": "primary",
+        "critical": "primary",
+        "domain": "secondary",
+        "learning": "secondary"
+      }
+    },
+    {
+      "id": "flow-factory",
+      "title": "Flow Factory",
+      "wave": 2,
+      "effortPersonWeeks": 6,
+      "engine": "systems-sim",
+      "status": "planned",
+      "levels": 12,
+      "anchor": "#g07",
+      "skills": {
+        "data": "secondary",
+        "architecture": "primary",
+        "cloud": "secondary",
+        "critical": "primary",
+        "domain": "secondary",
+        "learning": "secondary"
+      }
+    },
+    {
+      "id": "data-detective",
+      "title": "Data Detective",
+      "wave": 2,
+      "effortPersonWeeks": 4,
+      "engine": "data-sim",
+      "status": "planned",
+      "levels": 12,
+      "anchor": "#g08",
+      "skills": {
+        "data": "primary",
+        "product": "secondary",
+        "critical": "primary",
+        "communication": "secondary",
+        "regulation": "secondary",
+        "domain": "primary",
+        "learning": "secondary"
+      }
+    },
+    {
+      "id": "product-pulse",
+      "title": "Product Pulse",
+      "wave": 3,
+      "effortPersonWeeks": 5,
+      "engine": "narrative",
+      "status": "mvp",
+      "levels": 12,
+      "anchor": "#g09",
+      "skills": {
+        "ai": "secondary",
+        "data": "primary",
+        "product": "primary",
+        "critical": "secondary",
+        "communication": "primary",
+        "regulation": "secondary",
+        "english": "secondary",
+        "domain": "primary",
+        "learning": "secondary"
+      },
+      "implemented": true,
+      "qualityGate": "automated-green"
+    },
+    {
+      "id": "bridge-the-gap",
+      "title": "Bridge the Gap",
+      "wave": 3,
+      "effortPersonWeeks": 3,
+      "engine": "narrative",
+      "status": "planned",
+      "levels": 12,
+      "anchor": "#g10",
+      "skills": {
+        "ai": "secondary",
+        "product": "secondary",
+        "critical": "secondary",
+        "communication": "primary",
+        "english": "primary",
+        "domain": "primary",
+        "learning": "secondary"
+      }
+    },
+    {
+      "id": "crisis-bridge",
+      "title": "Crisis Bridge",
+      "wave": 3,
+      "effortPersonWeeks": 5,
+      "engine": "comms",
+      "status": "planned",
+      "levels": 12,
+      "anchor": "#g11",
+      "skills": {
+        "data": "secondary",
+        "security": "primary",
+        "architecture": "secondary",
+        "cloud": "secondary",
+        "critical": "primary",
+        "communication": "primary",
+        "regulation": "secondary",
+        "english": "secondary",
+        "domain": "secondary",
+        "learning": "secondary"
+      }
+    },
+    {
+      "id": "comms-relay",
+      "title": "Comms Relay",
+      "wave": 3,
+      "effortPersonWeeks": 3,
+      "engine": "comms",
+      "status": "planned",
+      "levels": 12,
+      "anchor": "#g12",
+      "skills": {
+        "product": "secondary",
+        "critical": "secondary",
+        "communication": "primary",
+        "english": "primary",
+        "domain": "secondary",
+        "learning": "secondary"
+      }
+    },
+    {
+      "id": "tiny-machine",
+      "title": "Tiny Machine",
+      "wave": 4,
+      "effortPersonWeeks": 4,
+      "engine": "puzzle-vm",
+      "status": "planned",
+      "levels": 12,
+      "anchor": "#g13",
+      "skills": {
+        "architecture": "primary",
+        "critical": "primary",
+        "learning": "secondary"
+      }
+    },
+    {
+      "id": "logic-gate-lab",
+      "title": "Logic Gate Lab",
+      "wave": 4,
+      "effortPersonWeeks": 4,
+      "engine": "puzzle-vm",
+      "status": "planned",
+      "levels": 12,
+      "anchor": "#g14",
+      "skills": {
+        "architecture": "primary",
+        "critical": "primary",
+        "learning": "secondary"
+      }
+    },
+    {
+      "id": "civic-stack",
+      "title": "Civic Stack",
+      "wave": 4,
+      "effortPersonWeeks": 6,
+      "engine": "systems-sim",
+      "status": "planned",
+      "levels": 12,
+      "anchor": "#g15",
+      "skills": {
+        "data": "secondary",
+        "security": "secondary",
+        "architecture": "primary",
+        "cloud": "primary",
+        "product": "primary",
+        "critical": "primary",
+        "communication": "secondary",
+        "regulation": "secondary",
+        "domain": "primary",
+        "learning": "secondary"
+      }
+    },
+    {
+      "id": "vim-quest",
+      "title": "Vim Quest",
+      "wave": 4,
+      "effortPersonWeeks": 3,
+      "engine": "puzzle-vm",
+      "status": "planned",
+      "levels": 12,
+      "anchor": "#g16",
+      "skills": {
+        "architecture": "secondary",
+        "cloud": "primary",
+        "critical": "secondary",
+        "learning": "primary"
+      }
+    },
+    {
+      "id": "compliance-quest",
+      "title": "Compliance Quest",
+      "wave": 5,
+      "effortPersonWeeks": 4,
+      "engine": "narrative",
+      "status": "planned",
+      "levels": 12,
+      "anchor": "#g17",
+      "skills": {
+        "ai": "secondary",
+        "data": "secondary",
+        "security": "primary",
+        "critical": "primary",
+        "communication": "secondary",
+        "regulation": "primary",
+        "english": "secondary",
+        "domain": "secondary",
+        "learning": "secondary"
+      }
+    },
+    {
+      "id": "domain-detective",
+      "title": "Domain Detective",
+      "wave": 5,
+      "effortPersonWeeks": 4,
+      "engine": "data-sim",
+      "status": "planned",
+      "levels": 12,
+      "anchor": "#g18",
+      "skills": {
+        "data": "primary",
+        "product": "secondary",
+        "critical": "primary",
+        "communication": "secondary",
+        "regulation": "secondary",
+        "domain": "primary",
+        "learning": "secondary"
+      }
+    },
+    {
+      "id": "learning-loop",
+      "title": "Learning Loop",
+      "wave": 5,
+      "effortPersonWeeks": 3,
+      "engine": "learning",
+      "status": "planned",
+      "levels": 12,
+      "anchor": "#g19",
+      "skills": {
+        "ai": "secondary",
+        "critical": "primary",
+        "communication": "secondary",
+        "english": "secondary",
+        "domain": "secondary",
+        "learning": "primary"
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Tests
+test-results/
+playwright-report/
+coverage/
+
+# Local environment
+.env
+.env.*
+*.local
+
+# Agent workspace (not part of the published project)
+.opencode/
+rules/
+opencode.json
+skills.lock.json
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

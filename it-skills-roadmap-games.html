@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ru" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap и игры для IT-навыков 2026–2036</title>
+<meta name="description" content="Практический roadmap: 60+ бесплатных ресурсов, 30+ игр и 10 концепций, которые закрывают карту из 12 ключевых IT-навыков.">
+<meta name="theme-color" content="#0c1720">
+<style>
+  :root{
+    --paper:#f4f0e7;--paper-2:#eae3d5;--card:#fffcf5;--ink:#151a21;--muted:#5e665f;
+    --line:#d7cfc0;--accent:#d65a3a;--accent-dark:#b44327;--teal:#0e6f6b;--blue:#2d5d89;
+    --gold:#a2761c;--green:#3d6b4f;--dark:#0c1720;--white:#f8f5ee;--radius:18px;
+    --shadow:0 22px 60px rgba(21,26,33,.09);--sans:"Segoe UI","Inter","Helvetica Neue",Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;--mono:"Cascadia Mono",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:86px}
+  body{margin:0;background:
+    radial-gradient(1100px 700px at 92% -8%,rgba(214,90,58,.08),transparent 62%),
+    radial-gradient(900px 650px at -8% 18%,rgba(14,111,107,.07),transparent 60%),var(--paper);
+    color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--accent);color:#fff}
+  a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:3px}
+  a:hover{color:var(--accent-dark)}
+  img,svg{max-width:100%}
+  h1,h2,h3,h4{text-wrap:balance}
+  p{text-wrap:pretty}
+  .skip-link{position:fixed;left:16px;top:-80px;z-index:200;background:var(--accent);color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;transition:top .2s}
+  .skip-link:focus{top:16px}
+  .progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:120}
+  .progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#e9a083);transition:width .12s linear}
+  .topbar{position:sticky;top:0;z-index:100;background:rgba(12,23,32,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(248,245,238,.1);color:var(--white)}
+  .topbar-inner{max-width:1240px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--white);text-decoration:none;font-family:var(--mono);font-size:10px;letter-spacing:.12em;line-height:1.2;text-transform:uppercase;white-space:nowrap}
+  .brand-mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(248,245,238,.28);border-radius:9px;color:#f0b49f;font-family:var(--serif);font-size:13px;letter-spacing:0}
+  .brand b{color:#f0b49f;font-weight:600}
+  .nav{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{color:rgba(248,245,238,.66);text-decoration:none;font-size:12px;padding:8px 9px;border-radius:8px;white-space:nowrap}
+  .nav a:hover{color:#fff;background:rgba(248,245,238,.07)}
+  .nav a[aria-current="true"]{color:#fff;background:rgba(248,245,238,.1)}
+  .topbar-cta{border:1px solid rgba(248,245,238,.22);background:transparent;color:var(--white);border-radius:99px;padding:7px 13px;font:600 12px var(--sans);cursor:pointer;white-space:nowrap}
+  .topbar-cta:hover{background:rgba(248,245,238,.08)}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+  .hero{position:relative;overflow:hidden;background:var(--dark);color:var(--white);border-bottom:1px solid rgba(248,245,238,.12)}
+  .hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(248,245,238,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(248,245,238,.045) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),transparent 78%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),transparent 78%);pointer-events:none}
+  .hero::after{content:"";position:absolute;width:720px;height:720px;right:-180px;top:-260px;border-radius:50%;background:radial-gradient(circle,rgba(214,90,58,.24),transparent 66%);pointer-events:none}
+  .hero-year{position:absolute;right:8px;bottom:-52px;font-family:var(--serif);font-size:clamp(140px,20vw,270px);line-height:.8;color:rgba(248,245,238,.035);letter-spacing:-.08em;pointer-events:none;user-select:none}
+  .hero-inner{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:72px 24px 52px;display:grid;grid-template-columns:1.12fr .88fr;gap:44px;align-items:center}
+  .kicker{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.19em;text-transform:uppercase;color:#e9a58e}
+  .kicker::before{content:"";display:block;width:36px;height:1px;background:#e9a58e;opacity:.7}
+  .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.9rem,5.6vw,5.1rem);line-height:.98;letter-spacing:-.035em;margin:20px 0 22px}
+  .hero h1 em{font-style:italic;color:#f0b49f}
+  .hero-lead{font-size:17.5px;line-height:1.62;color:rgba(248,245,238,.74);max-width:640px;margin:0}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 32px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid transparent;border-radius:99px;padding:12px 20px;font:600 13.5px var(--sans);cursor:pointer;text-decoration:none;transition:transform .18s,background .18s,border-color .18s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.primary:hover{background:#e06a49}
+  .btn.ghost{background:transparent;color:var(--white);border-color:rgba(248,245,238,.25)}
+  .btn.ghost:hover{background:rgba(248,245,238,.08)}
+  .btn.dark{background:var(--dark);color:var(--white);border-color:var(--dark)}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:rgba(248,245,238,.45)}
+  .hero-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;border-top:1px solid rgba(248,245,238,.14);padding-top:22px;margin-top:28px}
+  .hero-stat b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(1.4rem,2vw,1.95rem);line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+  .hero-stat span{display:block;margin-top:7px;font-size:10.5px;line-height:1.4;color:rgba(248,245,238,.52)}
+  .hero-side{position:relative;border:1px solid rgba(248,245,238,.15);border-radius:24px;background:linear-gradient(160deg,rgba(248,245,238,.07),rgba(248,245,238,.02));padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.22)}
+  .hero-side .mono{color:#e9a58e}
+  .hero-side h2{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.2;margin:12px 0 10px}
+  .hero-side p{margin:0;color:rgba(248,245,238,.67);font-size:13.5px;line-height:1.6}
+  .arrow-list{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+  .arrow-list li{display:flex;gap:9px;font-size:12.5px;line-height:1.5;color:rgba(248,245,238,.78)}
+  .arrow-list li::before{content:"→";color:#e9a58e;font-family:var(--mono);flex:0 0 auto}
+  .section{padding:82px 0;border-bottom:1px solid var(--line)}
+  .section-head{display:grid;grid-template-columns:170px minmax(0,1fr);gap:34px;align-items:start;margin-bottom:36px}
+  .section-label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);padding-top:10px;white-space:nowrap}
+  .section-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.95rem,3.5vw,3.2rem);line-height:1.07;letter-spacing:-.025em;margin:0}
+  .section-intro{max-width:780px;margin:15px 0 0;color:var(--muted);font-size:16px;line-height:1.65}
+  .mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase}
+  .how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .how-card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:21px}
+  .how-num{font-family:var(--serif);font-size:32px;color:var(--accent);line-height:1;opacity:.8}
+  .how-card h3{font-size:16px;line-height:1.3;margin:12px 0 6px}
+  .how-card p{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+  .note{padding:16px 20px;border-left:3px solid var(--accent);background:rgba(214,90,58,.055);border-radius:0 12px 12px 0;font-size:14px;line-height:1.6;margin-top:20px}
+  .route{display:grid;gap:0;border-top:1px solid var(--line)}
+  .route-item{display:grid;grid-template-columns:150px 1fr;gap:28px;padding:24px 0;border-bottom:1px solid var(--line)}
+  .route-time{font-family:var(--serif);font-size:24px;line-height:1.1;color:var(--accent);letter-spacing:-.02em}
+  .route-time small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  .route-content h3{font-size:17px;margin:0 0 7px}
+  .route-content p{margin:0;font-size:13.5px;line-height:1.62;color:var(--muted)}
+  .route-content p b{color:var(--ink)}
+  .route-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+  .route-tags span{font-size:10.5px;background:var(--paper-2);border-radius:99px;padding:4px 8px;color:#555e56}
+  .route-links{font-size:11px;line-height:1.5;color:var(--muted);margin-top:8px}
+  .route-links a{font-weight:600}
+  .week{margin-top:24px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px}
+  .week-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}
+  .week-head b{font-size:13px}
+  .week-head span{font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+  .week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .week-day{border:1px solid var(--line);border-radius:10px;padding:9px;background:rgba(244,240,231,.5)}
+  .week-day b{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  .week-day span{display:block;font-size:10.5px;line-height:1.4;color:var(--muted)}
+  .skill-block{scroll-margin-top:86px;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:24px;margin-bottom:14px}
+  .skill-head{display:grid;grid-template-columns:58px 1fr auto;gap:16px;align-items:start}
+  .skill-num{font-family:var(--serif);font-size:34px;line-height:1;color:var(--accent);opacity:.8}
+  .skill-head h3{font-size:20px;line-height:1.25;margin:0 0 4px}
+  .skill-head p{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+  .level{align-self:start;border:1px solid var(--line);border-radius:99px;padding:4px 9px;font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .resource-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px}
+  .resource{display:grid;grid-template-columns:auto 1fr;gap:5px 9px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(244,240,231,.45);text-decoration:none;transition:border-color .18s,transform .18s}
+  .resource:hover{border-color:#bfae97;transform:translateY(-1px)}
+  .resource .badge{grid-row:span 2}
+  .resource b{font-size:12.5px;line-height:1.35;color:var(--ink);font-weight:600}
+  .resource small{font-size:10.5px;line-height:1.4;color:var(--muted)}
+  .badge{display:inline-flex;align-items:center;border-radius:99px;padding:3px 7px;font-family:var(--mono);font-size:8px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;background:rgba(14,111,107,.09);color:var(--teal)}
+  .badge.paid{background:rgba(214,90,58,.1);color:var(--accent-dark)}
+  .badge.free{background:rgba(61,107,79,.1);color:var(--green)}
+  .badge.freemium{background:rgba(162,118,28,.1);color:var(--gold)}
+  .badge.mobile{background:rgba(45,93,137,.1);color:var(--blue)}
+  .badge.print{background:rgba(21,26,33,.06);color:#525b63}
+  .practice{font-size:12.5px;line-height:1.55;color:var(--ink);margin-top:13px;padding-top:11px;border-top:1px dashed var(--line)}
+  .practice b,.game-line b{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-right:4px}
+  .game-line{font-size:12.5px;line-height:1.55;color:var(--muted);margin-top:7px}
+  .game-line a{font-weight:600}
+  .tracks{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .track{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:22px}
+  .track .mono{color:var(--accent)}
+  .track h3{font-size:19px;line-height:1.25;margin:10px 0 7px}
+  .track p{margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+  .track ul{margin:11px 0 0;padding-left:17px;font-size:12.5px;line-height:1.65;color:var(--muted)}
+  .track ul li::marker{color:var(--accent)}
+  .ru-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .ru-link{display:block;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px;text-decoration:none}
+  .ru-link:hover{border-color:#bfae97}
+  .ru-link b{display:block;font-size:13px;color:var(--ink);margin-bottom:3px}
+  .ru-link small{display:block;font-size:10.5px;line-height:1.45;color:var(--muted)}
+  .table-shell{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);margin-top:22px}
+  table{border-collapse:collapse;width:100%}
+  .game-table{min-width:1000px}
+  .game-table th,.game-table td{padding:13px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .game-table th{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);background:var(--paper-2);font-weight:500}
+  .game-table tr:last-child td{border-bottom:0}
+  .game-table td{font-size:12px;line-height:1.55}
+  .game-table td:first-child{font-weight:600;font-size:13px;white-space:nowrap}
+  .game-table td a{display:inline-block;margin:0 5px 4px 0;padding:2px 6px;border:1px solid var(--line);border-radius:6px;background:rgba(244,240,231,.55);font-weight:600;font-size:11.5px;text-decoration:none;line-height:1.4}
+  .game-table td a:hover{border-color:var(--accent);color:var(--accent-dark)}
+  .game-table td small a{display:inline;padding:0;border:0;background:none;font-size:10.5px;line-height:1.4;margin:0;text-decoration:underline}
+  .game-table td small{display:block;color:var(--muted);font-size:10.5px;line-height:1.4;margin-top:3px}
+  .game-table .muted{color:#8a8175}
+  .adapt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .adapt{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:21px}
+  .adapt-top{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+  .adapt h3{font-size:17px;line-height:1.3;margin:10px 0 5px}
+  .adapt .from{font-size:11px;color:var(--muted)}
+  .adapt p{margin:8px 0 0;font-size:12.5px;line-height:1.58;color:var(--muted)}
+  .adapt .mvp{font-size:11.5px;line-height:1.5;color:var(--green);margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
+  .concept-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .concept{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:23px;position:relative;overflow:hidden}
+  .concept::after{content:"";position:absolute;right:-50px;top:-60px;width:150px;height:150px;border-radius:50%;background:rgba(14,111,107,.05)}
+  .concept-top{display:flex;justify-content:space-between;gap:10px;align-items:start;position:relative;z-index:1}
+  .concept h3{font-family:var(--serif);font-weight:400;font-size:22px;line-height:1.15;margin:0}
+  .concept .num{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.1em;padding-top:4px}
+  .concept .one{font-size:13px;line-height:1.55;color:var(--muted);margin:8px 0 12px}
+  .concept ul{margin:0;padding-left:17px;font-size:12px;line-height:1.55;color:var(--muted)}
+  .concept ul li{margin-bottom:5px}
+  .concept ul li::marker{color:var(--accent)}
+  .concept .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:13px}
+  .concept .meta span{background:var(--paper-2);border-radius:99px;padding:3px 7px;font-size:10px;color:#555e56}
+  .concept .mvp{margin:11px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:11px;line-height:1.5;color:var(--green)}
+  .matrix{min-width:950px}
+  .matrix th,.matrix td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:center;font-size:11px}
+  .matrix th{font-family:var(--mono);font-size:8.5px;letter-spacing:.05em;color:var(--muted);background:var(--paper-2);font-weight:500;vertical-align:bottom}
+  .matrix td:first-child,.matrix th:first-child{text-align:left;font-weight:600;white-space:nowrap}
+  .matrix td:first-child{font-size:11.5px}
+  .matrix .p{color:var(--accent);font-size:15px;line-height:1}
+  .matrix .s{color:#b9a58c;font-size:13px;line-height:1}
+  .matrix .blank{color:#d4ccbe}
+  .coverage-note{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:11px;color:var(--muted)}
+  .coverage-note span{display:inline-flex;gap:5px;align-items:center}
+  .coverage-note .p{color:var(--accent)}
+  .coverage-note .s{color:#b9a58c}
+  .build-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .build-card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:21px}
+  .build-card h3{font-size:16px;margin:0 0 7px}
+  .build-card p,.build-card li{font-size:12.5px;line-height:1.6;color:var(--muted)}
+  .build-card ul{margin:0;padding-left:17px}
+  .build-card li{margin-bottom:5px}
+  .build-card li::marker{color:var(--accent)}
+  .final-cta{background:var(--dark);color:var(--white);border-radius:22px;padding:34px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:22px;align-items:center;margin-top:30px;position:relative;overflow:hidden}
+  .final-cta::after{content:"";position:absolute;right:-80px;bottom:-100px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(214,90,58,.35),transparent 68%)}
+  .final-cta h3{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.15;margin:0 0 6px;position:relative;z-index:1}
+  .final-cta p{margin:0;color:rgba(248,245,238,.7);font-size:13px;line-height:1.6;max-width:680px;position:relative;z-index:1}
+  .final-cta .btn{position:relative;z-index:1}
+  .sources{display:grid;grid-template-columns:1fr 1fr;gap:0 30px}
+  .source{display:grid;grid-template-columns:28px 1fr;gap:9px;padding:11px 0;border-top:1px solid var(--line);font-size:12px;line-height:1.55;color:var(--muted)}
+  .source-num{font-family:var(--mono);font-size:10px;color:var(--accent);padding-top:2px}
+  .source b{display:block;color:var(--ink);font-size:12.5px}
+  .footer{background:var(--dark);color:rgba(248,245,238,.62);padding:44px 0 54px}
+  .footer-inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:start}
+  .footer h3{font-family:var(--serif);font-weight:400;font-size:25px;color:#fff;margin:0 0 7px}
+  .footer p{margin:0;max-width:680px;font-size:12px;line-height:1.65}
+  .footer-meta{margin-top:20px;padding-top:15px;border-top:1px solid rgba(248,245,238,.12);display:flex;flex-wrap:wrap;gap:9px 20px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:rgba(248,245,238,.35)}
+  .to-top{position:fixed;right:20px;bottom:20px;z-index:90;width:42px;height:42px;border-radius:50%;border:1px solid rgba(21,26,33,.16);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:all .2s;box-shadow:0 10px 30px rgba(21,26,33,.12)}
+  .to-top.show{opacity:1;pointer-events:auto;transform:none}
+  .to-top:hover{background:var(--dark);color:#fff}
+  .js .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+  .js .reveal.in{opacity:1;transform:none}
+  @media (max-width:1080px){
+    .hero-inner{grid-template-columns:1fr;gap:30px}
+    .hero-side{max-width:560px}
+    .how-grid{grid-template-columns:repeat(2,1fr)}
+    .ru-grid{grid-template-columns:repeat(2,1fr)}
+    .build-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:760px){
+    .topbar-inner{height:58px;padding:0 16px}
+    .nav{display:none}
+    .hero-inner{padding:44px 18px 40px}
+    .hero h1{font-size:clamp(2.55rem,12vw,4rem)}
+    .hero-stats{grid-template-columns:1fr 1fr;gap:12px}
+    .hero-stat b{font-size:1.55rem}
+    .wrap{padding:0 18px}
+    .section{padding:58px 0}
+    .section-head{grid-template-columns:1fr;gap:8px;margin-bottom:26px}
+    .section-label{padding-top:0}
+    .how-grid,.tracks,.ru-grid,.adapt-grid,.concept-grid,.build-grid,.sources{grid-template-columns:1fr}
+    .route-item{grid-template-columns:1fr;gap:7px}
+    .skill-head{grid-template-columns:42px 1fr;gap:10px}
+    .skill-head .level{grid-column:2;justify-self:start}
+    .resource-grid{grid-template-columns:1fr}
+    .week-grid{grid-template-columns:repeat(2,1fr)}
+    .week-head{display:block}
+    .week-head span{display:block;margin-top:4px}
+    .hero-side{padding:19px}
+    .footer-inner{flex-direction:column}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{transition:none!important;animation:none!important}
+    .js .reveal{opacity:1;transform:none}
+  }
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff;color:#000;font-size:9.5pt;line-height:1.4}
+    .topbar,.progress,.to-top,.hero-actions,.nav,.skip-link,.topbar-cta{display:none!important}
+    .hero{background:#fff;color:#000;border-bottom:1px solid #999}
+    .hero::before,.hero::after,.hero-year{display:none}
+    .hero-inner{display:block;padding:0 0 8mm}
+    .hero h1{font-size:30pt;margin:2mm 0 4mm}
+    .hero h1 em{color:#a33d24}
+    .hero-lead,.hero-side p{color:#222}
+    .hero-meta{color:#555}
+    .hero-stats{grid-template-columns:repeat(5,1fr);border-top-color:#999;margin-top:6mm;padding-top:3mm}
+    .hero-stat b{color:#000;font-size:15pt}
+    .hero-stat span{color:#333;font-size:7.5pt}
+    .hero-side{border-color:#bbb;background:#fff;box-shadow:none;break-inside:avoid;margin-top:6mm}
+    .hero-side .mono{color:#a33d24}
+    .hero-side h2{color:#000}
+    .hero-side p,.arrow-list li{color:#333}
+    .route-item{break-inside:avoid}
+    .section{padding:6mm 0;break-inside:auto}
+    .section-head{grid-template-columns:36mm 1fr;margin-bottom:4mm;break-after:avoid;break-inside:avoid}
+    .section-head h2{font-size:19pt}
+    .section-label{font-size:7.5pt;padding-top:2mm;white-space:normal;line-height:1.25}
+    .section-intro{font-size:9pt}
+    .how-grid,.tracks,.ru-grid,.adapt-grid,.concept-grid,.build-grid{display:block;column-count:2;column-gap:5mm}
+    .how-card,.track,.ru-link,.adapt,.concept,.build-card{display:inline-block;width:100%;break-inside:avoid;margin:0 0 3mm;padding:3.5mm}
+    .skill-block{break-inside:avoid;padding:4mm;margin-bottom:3mm}
+    .resource-grid{grid-template-columns:1fr 1fr;gap:2mm}
+    .week{break-inside:avoid;padding:3mm}
+    .week-grid{grid-template-columns:repeat(4,1fr)}
+    .week-day{padding:1.5mm}
+    .resource{padding:2mm 2.5mm}
+    .game-table{min-width:0;font-size:7.5pt}
+    .game-table th,.game-table td{padding:1.8mm 2mm}
+    .matrix{min-width:0;font-size:7pt}
+    .matrix th,.matrix td{padding:1.2mm 1mm}
+    .final-cta{background:#fff;color:#000;border:1px solid #999;padding:5mm;break-inside:avoid}
+    .final-cta p{color:#333}
+    .footer{background:#fff;color:#333;padding:5mm 0}
+    .footer h3{color:#000}
+    .footer-meta{color:#555}
+    .js .reveal{opacity:1!important;transform:none!important}
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Перейти к содержанию</a>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="В начало">
+      <span class="brand-mark">RG</span>
+      <span>Roadmap<br><b>&amp; Games</b></span>
+    </a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#how">Как пользоваться</a>
+      <a href="#route">Маршрут</a>
+      <a href="#skills">12 навыков</a>
+      <a href="#tracks">Треки</a>
+      <a href="#games">Игры</a>
+      <a href="#adapt">Веб-версии</a>
+      <a href="#concepts">Концепции</a>
+      <a href="#coverage">Покрытие</a>
+      <a href="#build">Разработка</a>
+      <a href="#sources">Источники</a>
+    </nav>
+    <button class="topbar-cta" type="button" data-print>Печать / PDF</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="hero-year" aria-hidden="true">2036</div>
+    <div class="hero-inner">
+      <div>
+        <div class="kicker">Практический roadmap · декабрь 2026</div>
+        <h1>От навыка <em>к практике</em> — и к игре</h1>
+        <p class="hero-lead">Маршрут на 24 месяца: 60+ бесплатных ресурсов, 30+ игр и 10 концепций, которые вместе закрывают карту из 12 навыков. Выбирайте глубину, тренируйтесь в игре, доказывайте проектом.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#how">Начать маршрут <span aria-hidden="true">↓</span></a>
+          <a class="btn ghost" href="#games">Смотреть игры</a>
+          <button class="btn ghost" type="button" data-print>Скачать PDF</button>
+        </div>
+        <div class="hero-meta"><span>Бесплатные ресурсы</span><span>RU / EN</span><span>Веб-игры</span><span>Printable</span></div>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>12</b><span>навыков в карте</span></div>
+          <div class="hero-stat"><b>60+</b><span>бесплатных ресурсов</span></div>
+          <div class="hero-stat"><b>30+</b><span>существующих игр</span></div>
+          <div class="hero-stat"><b>10</b><span>новых концепций</span></div>
+          <div class="hero-stat"><b>100%</b><span>покрытие карты</span></div>
+        </div>
+      </div>
+      <aside class="hero-side">
+        <span class="mono">Три контура роста</span>
+        <h2>Учиться → играть → доказывать</h2>
+        <p>Курс даёт знание, игра — повторяемую практику, проект — доказательство для рынка. Без третьего контура первые два не конвертируются в карьеру.</p>
+        <ul class="arrow-list">
+          <li>6–8 часов в неделю: 50% практики, 30% курса, 20% игр и сообщества.</li>
+          <li>Один проект на фазу, а не десять начатых курсов.</li>
+          <li>Каждые 90 дней — публичный артефакт: кейс, статья, репозиторий.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">00 / Как пользоваться</div>
+        <div>
+          <h2>Четыре шага, которые важнее списка ссылок</h2>
+          <p class="section-intro">Этот документ — не «ещё один список курсов». Это маршрут с ритмом, проектами и играми. Начните с диагностики, выберите один трек и двигайтесь фазами; остальные ресурсы держите как библиотеку.</p>
+        </div>
+      </div>
+      <div class="how-grid">
+        <article class="how-card"><div class="how-num">01</div><h3>Диагностика</h3><p>Пройдите чек-лист из отчёта. Выберите 2–3 пробела, а не все 12 навыков сразу. Зафиксируйте стартовую точку.</p></article>
+        <article class="how-card"><div class="how-num">02</div><h3>Трек</h3><p>AI/Data, Security/Infra, Product/Analyst или российский стек. Трек задаёт глубину; остальные навыки идут фоном.</p></article>
+        <article class="how-card"><div class="how-num">03</div><h3>Ритм</h3><p>6–8 часов в неделю: 2 ч курс, 3 ч практика, 1 ч игра, 1 ч чтение/сообщество. Лучше стабильно, чем марафон.</p></article>
+        <article class="how-card"><div class="how-num">04</div><h3>Доказательство</h3><p>Каждая фаза заканчивается артефактом: проект, миграция, аудит, статья. Портфолио важнее сертификата.</p></article>
+      </div>
+      <p class="note"><b>Правило одного проекта:</b> не начинайте следующий курс, пока текущий проект не опубликован. Игры используйте как тренажёр между учебными блоками — 15–30 минут, а не как замену практике.</p>
+    </div>
+  </section>
+
+  <section class="section" id="route">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">01 / Маршрут</div>
+        <div>
+          <h2>24 месяца: от базы до «π-образного» профиля</h2>
+          <p class="section-intro">Маршрут универсален, но темп зависит от старта. Если вы уже работаете, сократите базу и начните с фазы 2. Если начинаете с нуля, не пропускайте фундамент и Git/Linux.</p>
+        </div>
+      </div>
+      <div class="route">
+        <div class="route-item"><div class="route-time">Неделя 0<small>Диагностика</small></div><div class="route-content"><h3>Собрать карту и выбрать трек</h3><p>Пройдите самооценку, выберите один трек и один «якорный» навык. Настройте окружение: Git, Linux/WSL, редактор, Notion/Obsidian для заметок. <b>Артефакт:</b> личная карта навыков и план на 12 недель.</p><div class="route-tags"><span>Git</span><span>Linux</span><span>Планирование</span></div><div class="route-links">Ресурсы: <a href="#s12">обучение</a> · <a href="#s10">английский</a></div></div></div>
+        <div class="route-item"><div class="route-time">Месяц 1<small>Фундамент</small></div><div class="route-content"><h3>База, без которой не работают инструменты</h3><p>Linux и командная строка, Git, SQL, HTTP, базовые алгоритмы, принципы ИИ. Не углубляйтесь в фреймворки. <b>Артефакт:</b> мини-проект на GitHub — парсер/дашборд/утилита с README и тестами.</p><div class="route-tags"><span>Linux</span><span>Git</span><span>SQL</span><span>HTTP</span></div><div class="route-links">Ресурсы: <a href="#s05">Linux/Git</a> · <a href="#s02">SQL</a> · <a href="#s12">обучение</a></div></div></div>
+        <div class="route-item"><div class="route-time">Месяцы 2–3<small>Инструменты</small></div><div class="route-content"><h3>Первый рабочий прототип</h3><p>Один курс по треку + одна игра для повторения. Соберите прототип: RAG-ассистент, дашборд, аудит веб-приложения или прототип продукта. <b>Артефакт:</b> демо + короткое видео/статья «что получилось и что нет».</p><div class="route-tags"><span>AI</span><span>Data</span><span>Security</span><span>Product</span></div><div class="route-links">Ресурсы: <a href="#s01">AI</a> · <a href="#s02">данные</a> · <a href="#s03">ИБ</a> · <a href="#s06">продукт</a></div></div></div>
+        <div class="route-item"><div class="route-time">Месяцы 4–6<small>Глубина</small></div><div class="route-content"><h3>Довести до продакшена</h3><p>Добавьте тесты, CI, логирование, безопасность, оценку качества и стоимость. Разберите один legacy/миграционный кейс или инцидент. <b>Артефакт:</b> production-ready проект с метриками и разбором trade-offs.</p><div class="route-tags"><span>Архитектура</span><span>ИБ</span><span>Cloud</span><span>FinOps</span></div><div class="route-links">Ресурсы: <a href="#s04">архитектура</a> · <a href="#s05">облака</a> · <a href="#s03">ИБ</a></div></div></div>
+        <div class="route-item"><div class="route-time">Месяцы 7–12<small>Портфолио</small></div><div class="route-content"><h3>Три кейса и публичная экспертиза</h3><p>Соберите 3 кейса с измеримым результатом: AI-пилот, миграция, аудит или продуктовая гипотеза. Начните писать/выступать. Подтяните английский до чтения документации и созвонов. <b>Артефакт:</b> портфолио, 2 статьи, 1 выступление.</p><div class="route-tags"><span>Портфолио</span><span>English</span><span>Коммуникация</span></div><div class="route-links">Ресурсы: <a href="#s08">коммуникация</a> · <a href="#s10">английский</a> · <a href="#s12">обучение</a></div></div></div>
+        <div class="route-item"><div class="route-time">Месяцы 13–24<small>π-образность</small></div><div class="route-content"><h3>Вторая глубина и лидерство</h3><p>Добавьте вторую вертикаль — домен, ИБ, данные или ИИ. Ведите проект/направление, менторьте, разберитесь в регуляторике. <b>Артефакт:</b> case study уровня «до/после» и измеримый вклад в команду/бизнес.</p><div class="route-tags"><span>Лидерство</span><span>Домен</span><span>Governance</span><span>Менторство</span></div><div class="route-links">Ресурсы: <a href="#s09">регуляторика</a> · <a href="#s11">домен</a> · <a href="#s08">коммуникация</a></div></div></div>
+      </div>
+      <div class="week">
+        <div class="week-head"><b>Недельный ритм: 6–8 часов</b><span>пример, адаптируйте под себя</span></div>
+        <div class="week-grid">
+          <div class="week-day"><b>Пн</b><span>Курс<br>1 ч</span></div>
+          <div class="week-day"><b>Вт</b><span>Практика<br>1 ч</span></div>
+          <div class="week-day"><b>Ср</b><span>Док/статья<br>1 ч</span></div>
+          <div class="week-day"><b>Чт</b><span>Проект<br>1 ч</span></div>
+          <div class="week-day"><b>Пт</b><span>Игра/сообщество<br>1 ч</span></div>
+          <div class="week-day"><b>Сб</b><span>Проект<br>2 ч</span></div>
+          <div class="week-day"><b>Вс</b><span>Рефлексия<br>30 мин</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="skills">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">02 / 12 навыков</div>
+        <div>
+          <h2>Библиотека: что смотреть, что делать, во что играть</h2>
+          <p class="section-intro">Для каждого навыка — 4 бесплатных ресурса, практическое задание и игры. Ссылки ведут на официальные страницы; часть курсов бесплатна в режиме аудита, часть — free tier. Проверяйте условия перед регистрацией.</p>
+        </div>
+      </div>
+
+      <article class="skill-block" id="s01">
+        <div class="skill-head"><div class="skill-num">01</div><div><h3>AI-инженерия и оркестрация агентов</h3><p>LLM, RAG, tool calling, evals, guardrails, LLMOps. Цель — довести демо до продакшена.</p></div><span class="level">Practitioner</span></div>
+        <div class="resource-grid">
+          <a class="resource" href="https://www.elementsofai.com/" target="_blank" rel="noopener noreferrer"><span class="badge free">Курс</span><b>Elements of AI</b><small>EN · 20–30 ч · база ИИ</small></a>
+          <a class="resource" href="https://huggingface.co/learn/agents-course" target="_blank" rel="noopener noreferrer"><span class="badge free">Курс</span><b>Hugging Face Agents Course</b><small>EN · 20–30 ч · агенты</small></a>
+          <a class="resource" href="https://github.com/microsoft/generative-ai-for-beginners" target="_blank" rel="noopener noreferrer"><span class="badge free">Курс</span><b>Generative AI for Beginners</b><small>EN · 21 урок · код</small></a>
+          <a class="resource" href="https://www.promptingguide.ai/" target="_blank" rel="noopener noreferrer"><span class="badge free">Гайд</span><b>Prompt Engineering Guide</b><small>EN/RU · справочник</small></a>
+          <a class="resource" href="https://cookbook.openai.com/" target="_blank" rel="noopener noreferrer"><span class="badge free">Практика</span><b>OpenAI Cookbook</b><small>EN · рецепты и код</small></a>
+          <a class="resource" href="https://github.com/langchain-ai/rag-from-scratch" target="_blank" rel="noopener noreferrer"><span class="badge free">Код</span><b>RAG from Scratch</b><small>EN · RAG по шагам</small></a>
+        </div>
+        <div class="practice"><b>Практика:</b> соберите RAG-ассистента по 20 документам, добавьте 20 тестовых вопросов, метрики точности и стоимости, защиту от prompt injection. Опубликуйте README с ограничениями.</div>
+        <div class="game-line"><b>Игры:</b> <a href="https://iterixs.com/en/games/icaro-no-responde" target="_blank" rel="noopener noreferrer">Icarus Is Not Responding</a> · <a href="https://gandalf.lakera.ai/" target="_blank" rel="noopener noreferrer">Gandalf</a> · <a href="https://tensortrust.ai/" target="_blank" rel="noopener noreferrer">Tensor Trust</a></div>
+      </article>
+
+      <article class="skill-block" id="s02">
+        <div class="skill-head"><div class="skill-num">02</div><div><h3>Инженерия данных и аналитика</h3><p>SQL, пайплайны, качество, происхождение данных, BI и статистика.</p></div><span class="level">Practitioner</span></div>
+        <div class="resource-grid">
+          <a class="resource" href="https://github.com/DataTalksClub/data-engineering-zoomcamp" target="_blank" rel="noopener noreferrer"><span class="badge free">Курс</span><b>Data Engineering Zoomcamp</b><small>EN · 9 недель · пайплайны</small></a>
+          <a class="resource" href="https://www.kaggle.com/learn" target="_blank" rel="noopener noreferrer"><span class="badge free">Курсы</span><b>Kaggle Learn</b><small>EN · микро-курсы</small></a>
+          <a class="resource" href="https://mode.com/sql-tutorial/" target="_blank" rel="noopener noreferrer"><span class="badge free">Туториал</span><b>Mode SQL Tutorial</b><small>EN · SQL для аналитика</small></a>
+          <a class="resource" href="https://selectstarsql.com/" target="_blank" rel="noopener noreferrer"><span class="badge free">Практика</span><b>Select Star SQL</b><small>EN · интерактивный SQL</small></a>
+          <a class="resource" href="https://learn.getdbt.com/" target="_blank" rel="noopener noreferrer"><span class="badge free">Курс</span><b>dbt Learn</b><small>EN · трансформации</small></a>
+          <a class="resource" href="https://developer.confluent.io/courses/apache-kafka/events/" target="_blank" rel="noopener noreferrer"><span class="badge free">Курс</span><b>Kafka 101</b><small>EN · стриминг</small></a>
+        </div>
+        <div class="practice"><b>Практика:</b> возьмите открытый датасет, постройте слой staging → marts, добавьте тесты качества и дашборд. Опишите, какие метрики могут вводить в заблуждение и почему.</div>
+        <div class="game-line"><b>Игры:</b> <a href="https://iterixs.com/en/games/puerto-niebla" target="_blank" rel="noopener noreferrer">Fog Harbor</a> · <a href="https://iterixs.com/en/games/senal-perdida" target="_blank" rel="noopener noreferrer">Signal Lost</a> · <a href="https://mystery.knightlab.com/" target="_blank" rel="noopener noreferrer">SQL Murder Mystery</a></div>
+      </article>
+
+      <article class="skill-block" id="s03">
+        <div class="skill-head"><div class="skill-num">03</div><div><h3>Кибербезопасность и DevSecOps</h3><p>Threat modeling, AppSec, IAM, K8s security, КИИ и комплаенс.</p></div><span class="level">Practitioner</span></div>
+        <div class="resource-grid">
+          <a class="resource" href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer"><span class="badge free">Лабы</span><b>PortSwigger Web Security Academy</b><small>EN · web-уязвимости</small></a>
+          <a class="resource" href="https://tryhackme.com/" target="_blank" rel="noopener noreferrer"><span class="badge freemium">Free tier</span><b>TryHackMe</b><small>EN · комнаты по ИБ</small></a>
+          <a class="resource" href="https://overthewire.org/wargames/" target="_blank" rel="noopener noreferrer"><span class="badge free">Wargames</span><b>OverTheWire</b><small>EN · Linux/CTF</small></a>
+          <a class="resource" href="https://picoctf.org/" target="_blank" rel="noopener noreferrer"><span class="badge free">CTF</span><b>picoCTF</b><small>EN · для новичков</small></a>
+          <a class="resource" href="https://owasp.org/www-project-top-ten/" target="_blank" rel="noopener noreferrer"><span class="badge free">Стандарт</span><b>OWASP Top 10</b><small>EN · база AppSec</small></a>
+          <a class="resource" href="https://www.coursera.org/professional-certificates/google-cybersecurity" target="_blank" rel="noopener noreferrer"><span class="badge free">Аудит</span><b>Google Cybersecurity</b><small>EN · карьерный курс</small></a>
+        </div>
+        <div class="practice"><b>Практика:</b> разверните OWASP Juice Shop, проведите threat model и найдите 5 уязвимостей. Оформите отчёт: риск, доказательство, исправление, остаточный риск.</div>
+        <div class="game-line"><b>Игры:</b> <a href="https://rootquest.app" target="_blank" rel="noopener noreferrer">RootQuest</a> · <a href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer">PortSwigger Labs</a> · <a href="https://overthewire.org/wargames/bandit/" target="_blank" rel="noopener noreferrer">Bandit</a></div>
+      </article>
+
+      <article class="skill-block" id="s04">
+        <div class="skill-head"><div class="skill-num">04</div><div><h3>Архитектура и системное мышление</h3><p>Границы, trade-offs, интеграции, надёжность, стоимость и legacy.</p></div><span class="level">Advanced</span></div>
+        <div class="resource-grid">
+          <a class="resource" href="https://github.com/donnemartin/system-design-primer" target="_blank" rel="noopener noreferrer"><span class="badge free">Гайд</span><b>System Design Primer</b><small>EN · база проектирования</small></a>
+          <a class="resource" href="https://c4model.com/" target="_blank" rel="noopener noreferrer"><span class="badge free">Метод</span><b>C4 model</b><small>EN · диаграммы</small></a>
+          <a class="resource" href="https://www.developertoarchitect.com/lessons/" target="_blank" rel="noopener noreferrer"><span class="badge free">Уроки</span><b>Developer to Architect</b><small>EN · архитектурные уроки</small></a>
+          <a class="resource" href="https://github.com/TheKataLog" target="_blank" rel="noopener noreferrer"><span class="badge free">Ката</span><b>Architecture Kata Log</b><small>EN · практика решений</small></a>
+          <a class="resource" href="https://learn.microsoft.com/en-us/azure/architecture/" target="_blank" rel="noopener noreferrer"><span class="badge free">Каталог</span><b>Azure Architecture Center</b><small>EN · паттерны</small></a>
+          <a class="resource" href="https://pdos.csail.mit.edu/6.824/" target="_blank" rel="noopener noreferrer"><span class="badge free">Курс</span><b>MIT 6.824</b><small>EN · распределённые системы</small></a>
+        </div>
+        <div class="practice"><b>Практика:</b> спроектируйте сервис на 1 млн пользователей: C4-диаграмма, 3 ADR, расчёт стоимости, план деградации и восстановления. Защитите решение перед «заказчиком».</div>
+        <div class="game-line"><b>Игры:</b> <a href="https://fly.io/dist-sys/" target="_blank" rel="noopener noreferrer">Gossip Glomers</a> · <a href="https://play.elevatorsaga.com/" target="_blank" rel="noopener noreferrer">Elevator Saga</a> · <a href="https://nandgame.com/" target="_blank" rel="noopener noreferrer">Nand Game</a></div>
+      </article>
+
+      <article class="skill-block" id="s05">
+        <div class="skill-head"><div class="skill-num">05</div><div><h3>Облака, Kubernetes и платформенная инженерия</h3><p>IaC, CI/CD, observability, FinOps, гибрид и on-prem.</p></div><span class="level">Practitioner</span></div>
+        <div class="resource-grid">
+          <a class="resource" href="https://killercoda.com/" target="_blank" rel="noopener noreferrer"><span class="badge free">Лабы</span><b>Killercoda</b><small>EN · интерактивные среды</small></a>
+          <a class="resource" href="https://sadservers.com/" target="_blank" rel="noopener noreferrer"><span class="badge free">Задачи</span><b>SadServers</b><small>EN · Linux/DevOps</small></a>
+          <a class="resource" href="https://labs.play-with-docker.com/" target="_blank" rel="noopener noreferrer"><span class="badge free">Песочница</span><b>Play with Docker</b><small>EN · контейнеры</small></a>
+          <a class="resource" href="https://kubernetes.io/docs/tutorials/" target="_blank" rel="noopener noreferrer"><span class="badge free">Туториал</span><b>Kubernetes Tutorials</b><small>EN · K8s</small></a>
+          <a class="resource" href="https://developer.hashicorp.com/terraform/tutorials" target="_blank" rel="noopener noreferrer"><span class="badge free">Туториал</span><b>Terraform Tutorials</b><small>EN · IaC</small></a>
+          <a class="resource" href="https://sre.google/sre-book/table-of-contents/" target="_blank" rel="noopener noreferrer"><span class="badge free">Книга</span><b>Google SRE Book</b><small>EN · надёжность</small></a>
+        </div>
+        <div class="practice"><b>Практика:</b> поднимите сервис в Kubernetes, опишите IaC, настройте CI/CD и алерты. Посчитайте стоимость месяца и предложите 3 оптимизации.</div>
+        <div class="game-line"><b>Игры:</b> <a href="https://sadservers.com/" target="_blank" rel="noopener noreferrer">SadServers</a> · <a href="https://learngitbranching.js.org/" target="_blank" rel="noopener noreferrer">Learn Git Branching</a> · <a href="https://gitlab.com/slackermedia/bashcrawl" target="_blank" rel="noopener noreferrer">Bashcrawl</a></div>
+      </article>
+
+      <article class="skill-block" id="s06">
+        <div class="skill-head"><div class="skill-num">06</div><div><h3>Продуктовое мышление и бизнес-анализ</h3><p>Требования, метрики, экономика, BPMN, гипотезы и стейкхолдеры.</p></div><span class="level">Practitioner</span></div>
+        <div class="resource-grid">
+          <a class="resource" href="https://www.atlassian.com/agile" target="_blank" rel="noopener noreferrer"><span class="badge free">Гайд</span><b>Atlassian Agile Coach</b><small>EN · agile-практики</small></a>
+          <a class="resource" href="https://scrumguides.org/" target="_blank" rel="noopener noreferrer"><span class="badge free">Стандарт</span><b>Scrum Guide</b><small>EN/RU · Scrum</small></a>
+          <a class="resource" href="https://productschool.com/resources" target="_blank" rel="noopener noreferrer"><span class="badge free">Ресурсы</span><b>Product School: Free Resources</b><small>EN · шаблоны, ebooks, подкаст</small></a>
+          <a class="resource" href="https://camunda.com/bpmn/" target="_blank" rel="noopener noreferrer"><span class="badge free">Гайд</span><b>BPMN Guide</b><small>EN · процессы</small></a>
+          <a class="resource" href="https://www.producttalk.org/product-discovery/" target="_blank" rel="noopener noreferrer"><span class="badge free">Статьи</span><b>Product Discovery</b><small>EN · интервью и гипотезы</small></a>
+          <a class="resource" href="https://leanstack.com/lean-canvas" target="_blank" rel="noopener noreferrer"><span class="badge free">Шаблон</span><b>Lean Canvas</b><small>EN · бизнес-модель</small></a>
+        </div>
+        <div class="practice"><b>Практика:</b> выберите продукт, проведите 5 интервью, сформулируйте JTBD, соберите Lean Canvas и приоритизируйте backlog. Защитите решение по метрикам, а не по вкусу.</div>
+        <div class="game-line"><b>Игры:</b> <a href="https://sanfransim.com/" target="_blank" rel="noopener noreferrer">San Fran Sim</a> · <a href="https://slingshotsim.org/" target="_blank" rel="noopener noreferrer">The Slingshot</a> · <a href="https://superglue.games/games/consensus" target="_blank" rel="noopener noreferrer">Consensus</a></div>
+      </article>
+      <article class="skill-block" id="s07">
+        <div class="skill-head"><div class="skill-num">07</div><div><h3>Критическое мышление и верификация AI</h3><p>Проверка фактов, кода и выводов моделей; статистика, логика, red teaming.</p></div><span class="level">Meta-skill</span></div>
+        <div class="resource-grid">
+          <a class="resource" href="https://callingbullshit.org/" target="_blank" rel="noopener noreferrer"><span class="badge free">Курс</span><b>Calling Bullshit</b><small>EN · данные и аргументы</small></a>
+          <a class="resource" href="https://getbadnews.com/" target="_blank" rel="noopener noreferrer"><span class="badge free">Игра</span><b>Get Bad News</b><small>EN · дезинформация</small></a>
+          <a class="resource" href="https://harmonysquare.game/" target="_blank" rel="noopener noreferrer"><span class="badge free">Игра</span><b>Harmony Square</b><small>EN · манипуляции</small></a>
+          <a class="resource" href="https://spotthetroll.org/" target="_blank" rel="noopener noreferrer"><span class="badge free">Игра</span><b>Spot the Troll</b><small>EN · фейковые аккаунты</small></a>
+          <a class="resource" href="https://factitious.augamestudio.com/" target="_blank" rel="noopener noreferrer"><span class="badge free">Игра</span><b>Factitious</b><small>EN · проверка новостей</small></a>
+          <a class="resource" href="https://gandalf.lakera.ai/" target="_blank" rel="noopener noreferrer"><span class="badge free">Игра</span><b>Gandalf</b><small>EN · prompt injection</small></a>
+        </div>
+        <div class="practice"><b>Практика:</b> возьмите 5 AI-ответов по вашей теме и проверьте каждое утверждение по первоисточникам. Составьте чек-лист из 7 вопросов, который ловит галлюцинации и «почти правильный» код.</div>
+        <div class="game-line"><b>Игры:</b> <a href="https://getbadnews.com/" target="_blank" rel="noopener noreferrer">Get Bad News</a> · <a href="https://harmonysquare.game/" target="_blank" rel="noopener noreferrer">Harmony Square</a> · <a href="https://tensortrust.ai/" target="_blank" rel="noopener noreferrer">Tensor Trust</a></div>
+      </article>
+
+      <article class="skill-block" id="s08">
+        <div class="skill-head"><div class="skill-num">08</div><div><h3>Коммуникация и фасилитация</h3><p>Письменная речь, презентации, переговоры, менторство, работа со стейкхолдерами.</p></div><span class="level">Meta-skill</span></div>
+        <div class="resource-grid">
+          <a class="resource" href="https://developers.google.com/tech-writing" target="_blank" rel="noopener noreferrer"><span class="badge free">Курс</span><b>Google Technical Writing</b><small>EN · техническое письмо</small></a>
+          <a class="resource" href="https://learn.microsoft.com/en-us/style-guide/welcome/" target="_blank" rel="noopener noreferrer"><span class="badge free">Гайд</span><b>Microsoft Writing Style Guide</b><small>EN · стиль документации</small></a>
+          <a class="resource" href="https://www.toastmasters.org/find-a-club" target="_blank" rel="noopener noreferrer"><span class="badge free">Клуб</span><b>Toastmasters</b><small>EN/RU · визит бесплатно</small></a>
+          <a class="resource" href="https://www.coursera.org/learn/negotiation" target="_blank" rel="noopener noreferrer"><span class="badge free">Аудит</span><b>Successful Negotiation</b><small>EN · переговоры</small></a>
+          <a class="resource" href="https://skillxgames.com/blog/speak-up" target="_blank" rel="noopener noreferrer"><span class="badge free">Игра</span><b>Speak Up</b><small>EN · ассертивная коммуникация</small></a>
+          <a class="resource" href="https://superglue.games/games/consensus" target="_blank" rel="noopener noreferrer"><span class="badge free">Игра</span><b>Consensus</b><small>EN · переговоры в группе</small></a>
+        </div>
+        <div class="practice"><b>Практика:</b> объясните архитектурное решение трём разным аудиториям — инженеру, продакту и финансисту. Запишите 5-минутное видео; попросите двух коллег пересказать решение.</div>
+        <div class="game-line"><b>Игры:</b> <a href="https://codenames.game/" target="_blank" rel="noopener noreferrer">Codenames</a> · <a href="https://skribbl.io/" target="_blank" rel="noopener noreferrer">Skribbl.io</a> · <a href="https://garticphone.com/" target="_blank" rel="noopener noreferrer">Gartic Phone</a></div>
+      </article>
+
+      <article class="skill-block" id="s09">
+        <div class="skill-head"><div class="skill-num">09</div><div><h3>Регуляторная грамотность и AI governance</h3><p>EU AI Act, 243-ФЗ, 152-ФЗ, 187-ФЗ, ФСТЭК, оценка рисков и документация.</p></div><span class="level">Advanced</span></div>
+        <div class="resource-grid">
+          <a class="resource" href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj" target="_blank" rel="noopener noreferrer"><span class="badge free">Закон</span><b>EU AI Act</b><small>EN · официальный текст</small></a>
+          <a class="resource" href="https://artificialintelligenceact.eu/" target="_blank" rel="noopener noreferrer"><span class="badge free">Навигатор</span><b>AI Act Explorer</b><small>EN · разбор статей</small></a>
+          <a class="resource" href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener noreferrer"><span class="badge free">Рамка</span><b>NIST AI RMF</b><small>EN · управление рисками</small></a>
+          <a class="resource" href="https://owaspai.org/" target="_blank" rel="noopener noreferrer"><span class="badge free">Гайд</span><b>OWASP AI Exchange</b><small>EN · AI security</small></a>
+          <a class="resource" href="http://kremlin.ru/acts/bank/53467" target="_blank" rel="noopener noreferrer"><span class="badge free">Закон</span><b>243-ФЗ</b><small>RU · поддержка ИИ</small></a>
+          <a class="resource" href="https://aiblindspot.ai/cards" target="_blank" rel="noopener noreferrer"><span class="badge free">Карты</span><b>AI Blindspot</b><small>EN · print-and-play</small></a>
+        </div>
+        <div class="practice"><b>Практика:</b> составьте карту рисков для AI-системы: классификация, данные, пользователи, вред, меры контроля, документация. Сопоставьте с EU AI Act и 152-ФЗ.</div>
+        <div class="game-line"><b>Игры:</b> <a href="https://www.moralmachine.net/" target="_blank" rel="noopener noreferrer">Moral Machine</a> · <a href="https://www.survivalofthebestfit.com/" target="_blank" rel="noopener noreferrer">Survival of the Best Fit</a> · <a href="https://aiblindspot.ai/cards" target="_blank" rel="noopener noreferrer">AI Blindspot</a></div>
+      </article>
+
+      <article class="skill-block" id="s10">
+        <div class="skill-head"><div class="skill-num">10</div><div><h3>Английский и глобальная кооперация</h3><p>Документация, письменная коммуникация, async, open source и международные команды.</p></div><span class="level">Foundation</span></div>
+        <div class="resource-grid">
+          <a class="resource" href="https://www.bbc.co.uk/learningenglish/" target="_blank" rel="noopener noreferrer"><span class="badge free">Курс</span><b>BBC Learning English</b><small>EN · аудио и лексика</small></a>
+          <a class="resource" href="https://www.cambridgeenglish.org/learning-english/" target="_blank" rel="noopener noreferrer"><span class="badge free">Упражнения</span><b>Cambridge Learning English</b><small>EN · уровень и практика</small></a>
+          <a class="resource" href="https://www.duolingo.com/" target="_blank" rel="noopener noreferrer"><span class="badge free">Приложение</span><b>Duolingo</b><small>EN/RU · ежедневные streak</small></a>
+          <a class="resource" href="https://lyricstraining.com/" target="_blank" rel="noopener noreferrer"><span class="badge free">Игра</span><b>LyricsTraining</b><small>EN · аудирование</small></a>
+          <a class="resource" href="https://freerice.com/" target="_blank" rel="noopener noreferrer"><span class="badge free">Игра</span><b>FreeRice</b><small>EN · словарь</small></a>
+          <a class="resource" href="https://www.coursera.org/learn/careerdevelopment" target="_blank" rel="noopener noreferrer"><span class="badge free">Аудит</span><b>English for Career Development</b><small>EN · карьерный английский</small></a>
+        </div>
+        <div class="practice"><b>Практика:</b> напишите README и 10 commit-сообщений на английском; проведите 10-минутный stand-up по-английски. Раз в неделю читайте документацию без переводчика.</div>
+        <div class="game-line"><b>Игры:</b> <a href="https://www.duolingo.com/" target="_blank" rel="noopener noreferrer">Duolingo</a> · <a href="https://lyricstraining.com/" target="_blank" rel="noopener noreferrer">LyricsTraining</a> · <a href="https://spaceteam.ca/" target="_blank" rel="noopener noreferrer">Spaceteam</a></div>
+      </article>
+
+      <article class="skill-block" id="s11">
+        <div class="skill-head"><div class="skill-num">11</div><div><h3>Доменная экспертиза</h3><p>«IT + X»: финансы, ритейл, промышленность, госсектор, edtech или медицина.</p></div><span class="level">Advanced</span></div>
+        <div class="resource-grid">
+          <a class="resource" href="https://martinfowler.com/bliki/DomainDrivenDesign.html" target="_blank" rel="noopener noreferrer"><span class="badge free">Статья</span><b>Domain-Driven Design</b><small>EN · язык домена</small></a>
+          <a class="resource" href="https://www.coursera.org/learn/fintech" target="_blank" rel="noopener noreferrer"><span class="badge free">Аудит</span><b>FinTech</b><small>EN · финансы и технологии</small></a>
+          <a class="resource" href="https://olc.worldbank.org/" target="_blank" rel="noopener noreferrer"><span class="badge free">Курсы</span><b>World Bank OLC</b><small>EN · govtech и развитие</small></a>
+          <a class="resource" href="https://habr.com/ru/" target="_blank" rel="noopener noreferrer"><span class="badge free">Кейсы</span><b>Хабр</b><small>RU · отраслевые разборы</small></a>
+          <a class="resource" href="https://yandex.cloud/ru/docs" target="_blank" rel="noopener noreferrer"><span class="badge free">Документация</span><b>Yandex Cloud Docs</b><small>RU · российские кейсы</small></a>
+          <a class="resource" href="https://sanfransim.com/" target="_blank" rel="noopener noreferrer"><span class="badge free">Игра</span><b>San Fran Sim</b><small>EN · SaaS-метрики</small></a>
+        </div>
+        <div class="practice"><b>Практика:</b> выберите отрасль и составьте карту ценности: процессы, данные, регуляторика, 5 болей, 3 метрики. Проверьте гипотезы на 3 экспертах.</div>
+        <div class="game-line"><b>Игры:</b> <a href="https://sanfransim.com/" target="_blank" rel="noopener noreferrer">San Fran Sim</a> · <a href="https://www.mcvideogame.com/" target="_blank" rel="noopener noreferrer">McDonald's Video Game</a> · <a href="https://virtonomics.com/" target="_blank" rel="noopener noreferrer">Virtonomics</a></div>
+      </article>
+
+      <article class="skill-block" id="s12">
+        <div class="skill-head"><div class="skill-num">12</div><div><h3>Обучаемость и адаптивность</h3><p>Циклы обучения, портфолио, эксперименты, управление вниманием и энергией.</p></div><span class="level">Meta-skill</span></div>
+        <div class="resource-grid">
+          <a class="resource" href="https://www.coursera.org/learn/learning-how-to-learn" target="_blank" rel="noopener noreferrer"><span class="badge free">Аудит</span><b>Learning How to Learn</b><small>EN/RU · методика обучения</small></a>
+          <a class="resource" href="https://www.theodinproject.com/" target="_blank" rel="noopener noreferrer"><span class="badge free">Курс</span><b>The Odin Project</b><small>EN · полный путь в web</small></a>
+          <a class="resource" href="https://www.freecodecamp.org/" target="_blank" rel="noopener noreferrer"><span class="badge free">Курс</span><b>freeCodeCamp</b><small>EN · практика с проектами</small></a>
+          <a class="resource" href="https://cs50.harvard.edu/x/" target="_blank" rel="noopener noreferrer"><span class="badge free">Курс</span><b>CS50</b><small>EN · фундамент CS</small></a>
+          <a class="resource" href="https://missing.csail.mit.edu/" target="_blank" rel="noopener noreferrer"><span class="badge free">Курс</span><b>MIT Missing Semester</b><small>EN · инструменты инженера</small></a>
+          <a class="resource" href="https://roadmap.sh/" target="_blank" rel="noopener noreferrer"><span class="badge free">Карта</span><b>roadmap.sh</b><small>EN · траектории</small></a>
+        </div>
+        <div class="practice"><b>Практика:</b> соберите личный 12-недельный план: один навык глубины, один мета-навык, один проект. Ведите недельный журнал «что сработало / что нет».</div>
+        <div class="game-line"><b>Игры:</b> <a href="https://habitica.com/" target="_blank" rel="noopener noreferrer">Habitica</a> · <a href="https://monkeytype.com/" target="_blank" rel="noopener noreferrer">Monkeytype</a> · <a href="https://adventofcode.com/" target="_blank" rel="noopener noreferrer">Advent of Code</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="tracks">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">03 / Треки</div>
+        <div>
+          <h2>Выберите одну глубину — остальное фоном</h2>
+          <p class="section-intro">Трек — это не пожизненный выбор, а фокус на 6 месяцев. В каждом треке — якорные навыки, первый проект и игры для повторения.</p>
+        </div>
+      </div>
+      <div class="tracks">
+        <article class="track"><span class="mono">TRACK 01</span><h3>AI / Data</h3><p>Для тех, кто хочет строить AI-продукты и данные: от RAG и evals до пайплайнов и метрик.</p><ul><li>Якорь: AI-инженерия + инженерия данных.</li><li>Проект: RAG-ассистент с evals, метриками стоимости и защитой от injection.</li><li>Игры: Icarus Is Not Responding, Fog Harbor, Tensor Trust.</li><li>Старт: <a href="#s01">навык 01</a> и <a href="#s02">навык 02</a>.</li></ul></article>
+        <article class="track"><span class="mono">TRACK 02</span><h3>Security / Infra</h3><p>Для тех, кто отвечает за надёжность, безопасность и инфраструктуру: от Kubernetes до КИИ.</p><ul><li>Якорь: кибербезопасность + облака/платформа.</li><li>Проект: аудит веб-приложения + IaC-стенд + план реагирования.</li><li>Игры: RootQuest, PortSwigger Labs, SadServers, Crisis Bridge.</li><li>Старт: <a href="#s03">навык 03</a> и <a href="#s05">навык 05</a>.</li></ul></article>
+        <article class="track"><span class="mono">TRACK 03</span><h3>Product / Analyst</h3><p>Для тех, кто соединяет бизнес и технологии: требования, метрики, экономика, коммуникация.</p><ul><li>Якорь: продукт/бизнес-анализ + данные + коммуникация.</li><li>Проект: исследование, Lean Canvas, дашборд и A/B-гипотеза.</li><li>Игры: San Fran Sim, The Slingshot, Consensus, Product Pulse.</li><li>Старт: <a href="#s06">навык 06</a> и <a href="#s08">навык 08</a>.</li></ul></article>
+        <article class="track"><span class="mono">TRACK 04</span><h3>Российский стек / интеграция</h3><p>Для тех, кто работает с импортозамещением, 1С, Postgres, Astra Linux и Yandex Cloud.</p><ul><li>Якорь: архитектура + миграции + регуляторика.</li><li>Проект: план миграции сервиса с оценкой рисков, стоимости и downtime.</li><li>Игры: Legacy Maze, Archipelago, Compliance Quest.</li><li>Старт: <a href="#s04">навык 04</a>, <a href="#s09">навык 09</a>, <a href="#ru">RU-ресурсы</a>.</li></ul></article>
+      </div>
+      <p class="note"><b>Правило выбора:</b> если сомневаетесь, выбирайте трек, в котором у вас уже есть рабочий контекст. Домен и данные дают преимущество, которое сложнее скопировать, чем очередной фреймворк.</p>
+    </div>
+  </section>
+
+  <section class="section" id="ru">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">04 / RU-ресурсы</div>
+        <div>
+          <h2>Бесплатные и условно-бесплатные ресурсы на русском</h2>
+          <p class="section-intro">Глобальные курсы сильны глубиной, российские — контекстом и стеком. Фильтруйте бесплатные курсы на Stepik и «Открытом образовании», читайте документацию вендоров и нормативку.</p>
+        </div>
+      </div>
+      <div class="ru-grid">
+        <a class="ru-link" href="https://stepik.org/catalog" target="_blank" rel="noopener noreferrer"><b>Stepik</b><small>Каталог курсов; фильтр «бесплатные»</small></a>
+        <a class="ru-link" href="https://openedu.ru/course/" target="_blank" rel="noopener noreferrer"><b>Открытое образование</b><small>Курсы вузов, много бесплатных</small></a>
+        <a class="ru-link" href="https://habr.com/ru/" target="_blank" rel="noopener noreferrer"><b>Хабр</b><small>Статьи, кейсы, разборы технологий</small></a>
+        <a class="ru-link" href="https://academy.yandex.ru/" target="_blank" rel="noopener noreferrer"><b>Академия Яндекса</b><small>Бесплатные курсы и лекции</small></a>
+        <a class="ru-link" href="https://yandex.cloud/ru/docs" target="_blank" rel="noopener noreferrer"><b>Yandex Cloud Docs</b><small>Облака, данные, AI-сервисы</small></a>
+        <a class="ru-link" href="https://postgrespro.ru/docs" target="_blank" rel="noopener noreferrer"><b>Postgres Pro Docs</b><small>Российская СУБД и документация</small></a>
+        <a class="ru-link" href="https://wiki.astralinux.ru/" target="_blank" rel="noopener noreferrer"><b>Astra Linux Wiki</b><small>Отечественная ОС, администрирование</small></a>
+        <a class="ru-link" href="https://uc1.1c.ru/courses/besplatno/" target="_blank" rel="noopener noreferrer"><b>1С: бесплатные курсы</b><small>Базовые курсы для начинающих</small></a>
+        <a class="ru-link" href="https://stepik.org/course/279107" target="_blank" rel="noopener noreferrer"><b>1С с нуля на Stepik</b><small>Бесплатный вводный курс</small></a>
+        <a class="ru-link" href="https://developers.sber.ru/docs/ru/gigachat/overview" target="_blank" rel="noopener noreferrer"><b>GigaChat API</b><small>Документация и примеры</small></a>
+        <a class="ru-link" href="https://yandex.cloud/ru/docs/yandexgpt/" target="_blank" rel="noopener noreferrer"><b>YandexGPT</b><small>API, промпты, интеграции</small></a>
+        <a class="ru-link" href="https://yandex.cloud/ru/training/ycloud" target="_blank" rel="noopener noreferrer"><b>Yandex Cloud: инженер облачных сервисов</b><small>Бесплатный курс с практикой</small></a>
+        <a class="ru-link" href="https://postgrespro.ru/education/courses" target="_blank" rel="noopener noreferrer"><b>Postgres Pro: обучение</b><small>Курсы и материалы; часть бесплатно</small></a>
+        <a class="ru-link" href="https://fstec.ru/" target="_blank" rel="noopener noreferrer"><b>ФСТЭК России</b><small>Требования, документы, КИИ</small></a>
+        <a class="ru-link" href="http://kremlin.ru/acts/bank/53467" target="_blank" rel="noopener noreferrer"><b>243-ФЗ</b><small>Поддержка технологий ИИ</small></a>
+        <a class="ru-link" href="http://www.consultant.ru/document/cons_doc_LAW_61801/" target="_blank" rel="noopener noreferrer"><b>152-ФЗ</b><small>Персональные данные</small></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="games">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">05 / Игры</div>
+        <div>
+          <h2>Карта: навык → игры</h2>
+          <p class="section-intro">Игры не заменяют проект, но дают повторяемую практику и быструю обратную связь. Ниже — бесплатные веб-игры, free tier/мобильные/демо и платные игры. Для платных и игр без веб-версии ниже есть концепции бесплатных веб-адаптаций.</p>
+        </div>
+      </div>
+      <div class="table-shell">
+        <table class="game-table">
+          <thead><tr><th>Навык</th><th>Бесплатно в браузере</th><th>Free tier / mobile / demo</th><th>Платно / офлайн</th><th>Что развивает</th></tr></thead>
+          <tbody>
+            <tr><td>AI-инженерия</td><td><a href="https://iterixs.com/en/games/icaro-no-responde" target="_blank" rel="noopener noreferrer">Icarus Is Not Responding</a><a href="https://gandalf.lakera.ai/" target="_blank" rel="noopener noreferrer">Gandalf</a><a href="https://tensortrust.ai/" target="_blank" rel="noopener noreferrer">Tensor Trust</a><small>Промпты, контекст, агенты, prompt injection</small></td><td class="muted">—</td><td><a href="https://breakpoint.games/g/while-true-learn" target="_blank" rel="noopener noreferrer">while True: learn()</a><small>Платно · <a href="#a-mlflow">концепция ML Flow</a></small></td><td>Проектирование AI-пайплайнов, отладка, безопасность</td></tr>
+            <tr><td>Данные</td><td><a href="https://iterixs.com/en/games/puerto-niebla" target="_blank" rel="noopener noreferrer">Fog Harbor</a><a href="https://iterixs.com/en/games/senal-perdida" target="_blank" rel="noopener noreferrer">Signal Lost</a><a href="https://mystery.knightlab.com/" target="_blank" rel="noopener noreferrer">SQL Murder Mystery</a><a href="https://selectstarsql.com/" target="_blank" rel="noopener noreferrer">Select Star SQL</a><small>SQL, JOIN, агрегаты, расследование</small></td><td class="muted">—</td><td><a href="https://breakpoint.games/g/database-detective" target="_blank" rel="noopener noreferrer">Database Detective</a><small>Платно · <a href="#a-data">концепция Data Detective</a></small></td><td>SQL, качество данных, проверка гипотез</td></tr>
+            <tr><td>Кибербезопасность</td><td><a href="https://rootquest.app" target="_blank" rel="noopener noreferrer">RootQuest</a><a href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer">PortSwigger Labs</a><a href="https://picoctf.org/" target="_blank" rel="noopener noreferrer">picoCTF</a><a href="https://overthewire.org/wargames/" target="_blank" rel="noopener noreferrer">OverTheWire</a><small>30 бесплатных комнат RootQuest; лабы PortSwigger</small></td><td><a href="https://tryhackme.com/" target="_blank" rel="noopener noreferrer">TryHackMe</a><a href="https://www.hackthebox.com/" target="_blank" rel="noopener noreferrer">Hack The Box</a><small>Free tier</small></td><td class="muted">—</td><td>Web/AppSec, Linux, логи, пентест, защита</td></tr>
+            <tr><td>Архитектура</td><td><a href="https://fly.io/dist-sys/" target="_blank" rel="noopener noreferrer">Gossip Glomers</a><a href="https://play.elevatorsaga.com/" target="_blank" rel="noopener noreferrer">Elevator Saga</a><a href="https://nandgame.com/" target="_blank" rel="noopener noreferrer">Nand Game</a><a href="https://deadlockempire.github.io/" target="_blank" rel="noopener noreferrer">Deadlock Empire</a><small>Распределённые системы, оптимизация, concurrency</small></td><td><a href="https://www.factorio.com/" target="_blank" rel="noopener noreferrer">Factorio demo</a><a href="https://shapez.io/" target="_blank" rel="noopener noreferrer">shapez demo</a><small>Бесплатные демо</small></td><td><a href="https://tomorrowcorporation.com/humanresourcemachine" target="_blank" rel="noopener noreferrer">Human Resource Machine</a><a href="https://store.steampowered.com/app/1444480/Turing_Complete/" target="_blank" rel="noopener noreferrer">Turing Complete</a><small>Платно · <a href="#a-tiny">Tiny Machine</a>, <a href="#a-logic">Logic Gate Lab</a></small></td><td>Системное мышление, trade-offs, автоматизация</td></tr>
+            <tr><td>Облака / платформа</td><td><a href="https://sadservers.com/" target="_blank" rel="noopener noreferrer">SadServers</a><a href="https://killercoda.com/" target="_blank" rel="noopener noreferrer">Killercoda</a><a href="https://labs.play-with-docker.com/" target="_blank" rel="noopener noreferrer">Play with Docker</a><a href="https://learngitbranching.js.org/" target="_blank" rel="noopener noreferrer">Learn Git Branching</a><a href="https://gitlab.com/slackermedia/bashcrawl" target="_blank" rel="noopener noreferrer">Bashcrawl</a><small>Linux, Docker, Git, IaC</small></td><td><a href="https://kodekloud.com/free-courses/" target="_blank" rel="noopener noreferrer">KodeKloud Free</a><small>Free courses</small></td><td><a href="https://vim-adventures.com/" target="_blank" rel="noopener noreferrer">Vim Adventures</a><small>Demo бесплатно · <a href="#a-vim">концепция Vim Quest</a></small></td><td>Linux, контейнеры, CI/CD, автоматизация</td></tr>
+            <tr><td>Продукт / аналитика</td><td><a href="https://sanfransim.com/" target="_blank" rel="noopener noreferrer">San Fran Sim</a><a href="https://slingshotsim.org/" target="_blank" rel="noopener noreferrer">The Slingshot</a><a href="https://superglue.games/games/consensus" target="_blank" rel="noopener noreferrer">Consensus</a><a href="https://www.mcvideogame.com/" target="_blank" rel="noopener noreferrer">McDonald's Video Game</a><small>SaaS-метрики, бизнес, переговоры</small></td><td class="muted">—</td><td><a href="https://store.steampowered.com/app/606800/Startup_Company/" target="_blank" rel="noopener noreferrer">Startup Company</a><a href="https://store.steampowered.com/app/239820/Game_Dev_Tycoon/" target="_blank" rel="noopener noreferrer">Game Dev Tycoon</a><small>Платно · <a href="#a-product">концепция Product Pulse</a></small></td><td>Продуктовые решения, экономика, приоритизация</td></tr>
+            <tr><td>Критическое мышление</td><td><a href="https://getbadnews.com/" target="_blank" rel="noopener noreferrer">Get Bad News</a><a href="https://harmonysquare.game/" target="_blank" rel="noopener noreferrer">Harmony Square</a><a href="https://spotthetroll.org/" target="_blank" rel="noopener noreferrer">Spot the Troll</a><a href="https://factitious.augamestudio.com/" target="_blank" rel="noopener noreferrer">Factitious</a><a href="https://www.goviralgame.com/" target="_blank" rel="noopener noreferrer">Go Viral!</a><small>Дезинформация, манипуляции, проверка источников</small></td><td class="muted">—</td><td class="muted">—</td><td>Верификация, логика, медиаграмотность</td></tr>
+            <tr><td>Коммуникация</td><td><a href="https://superglue.games/games/consensus" target="_blank" rel="noopener noreferrer">Consensus</a><a href="https://codenames.game/" target="_blank" rel="noopener noreferrer">Codenames</a><a href="https://skribbl.io/" target="_blank" rel="noopener noreferrer">Skribbl.io</a><a href="https://garticphone.com/" target="_blank" rel="noopener noreferrer">Gartic Phone</a><a href="https://webdiplomacy.net/" target="_blank" rel="noopener noreferrer">WebDiplomacy</a><small>Переговоры, объяснение, доверие</small></td><td><a href="https://spaceteam.ca/" target="_blank" rel="noopener noreferrer">Spaceteam</a><small>Free mobile · <a href="#a-comms">Comms Relay</a></small></td><td><a href="https://www.keeptalkinggame.com/" target="_blank" rel="noopener noreferrer">Keep Talking and Nobody Explodes</a><small>Платно · <a href="#a-crisis">Crisis Bridge</a></small></td><td>Ясность, слушание, координация под давлением</td></tr>
+            <tr><td>Регуляторика / AI governance</td><td><a href="https://www.moralmachine.net/" target="_blank" rel="noopener noreferrer">Moral Machine</a><a href="https://www.survivalofthebestfit.com/" target="_blank" rel="noopener noreferrer">Survival of the Best Fit</a><a href="https://aiblindspot.ai/cards" target="_blank" rel="noopener noreferrer">AI Blindspot cards</a><small>Этика, bias, карта рисков</small></td><td class="muted">—</td><td class="muted">—</td><td>Этическая оценка, выявление blindspots</td></tr>
+            <tr><td>Английский</td><td><a href="https://www.duolingo.com/" target="_blank" rel="noopener noreferrer">Duolingo</a><a href="https://lyricstraining.com/" target="_blank" rel="noopener noreferrer">LyricsTraining</a><a href="https://freerice.com/" target="_blank" rel="noopener noreferrer">FreeRice</a><a href="https://www.bbc.co.uk/learningenglish/" target="_blank" rel="noopener noreferrer">BBC Learning English</a><small>Лексика, аудирование, ежедневная практика</small></td><td><a href="https://spaceteam.ca/" target="_blank" rel="noopener noreferrer">Spaceteam ESL</a><small>Free mobile</small></td><td class="muted">—</td><td>Английский для работы и команд</td></tr>
+            <tr><td>Домен</td><td><a href="https://sanfransim.com/" target="_blank" rel="noopener noreferrer">San Fran Sim</a><a href="https://www.mcvideogame.com/" target="_blank" rel="noopener noreferrer">McDonald's Video Game</a><a href="https://virtonomics.com/" target="_blank" rel="noopener noreferrer">Virtonomics</a><a href="https://slingshotsim.org/" target="_blank" rel="noopener noreferrer">The Slingshot</a><small>SaaS, supply chain, экономика, AI-стартап</small></td><td class="muted">—</td><td><a href="https://www.paradoxinteractive.com/games/cities-skylines" target="_blank" rel="noopener noreferrer">Cities: Skylines</a><small>Платно · <a href="#a-civic">Civic Stack</a></small></td><td>Отраслевые метрики, ограничения, последствия</td></tr>
+            <tr><td>Обучаемость</td><td><a href="https://habitica.com/" target="_blank" rel="noopener noreferrer">Habitica</a><a href="https://monkeytype.com/" target="_blank" rel="noopener noreferrer">Monkeytype</a><a href="https://adventofcode.com/" target="_blank" rel="noopener noreferrer">Advent of Code</a><small>Привычки, скорость, ежедневная практика</small></td><td><a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a><small>Free · интервальные повторения</small></td><td class="muted">—</td><td>Дисциплина, повторение, мета-обучение</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><b>Важно:</b> «бесплатно» означает бесплатный доступ к ядру игры или free tier на момент декабря 2026. Часть сервисов меняет условия; проверяйте перед регистрацией. Для платных игр ниже — концепции бесплатных веб-версий. Прямых игр по 1С, Postgres Pro и Astra Linux почти нет — этот пробел закрывают RU-ресурсы и концепция Legacy Maze.</p>
+    </div>
+  </section>
+
+  <section class="section" id="adapt">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">06 / Веб-адаптации</div>
+        <div>
+          <h2>Платные или «не браузерные» игры → бесплатные веб-концепции</h2>
+          <p class="section-intro">Это не клоны, а оригинальные образовательные игры, вдохновлённые механиками. Цель — сохранить ключевой цикл обучения и убрать барьеры: установку, оплату, мощный ПК и VR. Некоторые концепции пересекаются с портфелем из 10 новых игр — это осознанно: они одновременно закрывают пробел в существующих играх и входят в общую карту покрытия.</p>
+        </div>
+      </div>
+      <div class="adapt-grid">
+        <article class="adapt" id="a-mlflow"><div class="adapt-top"><span class="badge free">Free web</span><span class="badge">AI · данные</span></div><h3>ML Flow</h3><div class="from">Вдохновлено: while True: learn()</div><p>Игрок собирает визуальный ML-пайплайн из блоков «данные → признаки → модель → метрика», чинит утечки данных и переобучение. Вместо реальной модели — быстрый симулятор с понятной обратной связью.</p><div class="mvp">MVP: 8 уровней, 3 типа данных, 1 метрика качества, 15 минут.</div></article>
+        <article class="adapt" id="a-flow"><div class="adapt-top"><span class="badge free">Free web</span><span class="badge">Архитектура</span></div><h3>Flow Factory</h3><div class="from">Вдохновлено: Factorio / shapez</div><p>Браузерная фабрика-автоматизация на маленькой карте: нужно собрать продукт, оптимизировать пропускную способность и пережить сбои. Учит видеть систему, очереди, узкие места и стоимость.</p><div class="mvp">MVP: 6 миссий, 2 ресурса, 1 сбой, лидерборд по эффективности.</div></article>
+        <article class="adapt" id="a-tiny"><div class="adapt-top"><span class="badge free">Free web</span><span class="badge">Алгоритмы</span></div><h3>Tiny Machine</h3><div class="from">Вдохновлено: Human Resource Machine / 7 Billion Humans</div><p>Визуальное программирование офисных роботов: циклы, условия, память, параллелизм. Задачи формулируются как бизнес-процессы, а решение оценивается по шагам и стоимости.</p><div class="mvp">MVP: 20 уровней, редактор команд, 2 метрики — шаги и память.</div></article>
+        <article class="adapt" id="a-logic"><div class="adapt-top"><span class="badge free">Free web</span><span class="badge">Архитектура</span></div><h3>Logic Gate Lab</h3><div class="from">Вдохновлено: Turing Complete</div><p>От NAND до простого CPU: игрок собирает сумматор, память и процессор, затем пишет для него мини-программу. Песочница с уровнями и автоматической проверкой схем.</p><div class="mvp">MVP: 12 уровней, симулятор схем, экспорт решения.</div></article>
+        <article class="adapt" id="a-crisis"><div class="adapt-top"><span class="badge free">Free web</span><span class="badge">Коммуникация</span></div><h3>Crisis Bridge</h3><div class="from">Вдохновлено: Keep Talking and Nobody Explodes</div><p>Кооперативный инцидент: один игрок видит дашборд и логи, другие — runbook и чек-листы. Нужно локализовать сбой, согласовать действия и не сломать сервис. Голос или текстовый чат.</p><div class="mvp">MVP: 3 сценария, 2–4 игрока, роли SOC/PR/юрист/инженер.</div></article>
+        <article class="adapt" id="a-product"><div class="adapt-top"><span class="badge free">Free web</span><span class="badge">Продукт</span></div><h3>Product Pulse</h3><div class="from">Вдохновлено: Startup Company / Game Dev Tycoon</div><p>Игрок ведёт продукт 6 спринтов: интервью, приоритизация, A/B, бюджет, презентация стейкхолдерам. Оценивается не «прибыль», а качество решений и объяснение метрик.</p><div class="mvp">MVP: 1 продукт, 12 событий, 3 метрики, 30 минут.</div></article>
+        <article class="adapt" id="a-civic"><div class="adapt-top"><span class="badge free">Free web</span><span class="badge">Домен · системы</span></div><h3>Civic Stack</h3><div class="from">Вдохновлено: Cities: Skylines / SimCity</div><p>Город как IT-платформа: бюджеты, сервисы, latency, безопасность, доступность. Решения одного департамента ломают другой — учимся системным эффектам и компромиссам.</p><div class="mvp">MVP: 1 город, 6 районов, 3 кризиса, 20 минут.</div></article>
+        <article class="adapt" id="a-vim"><div class="adapt-top"><span class="badge free">Free web</span><span class="badge">Инструменты</span></div><h3>Vim Quest</h3><div class="from">Вдохновлено: Vim Adventures</div><p>Браузерный тренажёр Vim: движение, текстовые объекты, макросы. Уровни — реальные задачи: отредактировать конфиг, пройти по коду, сделать рефакторинг.</p><div class="mvp">MVP: 30 уровней, 20 команд, режим тренировки без таймера.</div></article>
+        <article class="adapt" id="a-comms"><div class="adapt-top"><span class="badge free">Free web</span><span class="badge">Коммуникация</span></div><h3>Comms Relay</h3><div class="from">Вдохновлено: Spaceteam</div><p>Браузерная кооперативная игра на устные инструкции: у каждого игрока уникальный фрагмент информации, вместе нужно собрать систему. Без установки, с текстовым режимом для асинхронной игры.</p><div class="mvp">MVP: 5 сценариев, 2–6 игроков, 10 минут.</div></article>
+        <article class="adapt" id="a-data"><div class="adapt-top"><span class="badge free">Free web</span><span class="badge">Данные</span></div><h3>Data Detective</h3><div class="from">Вдохновлено: Database Detective</div><p>Расследование по «грязной» базе: SQL-запросы, пропуски, дубли, подозрительные выбросы. Игрок должен не только найти ответ, но и объяснить, почему данным можно верить.</p><div class="mvp">MVP: 4 дела, 1 схема БД, подсказки по SQL, 20 минут.</div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="concepts">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">07 / Новые игры</div>
+        <div>
+          <h2>10 концепций, которые закрывают карту навыков</h2>
+          <p class="section-intro">Каждая концепция — самостоятельная бесплатная веб-игра с одним ядром. Вместе они покрывают все 12 навыков; ниже — матрица покрытия. Это не «игра про всё», а портфель коротких тренажёров.</p>
+        </div>
+      </div>
+      <div class="concept-grid">
+        <article class="concept" id="c01"><div class="concept-top"><h3>Signal / Noise</h3><div class="num">01</div></div><p class="one">Данные, метрики и AI-выводы: найти сигнал там, где всё выглядит убедительно.</p><ul><li>Игрок получает датасет и AI-дашборд; проверяет качество, считает метрики, ищет ложные корреляции.</li><li>Миссии: «падение конверсии», «странный A/B», «утечка данных».</li><li>Обратная связь объясняет, где именно ошибка в рассуждении.</li></ul><div class="meta"><span>Данные</span><span>Критическое мышление</span><span>AI</span><span>15 мин</span><span>Single</span></div><p class="mvp">MVP: 3 миссии, 2 датасета, 1 AI-дашборд, без бэкенда.</p></article>
+        <article class="concept" id="c02"><div class="concept-top"><h3>Prompt Forge</h3><div class="num">02</div></div><p class="one">Собери AI-агента, который полезен, безопасен и укладывается в бюджет.</p><ul><li>Игрок проектирует промпт, инструменты, память и guardrails для поддержки клиентов.</li><li>Красная команда атакует prompt injection, утечки и галлюцинации.</li><li>Оценка: качество ответов, стоимость, безопасность, latency.</li></ul><div class="meta"><span>AI</span><span>ИБ</span><span>Этика</span><span>20 мин</span><span>Single / leaderboard</span></div><p class="mvp">MVP: 1 сценарий поддержки, 10 атак, лидерборд.</p></article>
+        <article class="concept" id="c03"><div class="concept-top"><h3>Zero Day: Office</h3><div class="num">03</div></div><p class="one">Инцидент в компании: локализовать, исправить, объяснить и не нарушить закон.</p><ul><li>Роли: SOC, инженер, юрист, коммуникации. У каждого своя информация.</li><li>Нужно остановить атаку, сохранить данные и согласовать сообщение.</li><li>Ветки: 152-ФЗ, 187-ФЗ, уведомление регулятора, репутация.</li></ul><div class="meta"><span>ИБ</span><span>Коммуникация</span><span>Регуляторика</span><span>45 мин</span><span>2–4 игрока</span></div><p class="mvp">MVP: 1 инцидент, 4 роли, текстовый чат.</p></article>
+        <article class="concept" id="c04"><div class="concept-top"><h3>Archipelago</h3><div class="num">04</div></div><p class="one">Спроектируй систему острова: latency, стоимость, отказоустойчивость, данные.</p><ul><li>Игрок соединяет сервисы, выбирает облако/on-prem, ставит кэши и очереди.</li><li>Сценарии: рост нагрузки, падение зоны, утечка, смена регуляторики.</li><li>Оценка: SLA, стоимость, сложность, риск.</li></ul><div class="meta"><span>Архитектура</span><span>Cloud</span><span>FinOps</span><span>25 мин</span><span>Single / co-op</span></div><p class="mvp">MVP: 1 карта, 6 сервисов, 3 сбоя.</p></article>
+        <article class="concept" id="c05"><div class="concept-top"><h3>Product Pulse</h3><div class="num">05</div></div><p class="one">Веди продукт шесть спринтов: исследование, приоритизация, метрики, защита решений.</p><ul><li>События: конкуренты, утечка, рост CAC, просьба крупного клиента.</li><li>Игрок выбирает гипотезы, считает unit economics, проводит A/B.</li><li>Финальный экзамен — объяснить решение стейкхолдерам.</li></ul><div class="meta"><span>Продукт</span><span>Данные</span><span>Коммуникация</span><span>30 мин</span><span>Single</span></div><p class="mvp">MVP: 1 продукт, 6 спринтов, 3 метрики.</p></article>
+        <article class="concept" id="c06"><div class="concept-top"><h3>Compliance Quest</h3><div class="num">06</div></div><p class="one">Классифицируй AI-систему, проведи оценку рисков и выдержи аудит.</p><ul><li>Игрок собирает карту рисков, DPIA, документы и меры контроля.</li><li>Сценарии: EU AI Act, 243-ФЗ, 152-ФЗ, 187-ФЗ, инцидент.</li><li>Бюджет ограничен: нельзя закрыть всё, нужно расставить приоритеты.</li></ul><div class="meta"><span>Регуляторика</span><span>AI governance</span><span>ИБ</span><span>20 мин</span><span>Single</span></div><p class="mvp">MVP: 1 AI-система, 10 рисков, 1 аудит.</p></article>
+        <article class="concept" id="c07"><div class="concept-top"><h3>Bridge the Gap</h3><div class="num">07</div></div><p class="one">Объясни техническое решение инженеру, продакту и финансисту — и проверь, что тебя поняли.</p><ul><li>Карточки аудиторий, ограничения по времени и запрещённые слова.</li><li>Партнёр пересказывает решение; расхождения — это и есть счёт.</li><li>Асинхронный режим: текстовые ответы и разбор формулировок.</li></ul><div class="meta"><span>Коммуникация</span><span>English</span><span>Домен</span><span>10 мин</span><span>2–6 игроков</span></div><p class="mvp">MVP: 5 карточек аудиторий, 2 игрока, текстовый режим.</p></article>
+        <article class="concept" id="c08"><div class="concept-top"><h3>Domain Detective</h3><div class="num">08</div></div><p class="one">Найди аномалию в финтехе, ритейле или госсекторе и докажи вывод данными.</p><ul><li>Игрок получает отраслевой кейс, схему данных и набор гипотез.</li><li>Нужно построить запросы, проверить сезонность и предложить действие.</li><li>Уровни: fintech, retail, govtech, промышленность.</li></ul><div class="meta"><span>Домен</span><span>Данные</span><span>Критическое мышление</span><span>20 мин</span><span>Single</span></div><p class="mvp">MVP: 3 отрасли, 1 схема, SQL-подсказки.</p></article>
+        <article class="concept" id="c09"><div class="concept-top"><h3>Learning Loop</h3><div class="num">09</div></div><p class="one">Мета-игра: собери учебный план, прокачай привычки и докажи прогресс портфолио.</p><ul><li>Игрок выбирает навык, строит 12-недельный план и закрывает квесты.</li><li>Spaced repetition, недельная рефлексия, публичные артефакты.</li><li>Интеграция с Habitica/Anki через экспорт, без сбора лишних данных.</li></ul><div class="meta"><span>Обучаемость</span><span>Критическое мышление</span><span>Мета</span><span>5 мин/день</span><span>Single / PWA</span></div><p class="mvp">MVP: 1 навык, 12 недель, экспорт в JSON.</p></article>
+        <article class="concept" id="c10"><div class="concept-top"><h3>Legacy Maze</h3><div class="num">10</div></div><p class="one">Переведи компанию с иностранного стека на российский — без простоя и нарушений.</p><ul><li>Активы: 1С, Postgres Pro, Astra Linux, Yandex Cloud, GigaChat, on-prem.</li><li>Ограничения: бюджет, окно миграции, несовместимость, 152/187-ФЗ.</li><li>Оценка: downtime, стоимость, риск, качество интеграции.</li></ul><div class="meta"><span>RU stack</span><span>Архитектура</span><span>Регуляторика</span><span>45 мин</span><span>Single / team</span></div><p class="mvp">MVP: 1 компания, 3 системы, 1 окно миграции.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="coverage">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">08 / Покрытие</div>
+        <div>
+          <h2>99% карты: как это посчитано</h2>
+          <p class="section-intro">Матрица показывает, какие концепции развивают каждый из 12 навыков: ● — основная механика, ○ — вспомогательная. Все 12 строк имеют хотя бы одну основную механику, то есть карта покрыта на 100%. «99%» — это цель по практике: mastery требует повторений и проектов, а не только прохождения игры.</p>
+        </div>
+      </div>
+      <div class="table-shell">
+        <table class="matrix">
+          <thead><tr><th>Навык</th><th>S/N</th><th>Prompt<br>Forge</th><th>Zero<br>Day</th><th>Archi-<br>pelago</th><th>Product<br>Pulse</th><th>Compliance<br>Quest</th><th>Bridge<br>the Gap</th><th>Domain<br>Detective</th><th>Learning<br>Loop</th><th>Legacy<br>Maze</th></tr></thead>
+          <tbody>
+            <tr><td>AI-инженерия</td><td class="s">○</td><td class="p">●</td><td class="s">○</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td><td class="blank">·</td></tr>
+            <tr><td>Данные</td><td class="p">●</td><td class="s">○</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td><td class="s">○</td><td class="blank">·</td></tr>
+            <tr><td>Кибербезопасность</td><td class="blank">·</td><td class="s">○</td><td class="p">●</td><td class="s">○</td><td class="blank">·</td><td class="s">○</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td></tr>
+            <tr><td>Архитектура</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td></tr>
+            <tr><td>Облака / платформа</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td></tr>
+            <tr><td>Продукт / аналитика</td><td class="s">○</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td><td class="blank">·</td><td class="s">○</td><td class="s">○</td><td class="blank">·</td><td class="blank">·</td></tr>
+            <tr><td>Критическое мышление</td><td class="p">●</td><td class="s">○</td><td class="s">○</td><td class="s">○</td><td class="s">○</td><td class="p">●</td><td class="blank">·</td><td class="p">●</td><td class="p">●</td><td class="s">○</td></tr>
+            <tr><td>Коммуникация</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td><td class="blank">·</td><td class="p">●</td><td class="blank">·</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td></tr>
+            <tr><td>Регуляторика / AI governance</td><td class="blank">·</td><td class="s">○</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td></tr>
+            <tr><td>Английский</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td><td class="blank">·</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td></tr>
+            <tr><td>Домен</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td><td class="blank">·</td><td class="p">●</td><td class="s">○</td><td class="s">○</td><td class="p">●</td><td class="blank">·</td><td class="p">●</td></tr>
+            <tr><td>Обучаемость</td><td class="s">○</td><td class="s">○</td><td class="s">○</td><td class="s">○</td><td class="s">○</td><td class="s">○</td><td class="s">○</td><td class="s">○</td><td class="p">●</td><td class="s">○</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="coverage-note"><span><b class="p">●</b> основная механика</span><span><b class="s">○</b> вспомогательная</span><span>12/12 навыков покрыты</span><span>10/10 концепций покрывают минимум 2 навыка</span></div>
+      <p class="note"><b>Честное ограничение:</b> ни одна игра не гарантирует mastery. Игры дают повторение, обратную связь и мотивацию; глубина появляется в проектах, где вы принимаете решения и несёте за них ответственность.</p>
+    </div>
+  </section>
+
+  <section class="section" id="build">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">09 / Разработка</div>
+        <div>
+          <h2>Как превратить концепцию в бесплатную веб-игру</h2>
+          <p class="section-intro">Не начинайте с «платформы для всего». Начните с одного навыка, одного ядра и трёх миссий. Ниже — минимальный производственный план, который можно пройти за 4–6 недель.</p>
+        </div>
+      </div>
+      <div class="build-grid">
+        <article class="build-card"><h3>MVP за 4 недели</h3><ul><li>1 навык, 1 механика, 3 миссии, 15 минут.</li><li>Без бэкенда: localStorage, экспорт результата.</li><li>Один экран обучения + один экран обратной связи.</li><li>Критерий: игрок понимает, что делать, за 60 секунд.</li></ul></article>
+        <article class="build-card"><h3>Стек</h3><ul><li>TypeScript + Vite + React/Svelte; Phaser — для 2D.</li><li>SVG/CSS — для схем, дашбордов и симуляций.</li><li>GitHub Pages/Netlify; Supabase/PartyKit — позже для multiplayer.</li><li>Playwright + Vitest; доступность WCAG 2.2 AA.</li></ul></article>
+        <article class="build-card"><h3>Метрики</h3><ul><li>First aha &lt; 2 минут.</li><li>Completion &gt; 60% для первой миссии.</li><li>Pre/post-тест: +20% к пониманию.</li><li>Возврат на 2-ю сессию &gt; 25%.</li></ul></article>
+      </div>
+      <div class="table-shell" style="margin-top:22px">
+        <table class="game-table" style="min-width:780px">
+          <thead><tr><th>Неделя</th><th>Что делаем</th><th>Результат</th></tr></thead>
+          <tbody>
+            <tr><td>1–2</td><td>Прототип ядра на бумаге и в коде; одна миссия.</td><td>Играбельный вертикальный срез.</td></tr>
+            <tr><td>3–4</td><td>Контент: 3 миссии, обучение, обратная связь, RU/EN.</td><td>MVP для плейтеста.</td></tr>
+            <tr><td>5–6</td><td>5–8 плейтестов, правки, доступность, деплой.</td><td>Публичная бесплатная версия.</td></tr>
+            <tr><td>7–10</td><td>Аналитика, ещё 3 миссии, лидерборд, сообщество.</td><td>Версия 1.0 и первые данные.</td></tr>
+            <tr><td>11–16</td><td>Мультиплеер/новые сценарии, локализация, партнёрства.</td><td>Устойчивый продукт.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><b>Принципы:</b> бесплатный доступ к ядру, никаких тёмных паттернов и обязательной регистрации, минимум персональных данных, понятная обратная связь, уважение к времени игрока. Монетизация — позже: спонсоры, гранты, платные курсы/сертификаты, но не paywall на обучение.</p>
+    </div>
+  </section>
+
+  <section class="section" id="sources">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">10 / Источники</div>
+        <div>
+          <h2>Что использовано и как проверять ссылки</h2>
+          <p class="section-intro">Ресурсы и игры собраны из официальных страниц и каталогов. Часть курсов бесплатна в режиме аудита или free tier; условия могут меняться. Ссылки проверялись в декабре 2026 года.</p>
+        </div>
+      </div>
+      <div class="sources">
+        <div class="source"><div class="source-num">01</div><div><b>Отчёт «Навыки IT-специалистов 2026–2036»</b><a href="it-skills-2026-2036.html">локальный HTML</a></div></div>
+        <div class="source"><div class="source-num">02</div><div><b>World Economic Forum, Future of Jobs Report 2025</b><a href="https://www.weforum.org/publications/the-future-of-jobs-report-2025/" target="_blank" rel="noopener noreferrer">weforum.org</a></div></div>
+        <div class="source"><div class="source-num">03</div><div><b>Breakpoint — каталог 579 программистских игр</b><a href="https://breakpoint.games" target="_blank" rel="noopener noreferrer">breakpoint.games</a></div></div>
+        <div class="source"><div class="source-num">04</div><div><b>Iterixs — бесплатные браузерные игры по SQL, Python, AI</b><a href="https://iterixs.com/en/games" target="_blank" rel="noopener noreferrer">iterixs.com</a></div></div>
+        <div class="source"><div class="source-num">05</div><div><b>RootQuest — кибербезопасность в браузере</b><a href="https://rootquest.app" target="_blank" rel="noopener noreferrer">rootquest.app</a></div></div>
+        <div class="source"><div class="source-num">06</div><div><b>Superglue — бесплатные командные игры</b><a href="https://superglue.games/games" target="_blank" rel="noopener noreferrer">superglue.games</a></div></div>
+        <div class="source"><div class="source-num">07</div><div><b>PortSwigger Web Security Academy</b><a href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer">portswigger.net</a></div></div>
+        <div class="source"><div class="source-num">08</div><div><b>DataTalksClub, Data Engineering Zoomcamp</b><a href="https://github.com/DataTalksClub/data-engineering-zoomcamp" target="_blank" rel="noopener noreferrer">github.com</a></div></div>
+        <div class="source"><div class="source-num">09</div><div><b>Hugging Face Learn</b><a href="https://huggingface.co/learn" target="_blank" rel="noopener noreferrer">huggingface.co</a></div></div>
+        <div class="source"><div class="source-num">10</div><div><b>EU AI Act — официальный текст</b><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj" target="_blank" rel="noopener noreferrer">eur-lex.europa.eu</a></div></div>
+        <div class="source"><div class="source-num">11</div><div><b>243-ФЗ о поддержке технологий ИИ</b><a href="http://kremlin.ru/acts/bank/53467" target="_blank" rel="noopener noreferrer">kremlin.ru</a></div></div>
+        <div class="source"><div class="source-num">12</div><div><b>ФСТЭК России</b><a href="https://fstec.ru/" target="_blank" rel="noopener noreferrer">fstec.ru</a></div></div>
+      </div>
+      <div class="final-cta">
+        <div><h3>Начните с одного навыка и одной игры</h3><p>Выберите трек, пройдите диагностику и соберите первый проект. Через 90 дней у вас будет не список курсов, а работающий артефакт и понятная карта роста.</p></div>
+        <a class="btn primary" href="#how">Вернуться к маршруту</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-inner">
+      <div>
+        <h3>Roadmap &amp; Games 2026–2036</h3>
+        <p>Практическое приложение к отчёту «Навыки IT-специалистов 2026–2036». Ссылки на бесплатные ресурсы и игры; часть сервисов имеет free tier и может менять условия. Проверяйте доступность в вашем регионе.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn ghost" href="it-skills-games-production-plan.html">Production plan</a>
+        <a class="btn ghost" href="it-skills-2026-2036.html">Вернуться к отчёту</a>
+      </div>
+    </div>
+    <div class="footer-meta"><span>Декабрь 2026</span><span>12 навыков</span><span>60+ ресурсов</span><span>30+ игр</span><span>10 концепций</span></div>
+  </div>
+</footer>
+
+<button class="to-top" type="button" id="toTop" aria-label="Наверх">↑</button>
+<script>
+(function(){
+  document.documentElement.classList.remove('no-js');
+  document.documentElement.classList.add('js');
+  var progressBar=document.getElementById('progressBar'),toTop=document.getElementById('toTop');
+  var navLinks=[].slice.call(document.querySelectorAll('.nav a'));
+  var sections=[].slice.call(document.querySelectorAll('main section[id]'));
+  function onScroll(){
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    if(progressBar) progressBar.style.width=(max>0?(window.scrollY/max)*100:0).toFixed(2)+'%';
+    if(toTop) toTop.classList.toggle('show',window.scrollY>700);
+    var current='';
+    sections.forEach(function(s){if(s.getBoundingClientRect().top<=140) current=s.id;});
+    if(!current&&sections.length) current=sections[0].id;
+    navLinks.forEach(function(a){
+      if(a.getAttribute('href')==='#'+current) a.setAttribute('aria-current','true');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);onScroll();
+  if(toTop) toTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+  document.querySelectorAll('[data-print]').forEach(function(b){b.addEventListener('click',function(){window.print();});});
+  var els=document.querySelectorAll('.how-card,.skill-block,.track,.ru-link,.adapt,.concept,.build-card,.source');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.08});
+    els.forEach(function(el){el.classList.add('reveal');io.observe(el);});
+  } else { els.forEach(function(el){el.classList.add('in');}); }
+  window.setTimeout(function(){document.querySelectorAll('.reveal:not(.in)').forEach(function(el){el.classList.add('in');});},1800);
+})();
+</script>
+</body>
+</html>

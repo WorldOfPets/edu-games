@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">SkillForge</title>
+  <desc id="desc">Free static web games for IT skills: 19 games, 12 skills, 228 levels.</desc>
+  <rect width="1200" height="420" fill="#10202a"/>
+  <g stroke="#f8f5ee" stroke-opacity="0.05" stroke-width="1">
+    <path d="M0 62h1200M0 124h1200M0 186h1200M0 248h1200M0 310h1200M0 372h1200"/>
+    <path d="M62 0v420M124 0v420M186 0v420M248 0v420M310 0v420M372 0v420M434 0v420M496 0v420M558 0v420M620 0v420M682 0v420M744 0v420M806 0v420M868 0v420M930 0v420M992 0v420M1054 0v420M1116 0v420M1178 0v420"/>
+  </g>
+  <circle cx="1030" cy="80" r="180" fill="#d65a3a" fill-opacity="0.12"/>
+  <text x="72" y="96" fill="#e9a58e" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" letter-spacing="4">SKILLFORGE</text>
+  <text x="68" y="214" fill="#f8f5ee" font-family="Georgia, 'Times New Roman', serif" font-size="92" letter-spacing="-3">Играй. Разбирайся.</text>
+  <text x="72" y="278" fill="#f0b49f" font-family="Georgia, 'Times New Roman', serif" font-size="52" font-style="italic">Держи удар в работе.</text>
+  <text x="72" y="346" fill="#f8f5ee" fill-opacity="0.62" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="17">19 игр · 12 IT-навыков · 228 уровней · без аккаунтов и бэкенда</text>
+  <g transform="translate(1060 330)">
+    <rect x="-34" y="-30" width="68" height="60" rx="10" fill="none" stroke="#f8f5ee" stroke-opacity="0.25"/>
+    <text x="0" y="8" text-anchor="middle" fill="#f8f5ee" font-family="Georgia, serif" font-size="22">S/F</text>
+  </g>
+</svg>

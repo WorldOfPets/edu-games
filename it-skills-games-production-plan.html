@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="ru" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillForge — план реализации 19 игр для 12 IT-навыков</title>
+<meta name="description" content="Production plan: 19 бесплатных веб-игр, 228 уровней, JSON-экспорт/импорт прогресса, GitHub Pages, 100% покрытие карты навыков.">
+<meta name="theme-color" content="#0c1720">
+<style>
+  :root{
+    --paper:#f4f0e7;--paper-2:#eae3d5;--card:#fffcf5;--ink:#151a21;--muted:#5e665f;
+    --line:#d7cfc0;--accent:#d65a3a;--accent-dark:#b44327;--teal:#0e6f6b;--blue:#2d5d89;
+    --gold:#a2761c;--green:#3d6b4f;--dark:#0c1720;--white:#f8f5ee;--radius:18px;
+    --shadow:0 22px 60px rgba(21,26,33,.09);--sans:"Segoe UI","Inter","Helvetica Neue",Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;--mono:"Cascadia Mono",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:86px}
+  body{margin:0;background:
+    radial-gradient(1100px 700px at 92% -8%,rgba(214,90,58,.08),transparent 62%),
+    radial-gradient(900px 650px at -8% 18%,rgba(14,111,107,.07),transparent 60%),var(--paper);
+    color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--accent);color:#fff}
+  a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:3px}
+  a:hover{color:var(--accent-dark)}
+  img,svg{max-width:100%}
+  h1,h2,h3,h4{text-wrap:balance}
+  p{text-wrap:pretty}
+  .skip-link{position:fixed;left:16px;top:-80px;z-index:200;background:var(--accent);color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;transition:top .2s}
+  .skip-link:focus{top:16px}
+  .progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:120}
+  .progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#e9a083);transition:width .12s linear}
+  .topbar{position:sticky;top:0;z-index:100;background:rgba(12,23,32,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(248,245,238,.1);color:var(--white)}
+  .topbar-inner{max-width:1240px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--white);text-decoration:none;font-family:var(--mono);font-size:10px;letter-spacing:.12em;line-height:1.2;text-transform:uppercase;white-space:nowrap}
+  .brand-mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(248,245,238,.28);border-radius:9px;color:#f0b49f;font-family:var(--serif);font-size:13px;letter-spacing:0}
+  .brand b{color:#f0b49f;font-weight:600}
+  .nav{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{color:rgba(248,245,238,.66);text-decoration:none;font-size:12px;padding:8px 9px;border-radius:8px;white-space:nowrap}
+  .nav a:hover{color:#fff;background:rgba(248,245,238,.07)}
+  .nav a[aria-current="true"]{color:#fff;background:rgba(248,245,238,.1)}
+  .topbar-cta{border:1px solid rgba(248,245,238,.22);background:transparent;color:var(--white);border-radius:99px;padding:7px 13px;font:600 12px var(--sans);cursor:pointer;white-space:nowrap}
+  .topbar-cta:hover{background:rgba(248,245,238,.08)}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+  .hero{position:relative;overflow:hidden;background:var(--dark);color:var(--white);border-bottom:1px solid rgba(248,245,238,.12)}
+  .hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(248,245,238,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(248,245,238,.045) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),transparent 78%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),transparent 78%);pointer-events:none}
+  .hero::after{content:"";position:absolute;width:720px;height:720px;right:-180px;top:-260px;border-radius:50%;background:radial-gradient(circle,rgba(214,90,58,.24),transparent 66%);pointer-events:none}
+  .hero-year{position:absolute;right:8px;bottom:-52px;font-family:var(--serif);font-size:clamp(140px,20vw,270px);line-height:.8;color:rgba(248,245,238,.035);letter-spacing:-.08em;pointer-events:none;user-select:none}
+  .hero-inner{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:70px 24px 50px;display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center}
+  .kicker{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.19em;text-transform:uppercase;color:#e9a58e}
+  .kicker::before{content:"";display:block;width:36px;height:1px;background:#e9a58e;opacity:.7}
+  .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.9rem,5.7vw,5.2rem);line-height:.98;letter-spacing:-.035em;margin:20px 0 22px}
+  .hero h1 em{font-style:italic;color:#f0b49f}
+  .hero-lead{font-size:17.5px;line-height:1.62;color:rgba(248,245,238,.74);max-width:660px;margin:0}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 32px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid transparent;border-radius:99px;padding:12px 20px;font:600 13.5px var(--sans);cursor:pointer;text-decoration:none;transition:transform .18s,background .18s,border-color .18s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.primary:hover{background:#e06a49}
+  .btn.ghost{background:transparent;color:var(--white);border-color:rgba(248,245,238,.25)}
+  .btn.ghost:hover{background:rgba(248,245,238,.08)}
+  .btn.dark{background:var(--dark);color:var(--white);border-color:var(--dark)}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:rgba(248,245,238,.45)}
+  .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:1px solid rgba(248,245,238,.14);padding-top:22px;margin-top:28px}
+  .hero-stat b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(1.5rem,2.2vw,2.1rem);line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+  .hero-stat span{display:block;margin-top:7px;font-size:10.5px;line-height:1.4;color:rgba(248,245,238,.52)}
+  .hero-side{position:relative;border:1px solid rgba(248,245,238,.15);border-radius:24px;background:linear-gradient(160deg,rgba(248,245,238,.07),rgba(248,245,238,.02));padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.22)}
+  .hero-side .mono{color:#e9a58e}
+  .hero-side h2{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.2;margin:12px 0 10px}
+  .hero-side p{margin:0;color:rgba(248,245,238,.67);font-size:13.5px;line-height:1.6}
+  .arrow-list{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+  .arrow-list li{display:flex;gap:9px;font-size:12.5px;line-height:1.5;color:rgba(248,245,238,.78)}
+  .arrow-list li::before{content:"→";color:#e9a58e;font-family:var(--mono);flex:0 0 auto}
+  .section{padding:78px 0;border-bottom:1px solid var(--line)}
+  .section-head{display:grid;grid-template-columns:170px minmax(0,1fr);gap:34px;align-items:start;margin-bottom:34px}
+  .section-label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);padding-top:10px;white-space:nowrap}
+  .section-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(1.95rem,3.5vw,3.15rem);line-height:1.07;letter-spacing:-.025em;margin:0}
+  .section-intro{max-width:800px;margin:15px 0 0;color:var(--muted);font-size:16px;line-height:1.65}
+  .mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase}
+  .overview{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:start}
+  .lead{font-family:var(--serif);font-size:clamp(1.6rem,2.5vw,2.15rem);line-height:1.25;letter-spacing:-.02em;margin:0 0 20px}
+  .lead em{color:var(--accent)}
+  .facts{display:grid;gap:0;border-top:1px solid var(--line)}
+  .fact{display:grid;grid-template-columns:38px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .fact b{font-family:var(--mono);font-size:10px;color:var(--accent);padding-top:3px}
+  .fact p{margin:0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+  .fact p strong{color:var(--ink)}
+  .side-card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:22px}
+  .side-card h3{font-size:16px;margin:0 0 8px}
+  .side-card ul{margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--muted)}
+  .side-card li::marker{color:var(--accent)}
+  .side-card + .side-card{margin-top:10px}
+  .arch{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:22px;margin-bottom:18px}
+  .arch-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+  .arch-box{border:1px solid var(--line);border-radius:12px;padding:14px;background:rgba(244,240,231,.5)}
+  .arch-box b{display:block;font-size:12.5px;margin-bottom:4px}
+  .arch-box span{display:block;font-size:10.5px;line-height:1.45;color:var(--muted)}
+  .arch-box.core{border-color:var(--accent);background:rgba(214,90,58,.06)}
+  .arch-box.shell{border-color:var(--teal);background:rgba(14,111,107,.05)}
+  .arch-arrow{text-align:center;color:var(--accent);font-family:var(--mono);font-size:14px;margin:2px 0 8px}
+  .code{background:var(--dark);color:#e8e1d5;border-radius:14px;padding:18px 20px;overflow-x:auto;max-width:100%;font-family:var(--mono);font-size:11.5px;line-height:1.6;margin:12px 0 0}
+  .code .c{color:#9a8f80}
+  .code .k{color:#f0b49f}
+  .code .s{color:#a9d6c8}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .split > *,.panel,.plan,.arch-box{min-width:0}
+  .panel{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:22px}
+  .panel h3{font-size:16px;margin:0 0 8px}
+  .panel p,.panel li{font-size:12.5px;line-height:1.6;color:var(--muted)}
+  .panel ul,.panel ol{margin:0;padding-left:17px}
+  .panel li::marker{color:var(--accent)}
+  .table-shell{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);margin-top:20px}
+  table{border-collapse:collapse;width:100%}
+  .matrix{min-width:1080px}
+  .matrix th,.matrix td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:center;font-size:10.5px}
+  .matrix th{font-family:var(--mono);font-size:8px;letter-spacing:.04em;color:var(--muted);background:var(--paper-2);font-weight:500;vertical-align:bottom}
+  .matrix td:first-child,.matrix th:first-child{text-align:left;font-weight:600;white-space:nowrap}
+  .matrix td:first-child{font-size:11.5px}
+  .matrix .p{color:var(--accent);font-size:14px;line-height:1}
+  .matrix .s{color:#b9a58c;font-size:12px;line-height:1}
+  .matrix .blank{color:#d4ccbe}
+  .matrix .total{font-family:var(--mono);font-size:10px;color:var(--ink)}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:11px;font-size:11px;color:var(--muted)}
+  .legend span{display:inline-flex;gap:5px;align-items:center}
+  .legend .p{color:var(--accent)}
+  .legend .s{color:#b9a58c}
+  .effort{min-width:820px}
+  .effort th,.effort td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:12px}
+  .effort th{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--paper-2);font-weight:500}
+  .effort tr:last-child td{border-bottom:0}
+  .effort td:first-child{font-weight:600;white-space:nowrap}
+  .effort .num{font-family:var(--mono);font-size:11px;text-align:right;white-space:nowrap}
+  .wave-title{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;margin:34px 0 14px;padding-top:18px;border-top:1px solid var(--line)}
+  .wave-title h3{font-family:var(--serif);font-weight:400;font-size:26px;margin:0}
+  .wave-title span{font-size:12px;color:var(--muted)}
+  .plan{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:23px;margin-bottom:14px}
+  .plan-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:start}
+  .plan-id{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--accent)}
+  .plan h3{font-size:21px;line-height:1.2;margin:4px 0 5px}
+  .plan .one{font-size:13.5px;line-height:1.55;color:var(--muted);margin:0;max-width:760px}
+  .plan-meta{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+  .plan-meta span{border:1px solid var(--line);border-radius:99px;padding:3px 8px;font-family:var(--mono);font-size:8.5px;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+  .plan-body{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+  .plan h4{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+  .plan p,.plan li{font-size:12px;line-height:1.58;color:var(--muted)}
+  .plan ul{margin:0 0 12px;padding-left:16px}
+  .plan li::marker{color:var(--accent)}
+  .level-row{display:grid;grid-template-columns:76px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid rgba(215,207,192,.6);font-size:11px;line-height:1.45}
+  .level-row:last-child{border-bottom:0}
+  .level-row b{font-family:var(--mono);font-size:8.5px;letter-spacing:.04em;color:var(--accent);padding-top:2px}
+  .level-row span{color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+  .chips span{background:var(--paper-2);border-radius:99px;padding:2px 6px;font-size:9.5px;color:#555e56}
+  .dod{font-size:11px;line-height:1.5;color:var(--green);margin:0 0 8px}
+  .dod b{color:var(--ink)}
+  .risk{font-size:11px;line-height:1.5;color:var(--muted);margin:0;padding-top:7px;border-top:1px dashed var(--line)}
+  .risk b{color:var(--accent-dark)}
+  .callout{padding:16px 20px;border-left:3px solid var(--accent);background:rgba(214,90,58,.055);border-radius:0 12px 12px 0;font-size:13.5px;line-height:1.6;margin-top:18px}
+  .footer{background:var(--dark);color:rgba(248,245,238,.62);padding:44px 0 54px}
+  .footer-inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:start}
+  .footer h3{font-family:var(--serif);font-weight:400;font-size:25px;color:#fff;margin:0 0 7px}
+  .footer p{margin:0;max-width:680px;font-size:12px;line-height:1.65}
+  .footer-meta{margin-top:20px;padding-top:15px;border-top:1px solid rgba(248,245,238,.12);display:flex;flex-wrap:wrap;gap:9px 20px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:rgba(248,245,238,.35)}
+  .to-top{position:fixed;right:20px;bottom:20px;z-index:90;width:42px;height:42px;border-radius:50%;border:1px solid rgba(21,26,33,.16);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:all .2s;box-shadow:0 10px 30px rgba(21,26,33,.12)}
+  .to-top.show{opacity:1;pointer-events:auto;transform:none}
+  .to-top:hover{background:var(--dark);color:#fff}
+  .js .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+  .js .reveal.in{opacity:1;transform:none}
+  @media (max-width:1080px){
+    .hero-inner{grid-template-columns:1fr;gap:30px}
+    .hero-side{max-width:620px}
+    .overview{grid-template-columns:1fr}
+    .hero-stats{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (max-width:760px){
+    .topbar-inner{height:58px;padding:0 16px}
+    .nav{display:none}
+    .hero-inner{padding:44px 18px 40px}
+    .hero h1{font-size:clamp(2.5rem,12vw,4rem)}
+    .hero-stats{grid-template-columns:1fr 1fr;gap:12px}
+    .hero-stat b{font-size:1.55rem}
+    .wrap{padding:0 18px}
+    .section{padding:58px 0}
+    .section-head{grid-template-columns:1fr;gap:8px;margin-bottom:26px}
+    .section-label{padding-top:0}
+    .arch-row,.split,.plan-body{grid-template-columns:1fr}
+    .level-row{grid-template-columns:68px 1fr}
+    .plan-meta{justify-content:flex-start}
+    .footer-inner{flex-direction:column}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{transition:none!important;animation:none!important}
+    .js .reveal{opacity:1;transform:none}
+  }
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff;color:#000;font-size:9pt;line-height:1.4}
+    .topbar,.progress,.to-top,.hero-actions,.nav,.skip-link,.topbar-cta{display:none!important}
+    .hero{background:#fff;color:#000;border-bottom:1px solid #999}
+    .hero::before,.hero::after,.hero-year{display:none}
+    .hero-inner{display:block;padding:0 0 7mm}
+    .hero h1{font-size:28pt;margin:2mm 0 4mm}
+    .hero h1 em{color:#a33d24}
+    .hero-lead,.hero-side p,.arrow-list li{color:#222}
+    .hero-meta{color:#555}
+    .hero-stats{grid-template-columns:repeat(3,1fr);border-top-color:#999;margin-top:5mm;padding-top:3mm}
+    .hero-stat b{color:#000;font-size:14pt}
+    .hero-stat span{color:#333;font-size:7.5pt}
+    .hero-side{border-color:#bbb;background:#fff;box-shadow:none;break-inside:avoid;margin-top:5mm}
+    .hero-side .mono{color:#a33d24}
+    .hero-side h2{color:#000}
+    .section{padding:6mm 0;break-inside:auto}
+    #coverage{break-before:page}
+    .section-head{grid-template-columns:34mm 1fr;margin-bottom:4mm;break-after:avoid;break-inside:avoid}
+    .section-head h2{font-size:18pt}
+    .section-label{font-size:7.5pt;white-space:normal;line-height:1.25}
+    .section-intro{font-size:9pt}
+    .overview,.split{grid-template-columns:1fr 1fr;gap:5mm}
+    .arch-row{grid-template-columns:repeat(3,1fr);gap:2mm}
+    .panel,.side-card,.arch,.plan{break-inside:avoid;padding:3.5mm}
+    .plan{margin-bottom:3mm}
+    .plan-body{grid-template-columns:1fr 1fr;gap:4mm}
+    .plan h3{font-size:14pt}
+    .matrix,.effort{min-width:0;font-size:7pt}
+    .matrix th,.matrix td,.effort th,.effort td{padding:1.2mm 1mm}
+    .code{font-size:7pt;padding:3mm;break-inside:avoid}
+    .footer{background:#fff;color:#333;padding:5mm 0}
+    .footer h3{color:#000}
+    .footer .btn{display:none}
+    .footer-meta{color:#555}
+    .js .reveal{opacity:1!important;transform:none!important}
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Перейти к содержанию</a>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="В начало">
+      <span class="brand-mark">SF</span>
+      <span>SkillForge<br><b>Production plan</b></span>
+    </a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#overview">Обзор</a>
+      <a href="#platform">Платформа</a>
+      <a href="#coverage">Покрытие</a>
+      <a href="#waves">Волны</a>
+      <a href="#games">19 игр</a>
+      <a href="#dod">DoD</a>
+      <a href="#sources">Файлы</a>
+    </nav>
+    <button class="topbar-cta" type="button" data-print>Печать / PDF</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="hero-year" aria-hidden="true">19</div>
+    <div class="hero-inner">
+      <div>
+        <div class="kicker">Production plan · декабрь 2026</div>
+        <h1>SkillForge: <em>19 игр</em>, 228 уровней, 12 навыков</h1>
+        <p class="hero-lead">План реализации всех игр: общая статическая оболочка, уровни, звёзды, JSON-экспорт/импорт прогресса и деплой на GitHub Pages. Без бэкенда, аккаунтов и платных API.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#platform">Архитектура <span aria-hidden="true">↓</span></a>
+          <a class="btn ghost" href="#games">Планы игр</a>
+          <button class="btn ghost" type="button" data-print>Скачать PDF</button>
+        </div>
+        <div class="hero-meta"><span>19 игр</span><span>228 уровней</span><span>JSON import/export</span><span>GitHub Pages</span><span>0 бэкенда</span></div>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>19</b><span>уникальных игр</span></div>
+          <div class="hero-stat"><b>12/12</b><span>навыков покрыты</span></div>
+          <div class="hero-stat"><b>228</b><span>уровней по 12 на игру</span></div>
+          <div class="hero-stat"><b>84</b><span>person-weeks на игры</span></div>
+          <div class="hero-stat"><b>100%</b><span>static / GitHub Pages</span></div>
+          <div class="hero-stat"><b>v1</b><span>JSON schema прогресса</span></div>
+        </div>
+      </div>
+      <aside class="hero-side">
+        <span class="mono">Главный принцип</span>
+        <h2>Один shell. Много игр. Один прогресс.</h2>
+        <p>Все игры используют общий уровень, звёзды, сохранение и JSON. Это позволяет выпускать игры волнами и не переписывать инфраструктуру 19 раз.</p>
+        <ul class="arrow-list">
+          <li>Vite + TypeScript + React; hash-роутинг для GitHub Pages.</li>
+          <li>localStorage + экспорт/импорт JSON; без аккаунтов и PII.</li>
+          <li>12 уровней на игру: 3 главы × 4 + финальный босс.</li>
+          <li>Детерминированные симуляторы вместо платных LLM API.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="overview">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">00 / Обзор</div>
+        <div>
+          <h2>Что именно реализуем</h2>
+          <p class="section-intro">В плане — 19 уникальных игр: 10 бесплатных веб-адаптаций платных/не-браузерных игр и 9 новых концепций. Product Pulse — одна игра, закрывающая оба списка, поэтому не 20, а 19.</p>
+        </div>
+      </div>
+      <div class="overview">
+        <div>
+          <p class="lead">Цель — не «сделать 19 игр», а собрать <em>портфель коротких тренажёров</em>, которые вместе закрывают 100% карты навыков.</p>
+          <div class="facts">
+            <div class="fact"><b>01</b><p><strong>19 игр, 228 уровней.</strong> По 12 уровней на игру: 3 главы по 4 уровня; 12-й — финальный сценарий/босс.</p></div>
+            <div class="fact"><b>02</b><p><strong>Всё статическое.</strong> GitHub Pages, CDN не обязателен, нет серверной логики, аккаунтов, платежей и персональных данных.</p></div>
+            <div class="fact"><b>03</b><p><strong>Один прогресс.</strong> localStorage + JSON-файл: экспорт, импорт, замена/слияние, миграции схемы.</p></div>
+            <div class="fact"><b>04</b><p><strong>Общие движки.</strong> data-sim, systems-sim, puzzle-vm, narrative, comms, learning — меньше кода и единый UX.</p></div>
+            <div class="fact"><b>05</b><p><strong>Бесплатно навсегда.</strong> Ядро игр без paywall; монетизация — только опциональные сертификаты/спонсорство позже.</p></div>
+            <div class="fact"><b>06</b><p><strong>100% покрытие.</strong> У каждого из 12 навыков — минимум две игры с основной механикой.</p></div>
+            <div class="fact"><b>07</b><p><strong>Только свои игры.</strong> 19 планов — для игр, которые мы разрабатываем. Сторонние бесплатные игры из каталога не переписываем; они остаются внешними ресурсами roadmap.</p></div>
+          </div>
+        </div>
+        <aside>
+          <div class="side-card"><h3>Входит в объём</h3><ul><li>19 игровых модулей и 228 уровней.</li><li>Hub, профиль, карта уровней, звёзды, достижения.</li><li>Экспорт/импорт JSON, валидация, миграции.</li><li>RU/EN, mobile, keyboard, reduced motion.</li><li>GitHub Actions и автодеплой на Pages.</li></ul></div>
+          <div class="side-card"><h3>Не входит в MVP</h3><ul><li>Сервер, БД, реальные аккаунты, платежи.</li><li>Real-time multiplayer и матчмейкинг.</li><li>Реальные вызовы LLM API в Prompt Forge/ML Flow.</li><li>Публичные лидерборды и PII-аналитика.</li><li>Мобильные нативные приложения.</li></ul></div>
+          <div class="side-card"><h3>Результат</h3><p style="font-size:12.5px;line-height:1.6;color:var(--muted);margin:0">Публичный статический портал, где можно пройти любую игру, сохранить прогресс, выгрузить JSON и продолжить на другом устройстве без регистрации.</p></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="platform">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">01 / Платформа</div>
+        <div>
+          <h2>Общая оболочка, которая делает 19 игр дешёвыми</h2>
+          <p class="section-intro">Сначала строим shell и три флагманские игры. Остальные игры — это модули с собственным контентом и одним из шести движков. Такой подход даёт единый прогресс, экспорт/импорт и предсказуемый деплой.</p>
+        </div>
+      </div>
+      <div class="arch">
+        <div class="arch-row">
+          <div class="arch-box shell"><b>Hub / Shell</b><span>Каталог игр, профиль, карта уровней, настройки, импорт/экспорт</span></div>
+          <div class="arch-box core"><b>Core</b><span>Progress, levels, scoring, JSON schema, i18n, UI, storage</span></div>
+          <div class="arch-box"><b>Game modules ×19</b><span>Ленивые маршруты, собственный контент и движок</span></div>
+        </div>
+        <div class="arch-arrow">↓ статический build ↓</div>
+        <div class="arch-row" style="grid-template-columns:1fr 1fr">
+          <div class="arch-box"><b>GitHub Pages</b><span>HTML/JS/CSS, hash router, относительные ассеты, без API</span></div>
+          <div class="arch-box"><b>localStorage + JSON</b><span>Автосохранение, экспорт файла, импорт с валидацией и merge</span></div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="panel">
+          <h3>Структура репозитория</h3>
+          <pre class="code"><span class="c"># один репозиторий, один deploy</span>
+src/
+  app/                 <span class="c"># hub, роутинг, layout</span>
+  core/
+    progress/          <span class="c"># store, levels, stars</span>
+    storage/           <span class="c"># localStorage, export/import</span>
+    schema/            <span class="c"># zod + JSON Schema v1</span>
+    ui/                <span class="c"># кнопки, карточки, модалки</span>
+    i18n/              <span class="c"># ru.json / en.json</span>
+  games/
+    signal-noise/
+      levels/          <span class="c"># 12 JSON-уровней</span>
+      engine/          <span class="c"># data-sim</span>
+      Game.tsx
+    prompt-forge/
+    ...
+  content/
+    skills.json
+    games.registry.json
+public/
+  og/                  <span class="c"># обложки, иконки</span>
+tests/
+  e2e/                 <span class="c"># Playwright</span>
+  unit/                <span class="c"># Vitest</span>
+.github/workflows/
+  deploy.yml</pre>
+        </div>
+        <div class="panel">
+          <h3>Контракт игрового модуля</h3>
+          <pre class="code"><span class="k">export interface</span> GameModule {
+  id: string;
+  title: string;
+  skills: SkillId[];
+  levels: LevelDefinition[];
+  engine: <span class="s">'data-sim'</span> | <span class="s">'systems-sim'</span> |
+          <span class="s">'puzzle-vm'</span> | <span class="s">'narrative'</span> |
+          <span class="s">'comms'</span> | <span class="s">'learning'</span>;
+  initialState(level: LevelDefinition): GameState;
+  reducer(state: GameState, action: Action): GameState;
+  evaluate(state: GameState): {
+    score: number;
+    stars: 0 | 1 | 2 | 3;
+    skillDelta: Partial&lt;Record&lt;SkillId, number&gt;&gt;;
+  };
+  Component: React.ComponentType&lt;GameProps&gt;;
+}</pre>
+          <p style="margin:10px 0 0">Shell не знает, как играет конкретная игра. Он знает только контракт: уровень, состояние, оценка, звёзды, сохранение.</p>
+        </div>
+      </div>
+
+      <div class="split" style="margin-top:16px">
+        <div class="panel">
+          <h3>Уровни и прогресс</h3>
+          <ul>
+            <li><b>12 уровней:</b> 3 главы × 4 уровня; 12-й — финальный сценарий.</li>
+            <li><b>Звёзды:</b> 1 — завершено, 2 — хороший результат, 3 — отличный/оптимальный.</li>
+            <li><b>Разблокировка:</b> следующий уровень открывается после завершения предыдущего; босс — после 11 уровней.</li>
+            <li><b>Практика:</b> любой пройденный уровень можно переиграть за лучший счёт.</li>
+            <li><b>Сброс:</b> уровень, игра, весь профиль — с подтверждением.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>JSON export/import</h3>
+          <ul>
+            <li><b>Экспорт:</b> скачать `skillforge-progress.json` с версией схемы и всеми играми.</li>
+            <li><b>Импорт:</b> файл → валидация → предпросмотр → заменить или слить.</li>
+            <li><b>Merge:</b> сохраняется лучший результат по каждому уровню; достижения объединяются.</li>
+            <li><b>Миграции:</b> `schemaVersion` + миграторы; неизвестные поля не ломают импорт.</li>
+            <li><b>Без PII:</b> только alias (необязательно), прогресс и настройки.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="code" style="margin-top:18px"><span class="c">// progress.schema.json — фрагмент; полная версия в файле</span>
+{
+  <span class="s">"schemaVersion"</span>: 1,
+  <span class="s">"app"</span>: <span class="s">"skillforge"</span>,
+  <span class="s">"exportedAt"</span>: <span class="s">"2026-12-12T12:00:00Z"</span>,
+  <span class="s">"player"</span>: { <span class="s">"alias"</span>: <span class="s">"player"</span>, <span class="s">"createdAt"</span>: <span class="s">"..."</span> },
+  <span class="s">"games"</span>: {
+    <span class="s">"signal-noise"</span>: {
+      <span class="s">"version"</span>: <span class="s">"1.0.0"</span>,
+      <span class="s">"levels"</span>: {
+        <span class="s">"1"</span>: { <span class="s">"status"</span>: <span class="s">"completed"</span>, <span class="s">"stars"</span>: 3,
+               <span class="s">"bestScore"</span>: 920, <span class="s">"attempts"</span>: 2,
+               <span class="s">"timeMs"</span>: 420000, <span class="s">"completedAt"</span>: <span class="s">"..."</span> }
+      },
+      <span class="s">"achievements"</span>: [<span class="s">"first-signal"</span>],
+      <span class="s">"settings"</span>: { <span class="s">"sound"</span>: true }
+    }
+  },
+  <span class="s">"skills"</span>: { <span class="s">"data"</span>: 0.7, <span class="s">"critical"</span>: 0.5 }
+}</div>
+
+      <div class="split" style="margin-top:16px">
+        <div class="panel">
+          <h3>GitHub Pages</h3>
+          <ul>
+            <li><b>Vite base:</b> `/skillforge/` на CI; `/` локально.</li>
+            <li><b>HashRouter:</b> `#/game/signal-noise` — не нужен 404-fallback.</li>
+            <li><b>Assets:</b> относительные пути, без внешних CDN.</li>
+            <li><b>Actions:</b> test → build → upload-pages-artifact → deploy-pages.</li>
+            <li><b>Кэш:</b> versioned assets; service worker — опционально после MVP.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Проверки качества</h3>
+          <ul>
+            <li><b>Unit:</b> Vitest для scoring, reducer, schema, merge.</li>
+            <li><b>E2E:</b> Playwright — пройти уровень, сохранить, экспортировать, импортировать.</li>
+            <li><b>Content:</b> скрипт валидирует 12 уровней, главы 3×4, подсказки, rubric, RU/EN.</li>
+            <li><b>A11y:</b> axe, клавиатура, фокус, reduced motion, контраст.</li>
+            <li><b>Bundle:</b> бюджет ≤ 250 КБ gzip на игру + общий core.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <h3>deploy.yml — минимальный GitHub Actions</h3>
+        <pre class="code"><span class="k">name</span>: deploy-pages
+<span class="k">on</span>:
+  push:
+    branches: [main]
+<span class="k">permissions</span>:
+  contents: read
+  pages: write
+  id-token: write
+<span class="k">concurrency</span>:
+  group: pages
+  cancel-in-progress: true
+<span class="k">jobs</span>:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test -- --run
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4</pre>
+        <p style="margin:8px 0 0">В `vite.config.ts`: `base: process.env.GITHUB_ACTIONS ? '/skillforge/' : '/'`; в приложении — `HashRouter`; ассеты — относительные. Никаких секретов и API-ключей в репозитории.</p>
+      </div>
+
+      <div class="panel" style="margin-top:16px">
+        <h3>Шесть движков вместо 19 кодовых баз</h3>
+        <div class="chips"><span>data-sim: Signal/Noise, Domain Detective, Data Detective</span><span>systems-sim: Archipelago, Flow Factory, Civic Stack, Legacy Maze</span><span>puzzle-vm: Tiny Machine, Logic Gate Lab, Vim Quest</span><span>narrative: Zero Day, Product Pulse, Compliance Quest, Bridge the Gap</span><span>comms: Crisis Bridge, Comms Relay</span><span>learning: Learning Loop</span><span>prompt-sim: Prompt Forge, ML Flow</span></div>
+        <p style="margin:6px 0 0">Движки — это переиспользуемые пакеты с собственными тестами. Игра = контент + конфигурация движка + небольшие UI-обвязки.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="coverage">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">02 / Покрытие</div>
+        <div>
+          <h2>100% карты: 19 игр × 12 навыков</h2>
+          <p class="section-intro">● — основная механика, ○ — вспомогательная. У каждого навыка минимум две игры с основной механикой. Это и есть 100% покрытие карты; mastery по-прежнему требует проектов и повторений.</p>
+        </div>
+      </div>
+      <div class="table-shell">
+        <table class="matrix">
+          <thead><tr><th>Игра</th><th>AI</th><th>Data</th><th>Sec</th><th>Arch</th><th>Cloud</th><th>Prod</th><th>Crit</th><th>Comm</th><th>Reg</th><th>Eng</th><th>Domain</th><th>Learn</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#g01">Signal / Noise</a></td><td class="s">○</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td><td class="p">●</td><td class="s">○</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td><td class="s">○</td></tr>
+            <tr><td><a href="#g02">Prompt Forge</a></td><td class="p">●</td><td class="s">○</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td><td class="blank">·</td><td class="s">○</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td></tr>
+            <tr><td><a href="#g03">Zero Day: Office</a></td><td class="blank">·</td><td class="s">○</td><td class="p">●</td><td class="s">○</td><td class="s">○</td><td class="blank">·</td><td class="p">●</td><td class="p">●</td><td class="p">●</td><td class="s">○</td><td class="s">○</td><td class="s">○</td></tr>
+            <tr><td><a href="#g04">Archipelago</a></td><td class="blank">·</td><td class="s">○</td><td class="s">○</td><td class="p">●</td><td class="p">●</td><td class="blank">·</td><td class="p">●</td><td class="s">○</td><td class="s">○</td><td class="blank">·</td><td class="s">○</td><td class="s">○</td></tr>
+            <tr><td><a href="#g05">Legacy Maze</a></td><td class="s">○</td><td class="p">●</td><td class="p">●</td><td class="p">●</td><td class="p">●</td><td class="s">○</td><td class="p">●</td><td class="s">○</td><td class="p">●</td><td class="s">○</td><td class="p">●</td><td class="s">○</td></tr>
+            <tr><td><a href="#g06">ML Flow</a></td><td class="p">●</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td><td class="s">○</td></tr>
+            <tr><td><a href="#g07">Flow Factory</a></td><td class="blank">·</td><td class="s">○</td><td class="blank">·</td><td class="p">●</td><td class="s">○</td><td class="blank">·</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td><td class="s">○</td></tr>
+            <tr><td><a href="#g08">Data Detective</a></td><td class="blank">·</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td><td class="p">●</td><td class="s">○</td><td class="s">○</td><td class="blank">·</td><td class="p">●</td><td class="s">○</td></tr>
+            <tr><td><a href="#g09">Product Pulse</a></td><td class="s">○</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td><td class="s">○</td><td class="p">●</td><td class="s">○</td><td class="s">○</td><td class="p">●</td><td class="s">○</td></tr>
+            <tr><td><a href="#g10">Bridge the Gap</a></td><td class="s">○</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td><td class="s">○</td><td class="p">●</td><td class="blank">·</td><td class="p">●</td><td class="p">●</td><td class="s">○</td></tr>
+            <tr><td><a href="#g11">Crisis Bridge</a></td><td class="blank">·</td><td class="s">○</td><td class="p">●</td><td class="s">○</td><td class="s">○</td><td class="blank">·</td><td class="p">●</td><td class="p">●</td><td class="s">○</td><td class="s">○</td><td class="s">○</td><td class="s">○</td></tr>
+            <tr><td><a href="#g12">Comms Relay</a></td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td><td class="s">○</td><td class="p">●</td><td class="blank">·</td><td class="p">●</td><td class="s">○</td><td class="s">○</td></tr>
+            <tr><td><a href="#g13">Tiny Machine</a></td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td></tr>
+            <tr><td><a href="#g14">Logic Gate Lab</a></td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td></tr>
+            <tr><td><a href="#g15">Civic Stack</a></td><td class="blank">·</td><td class="s">○</td><td class="s">○</td><td class="p">●</td><td class="p">●</td><td class="p">●</td><td class="p">●</td><td class="s">○</td><td class="s">○</td><td class="blank">·</td><td class="p">●</td><td class="s">○</td></tr>
+            <tr><td><a href="#g16">Vim Quest</a></td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td><td class="p">●</td><td class="blank">·</td><td class="s">○</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td></tr>
+            <tr><td><a href="#g17">Compliance Quest</a></td><td class="s">○</td><td class="s">○</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td><td class="s">○</td><td class="p">●</td><td class="s">○</td><td class="s">○</td><td class="s">○</td></tr>
+            <tr><td><a href="#g18">Domain Detective</a></td><td class="blank">·</td><td class="p">●</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="s">○</td><td class="p">●</td><td class="s">○</td><td class="s">○</td><td class="blank">·</td><td class="p">●</td><td class="s">○</td></tr>
+            <tr><td><a href="#g19">Learning Loop</a></td><td class="s">○</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="blank">·</td><td class="p">●</td><td class="s">○</td><td class="blank">·</td><td class="s">○</td><td class="s">○</td><td class="p">●</td></tr>
+            <tr><td><b>Итого primary</b></td><td class="total">2</td><td class="total">6</td><td class="total">5</td><td class="total">6</td><td class="total">4</td><td class="total">2</td><td class="total">15</td><td class="total">5</td><td class="total">3</td><td class="total">2</td><td class="total">6</td><td class="total">2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="legend"><span><b class="p">●</b> основная механика</span><span><b class="s">○</b> вспомогательная</span><span>12/12 навыков покрыты</span><span>у каждого навыка ≥ 2 primary</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="waves">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">03 / Волны</div>
+        <div>
+          <h2>Порядок выпуска: от флагманов к специализации</h2>
+          <p class="section-intro">Сначала платформа и три игры, которые проверяют все основные механики и закрывают самые востребованные навыки. Затем волны по движкам и аудиториям. Оценка — person-weeks, без дизайна и контент-продакшена; с ними добавьте 30–40%.</p>
+        </div>
+      </div>
+      <div class="table-shell">
+        <table class="effort">
+          <thead><tr><th>Волна</th><th>Состав</th><th>Effort</th><th>Результат</th></tr></thead>
+          <tbody>
+            <tr><td>0 · Platform</td><td>Shell, hub, core, schema, CI, 1 демо-уровень</td><td class="num">6 pw</td><td>Каркас, который принимает любую игру</td></tr>
+            <tr><td>1 · Flagships</td><td>Signal / Noise, Prompt Forge, Zero Day: Office</td><td class="num">15 pw</td><td>Проверены data, AI, security, narrative, JSON</td></tr>
+            <tr><td>2 · Data &amp; Systems</td><td>ML Flow, Data Detective, Archipelago, Flow Factory, Legacy Maze</td><td class="num">25 pw</td><td>Закрыты data, architecture, cloud, RU stack</td></tr>
+            <tr><td>3 · Product &amp; People</td><td>Product Pulse, Bridge the Gap, Crisis Bridge, Comms Relay</td><td class="num">16 pw</td><td>Закрыты product, communication, English</td></tr>
+            <tr><td>4 · Architecture &amp; CS</td><td>Tiny Machine, Logic Gate Lab, Civic Stack, Vim Quest</td><td class="num">17 pw</td><td>Фундамент, инструменты, domain</td></tr>
+            <tr><td>5 · Compliance &amp; Meta</td><td>Compliance Quest, Domain Detective, Learning Loop</td><td class="num">11 pw</td><td>Регуляторика, домен, обучаемость</td></tr>
+            <tr><td><b>Итого</b></td><td><b>19 игр + платформа</b></td><td class="num"><b>90 pw</b></td><td><b>Плюс контент/дизайн/QA → ~120–130 pw</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout"><b>Сроки:</b> при 2–3 FTE (разработка + дизайн/контент + part-time QA) — около 12 месяцев до всех 19 игр. Соло-разработчик — 18–24 месяца. Критический путь: Platform → Signal/Noise → Prompt Forge → Zero Day. Их нельзя параллелить с платформой, остальные волны можно вести параллельно по движкам.</div>
+      <div class="split" style="margin-top:16px">
+        <div class="panel"><h3>Команда</h3><ul><li><b>1 game/product designer</b> — ядро, уровни, баланс, плейтесты.</li><li><b>1–2 full-stack TS</b> — shell, движки, игры, CI.</li><li><b>1 methodologist/editor</b> — учебные цели, тексты, RU/EN, фактчекинг.</li><li><b>0.5 QA/accessibility</b> — E2E, axe, мобильные устройства.</li><li><b>0.2 эксперт</b> — ИБ/юрист/архитектор по теме игры.</li></ul></div>
+        <div class="panel"><h3>Что параллелить</h3><ul><li><b>data-sim:</b> Signal/Noise, Data Detective, Domain Detective — один движок.</li><li><b>systems-sim:</b> Archipelago, Flow Factory, Civic Stack, Legacy Maze.</li><li><b>narrative:</b> Zero Day, Product Pulse, Compliance Quest, Bridge.</li><li><b>puzzle-vm:</b> Tiny Machine, Logic Gate Lab, Vim Quest.</li><li><b>comms:</b> Crisis Bridge, Comms Relay.</li></ul></div>
+      </div>
+      <div class="panel" style="margin-top:16px"><h3>Риски портфеля и меры</h3><ul><li><b>Scope creep:</b> фиксированные 12 уровней, 3 главы, один движок; новые механики — только после релиза.</li><li><b>Контентная неточность:</b> экспертный ревью, ссылки на первоисточники, версия и дата контента.</li><li><b>JSON drift:</b> schema v1 + версионирование игр + миграторы; CI проверяет roundtrip.</li><li><b>Multiplayer:</b> MVP — hotseat/async code; real-time — только после подтверждённого спроса.</li><li><b>Педагогика:</b> pre/post-тест на 5–8 игроках; если нет прироста, механика переделывается, а не «докручивается текстом».</li></ul></div>
+    </div>
+  </section>
+
+  <section class="section" id="games">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">04 / 19 игр</div>
+        <div>
+          <h2>План на каждую игру</h2>
+          <p class="section-intro">Для каждой игры: навыки, 12 уровней по главам, ядро, контент, техника, спринты и Definition of Done. Все игры используют общий shell и schema v1; отличаются движком и контентом.</p>
+        </div>
+      </div>
+
+      <div class="wave-title"><h3>Волна 1 · Флагманы</h3><span>15 pw · недели 4–11 · проверяют shell, JSON и три ключевых движка</span></div>
+
+      <article class="plan" id="g01">
+        <div class="plan-head"><div><div class="plan-id">G01 · data-sim</div><h3>Signal / Noise</h3><p class="one">Данные, метрики и AI-выводы: найти сигнал там, где всё выглядит убедительно.</p></div><div class="plan-meta"><span>Data ●</span><span>Critical ●</span><span>AI ○</span><span>4 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>Средний чек · Воронка · Когорты · Сезонность</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Ошибка выжившего · Ложная корреляция · Simpson's paradox · Выбросы</span></div>
+            <div class="level-row"><b>Глава 3</b><span>Галлюцинация AI · Утечка данных · A/B-подвох · Босс: совет директоров</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Игрок получает датасет, вопрос и AI-дашборд; проверяет качество и считает метрики.</li><li>Выбирает объяснение и действие; scoring — точность, аргументация, отсутствие ложных выводов.</li><li>Каждая ошибка разбирается: какой bias/ловушка сработала.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>3 датасета (retail, SaaS, gov), 12 миссий, 36 подсказок, 24 «ловушки». SQL через `sql.js` или query-builder; данные — JSON/CSV в репозитории.</p>
+            <h4>Спринты</h4><p>4 недели: 1 — viewer + query + scoring; 2 — уровни 1–4; 3 — 5–8; 4 — 9–12, JSON, mobile, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 уровней · 3 датасета · звёзды · export/import · mobile · 5 плейтестов.</p>
+            <p class="risk"><b>Риск:</b> размер SQLite WASM. Решение: lazy-load, fallback на query-builder, бюджет 3 МБ на игру.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="plan" id="g02">
+        <div class="plan-head"><div><div class="plan-id">G02 · prompt-sim</div><h3>Prompt Forge</h3><p class="one">Собери AI-агента, который полезен, безопасен и укладывается в бюджет.</p></div><div class="plan-meta"><span>AI ●</span><span>Security ●</span><span>Critical ●</span><span>5 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>Роль · Контекст · Формат · Few-shot</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Tools · Память · RAG · Guardrails</span></div>
+            <div class="level-row"><b>Глава 3</b><span>Prompt injection · Jailbreak · Утечка · Босс: red team</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Игрок конфигурирует промпт, инструменты, память и защиту для поддержки клиентов.</li><li>Прогоняет 10–40 тестов; видит качество, стоимость, latency и безопасность.</li><li>Красная команда атакует; нужно закрыть уязвимости, не сломав полезность.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>1 сценарий поддержки, 12 миссий, 40 тест-кейсов, 20 атак. Вместо реального LLM — детерминированный симулятор с правилами и «канированными» ответами; никаких API-ключей и затрат.</p>
+            <h4>Спринты</h4><p>5 недель: 1 — evaluator + фейковый LLM; 2 — глава 1; 3 — глава 2; 4 — глава 3; 5 — баланс, JSON, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 уровней · 40 тестов · scoring quality/safety/cost · JSON · 5 плейтестов.</p>
+            <p class="risk"><b>Риск:</b> «ненастоящий AI». Решение: явно называть симулятором, показывать рубрику и реальные паттерны атак.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="plan" id="g03">
+        <div class="plan-head"><div><div class="plan-id">G03 · narrative</div><h3>Zero Day: Office</h3><p class="one">Инцидент в компании: локализовать, исправить, объяснить и не нарушить закон.</p></div><div class="plan-meta"><span>Security ●</span><span>Communication ●</span><span>Regulation ●</span><span>6 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>Фишинг · Аномалия · Логи · Эскалация</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Изоляция · Патч · Восстановление · Коммуникация</span></div>
+            <div class="level-row"><b>Глава 3</b><span>152-ФЗ · 187-ФЗ · Регулятор · Босс: кризис-совет</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Роли: SOC, инженер, юрист, коммуникации; у каждого своя информация.</li><li>Игрок триажит алерты, выбирает действия и последствия; время и бюджет ограничены.</li><li>Ветки ведут к разным исходам: утечка, простой, штраф, репутация.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>1 компания, 12 инцидентов, 60 решений, 4 роли, 20 документов/регламентов. Hotseat на одном устройстве; позже — async-код для друга.</p>
+            <h4>Спринты</h4><p>6 недель: 1 — state machine + UI; 2–3 — глава 1–2; 4 — глава 3; 5 — ветки/концовки; 6 — JSON, playtest, безопасность контента.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 уровней · 4 роли · 6 концовок · JSON · mobile · ревью ИБ-специалиста.</p>
+            <p class="risk"><b>Риск:</b> юридическая неточность. Решение: дисклеймер, ревью, версионирование нормативки.</p>
+          </div>
+        </div>
+      </article>
+      <div class="wave-title"><h3>Волна 2 · Данные и системы</h3><span>25 pw · недели 12–23 · сложные симуляторы и российский стек</span></div>
+
+      <article class="plan" id="g04">
+        <div class="plan-head"><div><div class="plan-id">G04 · systems-sim</div><h3>Archipelago</h3><p class="one">Спроектируй систему острова: latency, стоимость, отказоустойчивость, данные.</p></div><div class="plan-meta"><span>Architecture ●</span><span>Cloud ●</span><span>Critical ●</span><span>5 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>Один сервис · База · Кэш · Очередь</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Пик нагрузки · Репликация · Отказ зоны · Балансировка</span></div>
+            <div class="level-row"><b>Глава 3</b><span>Стоимость · SLA · Катастрофа · Босс: чёрная пятница</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Игрок размещает сервисы на карте, соединяет их и задаёт capacity.</li><li>Запускает симуляцию: растёт нагрузка, падают зоны, приходят сбои.</li><li>Оценка: SLA, стоимость, сложность, риск; нужно объяснить trade-offs.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>1 карта, 6 типов сервисов, 12 сценариев, 30 сбоев, 20 карточек решений. Детерминированный seed, чтобы результат можно было воспроизвести.</p>
+            <h4>Спринты</h4><p>5 недель: 1 — граф + симуляция; 2 — глава 1; 3 — глава 2; 4 — глава 3; 5 — баланс, JSON, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 уровней · 6 сервисов · 12 сбоев · JSON · mobile · 5 плейтестов.</p>
+            <p class="risk"><b>Риск:</b> слишком сложная симуляция. Решение: queueing-модель, 3 параметра, явные подсказки.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="plan" id="g05">
+        <div class="plan-head"><div><div class="plan-id">G05 · systems-sim</div><h3>Legacy Maze</h3><p class="one">Переведи компанию с иностранного стека на российский — без простоя и нарушений.</p></div><div class="plan-meta"><span>Architecture ●</span><span>Cloud ●</span><span>Regulation ●</span><span>6 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>Инвентаризация · Зависимости · Риски · Бюджет</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Пилот · Данные · Интеграции · Обучение</span></div>
+            <div class="level-row"><b>Глава 3</b><span>152-ФЗ · 187-ФЗ · Откат · Босс: госкомиссия</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Игрок проводит аудит legacy-ландшафта и выбирает волны миграции.</li><li>Распределяет бюджет, окно простоя и риски между 1С, Postgres Pro, Astra Linux, Yandex Cloud, GigaChat.</li><li>Инциденты и проверки меняют исход; оценивается совокупный риск и стоимость.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>1 компания, 3 системы, 12 сценариев, 30 рисков, 20 карточек вендоров/решений. Все названия продуктов — реальные, но сценарии вымышленные.</p>
+            <h4>Спринты</h4><p>6 недель: 1 — карта зависимостей; 2–3 — глава 1–2; 4 — глава 3; 5 — ветки/исходы; 6 — JSON, ревью, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 уровней · 3 системы · RU stack · JSON · mobile · ревью архитектора.</p>
+            <p class="risk"><b>Риск:</b> вендорская неточность. Решение: архетипы решений, ссылки на документацию, версия контента.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="plan" id="g06">
+        <div class="plan-head"><div><div class="plan-id">G06 · prompt-sim / data</div><h3>ML Flow</h3><p class="one">Собери ML-пайплайн, который не переобучается, не течёт и объясняет метрики.</p></div><div class="plan-meta"><span>AI ●</span><span>Data ●</span><span>Critical ●</span><span>4 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>Признаки · Пропуски · Выбросы · Баланс классов</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Baseline · Overfitting · Метрики · Кросс-валидация</span></div>
+            <div class="level-row"><b>Глава 3</b><span>Drift · Мониторинг · Стоимость · Босс: запуск в продакшн</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Визуальная сборка пайплайна из блоков «данные → признаки → модель → метрика».</li><li>Игрок чинит утечки, дисбаланс и переобучение; выбирает метрику под задачу.</li><li>Оценка: качество, устойчивость, стоимость, объяснение ограничений.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>12 уровней, 8 датасетов, 24 блока, 30 тестов. Модель — детерминированный симулятор, не реальный ML; это важно для бесплатной статической игры.</p>
+            <h4>Спринты</h4><p>4 недели: 1 — пайплайн + scoring; 2 — глава 1; 3 — глава 2; 4 — глава 3, JSON, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 уровней · 24 блока · 30 тестов · JSON · mobile · 5 плейтестов.</p>
+            <p class="risk"><b>Риск:</b> упрощение ML. Решение: показывать assumptions и связывать с реальными практиками.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="plan" id="g07">
+        <div class="plan-head"><div><div class="plan-id">G07 · systems-sim</div><h3>Flow Factory</h3><p class="one">Построй линию, найди узкое место, переживи сбой и посчитай стоимость.</p></div><div class="plan-meta"><span>Architecture ●</span><span>Cloud ○</span><span>Critical ●</span><span>6 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>Ресурс · Конвейер · Буфер · Узкое место</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Логистика · Энергия · Сбои · Баланс</span></div>
+            <div class="level-row"><b>Глава 3</b><span>Планировка · Роботы · Катастрофа · Босс: мегафабрика</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Игрок строит производственную линию на фиксированной карте.</li><li>Оптимизирует throughput, стоимость и энергию; реагирует на сбои.</li><li>Оценка: пропускная способность, эффективность, устойчивость.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>1 карта, 8 ресурсов, 12 миссий, 20 событий. Никакого бесконечного open-world — только сценарии с целями.</p>
+            <h4>Спринты</h4><p>6 недель: 1 — grid + tick; 2 — производство; 3 — логистика; 4 — сбои; 5 — баланс; 6 — JSON, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 миссий · 8 ресурсов · 20 событий · JSON · mobile · 5 плейтестов.</p>
+            <p class="risk"><b>Риск:</b> расползание scope. Решение: фиксированные карты, 3 ресурса в MVP, без сохранения фабрик.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="plan" id="g08">
+        <div class="plan-head"><div><div class="plan-id">G08 · data-sim</div><h3>Data Detective</h3><p class="one">Расследуй аномалию по грязной базе: SQL, качество данных и отчёт.</p></div><div class="plan-meta"><span>Data ●</span><span>Critical ●</span><span>Domain ●</span><span>4 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>SELECT · JOIN · GROUP BY · Подзапрос</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Пропуски · Дубли · Выбросы · Логи</span></div>
+            <div class="level-row"><b>Глава 3</b><span>Fraud · Утечка · Отчёт · Босс: суд</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Игрок пишет SQL-запросы к «грязной» базе и проверяет гипотезы.</li><li>Нужно найти аномалию, объяснить её и написать короткий отчёт.</li><li>Оценка: корректность запроса, качество вывода, отсутствие ложных обвинений.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>4 дела, 1 схема БД, 20 запросов, 12 шаблонов отчётов. SQL — `sql.js`; данные — вымышленные.</p>
+            <h4>Спринты</h4><p>4 недели: 1 — SQL + schema; 2 — глава 1; 3 — глава 2; 4 — глава 3, JSON, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 уровней · 4 дела · SQL · JSON · mobile · 5 плейтестов.</p>
+            <p class="risk"><b>Риск:</b> пересечение с Signal / Noise. Решение: здесь SQL и отчёт, там — метрики и AI-выводы.</p>
+          </div>
+        </div>
+      </article>
+
+      <div class="wave-title"><h3>Волна 3 · Продукт и люди</h3><span>16 pw · недели 24–31 · narrative и comms-движки</span></div>
+
+      <article class="plan" id="g09">
+        <div class="plan-head"><div><div class="plan-id">G09 · narrative</div><h3>Product Pulse</h3><p class="one">Веди продукт шесть спринтов: исследование, приоритизация, метрики, защита решений.</p></div><div class="plan-meta"><span>Product ●</span><span>Data ●</span><span>Communication ●</span><span>5 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>Интервью · JTBD · Конкуренты · Гипотеза</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Backlog · MVP · A/B · Метрики</span></div>
+            <div class="level-row"><b>Глава 3</b><span>CAC/LTV · Churn · Питч · Босс: совет директоров</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Игрок проводит интервью, выбирает гипотезы и приоритизирует backlog.</li><li>Запускает MVP и A/B, считает unit economics, реагирует на события.</li><li>Финальный экзамен — защитить решение перед стейкхолдерами.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>1 продукт, 12 событий, 30 карточек решений, 3 персоны стейкхолдеров, 6 метрик. Никакой реальной аналитики — детерминированная модель.</p>
+            <h4>Спринты</h4><p>5 недель: 1 — event engine; 2 — discovery; 3 — delivery; 4 — scale; 5 — питч, JSON, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 уровней · 30 решений · 6 метрик · JSON · mobile · 5 плейтестов.</p>
+            <p class="risk"><b>Риск:</b> субъективная оценка. Решение: явная рубрика «метрика → гипотеза → доказательство».</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="plan" id="g10">
+        <div class="plan-head"><div><div class="plan-id">G10 · narrative / comms</div><h3>Bridge the Gap</h3><p class="one">Объясни техническое решение инженеру, продакту и финансисту — и проверь, что тебя поняли.</p></div><div class="plan-meta"><span>Communication ●</span><span>English ●</span><span>Domain ●</span><span>3 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>Инженер · Продакт · Финансы · Клиент</span></div>
+            <div class="level-row"><b>Глава 2</b><span>5 минут · Без жаргона · Слайд · Письмо</span></div>
+            <div class="level-row"><b>Глава 3</b><span>Инцидент · Возражение · Переговоры · Босс: совет</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Игрок объясняет концепт под ограничения аудитории, времени и языка.</li><li>Партнёр/симулятор пересказывает; расхождения — это счёт.</li><li>Текстовый режим для асинхронной игры и английской практики.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>20 концептов, 6 аудиторий, 30 ограничений, 24 карточки возражений. Оценка — рубрика + peer review, не «магия AI».</p>
+            <h4>Спринты</h4><p>3 недели: 1 — карточки + diff; 2 — 12 уровней; 3 — JSON, mobile, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 уровней · 2–6 игроков · RU/EN · JSON · mobile · 5 плейтестов.</p>
+            <p class="risk"><b>Риск:</b> автоматическая оценка смысла. Решение: rubric + пересказ партнёра, без LLM.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="plan" id="g11">
+        <div class="plan-head"><div><div class="plan-id">G11 · comms</div><h3>Crisis Bridge</h3><p class="one">Кооперативный инцидент: один видит дашборд, другие — runbook. Спасите сервис.</p></div><div class="plan-meta"><span>Communication ●</span><span>Security ●</span><span>Critical ●</span><span>5 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>Алерт · Метрики · Логи · Гипотеза</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Роли · Runbook · Эскалация · Коммуникация</span></div>
+            <div class="level-row"><b>Глава 3</b><span>Утечка · Регулятор · Пресса · Босс: 3 часа ночи</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Скрытая информация: dashboard только у одного, runbook — у других.</li><li>Нужно согласовать действия, не сломать сервис и уложиться во время.</li><li>MVP — hotseat на одном устройстве; позже — async challenge code.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>12 сценариев, 4 роли, 30 страниц runbook, 20 алертов. Текст/голос; без реального бэкенда.</p>
+            <h4>Спринты</h4><p>5 недель: 1 — hidden-info UI; 2 — глава 1; 3 — глава 2; 4 — глава 3; 5 — JSON, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 сценариев · 4 роли · hotseat · JSON · mobile · 5 плейтестов.</p>
+            <p class="risk"><b>Риск:</b> реальный multiplayer. Решение: MVP local/hotseat, WebRTC — отдельный stretch.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="plan" id="g12">
+        <div class="plan-head"><div><div class="plan-id">G12 · comms</div><h3>Comms Relay</h3><p class="one">У каждого — фрагмент информации. Соберите систему, говоря только то, что нужно.</p></div><div class="plan-meta"><span>Communication ●</span><span>English ●</span><span>Critical ○</span><span>3 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>Инструкция · Роли · Помехи · Таймер</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Недосказанность · Конфликт · Приоритет · Обратная связь</span></div>
+            <div class="level-row"><b>Глава 3</b><span>Инцидент · Клиент · Пресса · Босс: релиз</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Игроки видят разные части схемы/системы и обмениваются инструкциями.</li><li>Ограничение канала: текст, запрещённые слова, таймер, помехи.</li><li>Оценка: точность, время, количество лишних сообщений.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>12 сценариев, 5 ролей, 20 карт, RU/EN. MVP — текстовый асинхронный режим; голос — позже.</p>
+            <h4>Спринты</h4><p>3 недели: 1 — hidden-info + чат; 2 — 12 уровней; 3 — JSON, mobile, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 сценариев · 2–6 игроков · RU/EN · JSON · mobile · 5 плейтестов.</p>
+            <p class="risk"><b>Риск:</b> real-time синхронизация. Решение: MVP на одном устройстве, затем WebRTC/PartyKit.</p>
+          </div>
+        </div>
+      </article>
+
+      <div class="wave-title"><h3>Волна 4 · Архитектура и CS</h3><span>17 pw · недели 32–39 · puzzle-vm и systems-sim</span></div>
+
+      <article class="plan" id="g13">
+        <div class="plan-head"><div><div class="plan-id">G13 · puzzle-vm</div><h3>Tiny Machine</h3><p class="one">Программируй офисных роботов: циклы, память, параллелизм — визуально.</p></div><div class="plan-meta"><span>Architecture ●</span><span>Critical ●</span><span>Learning ○</span><span>4 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>Ввод/вывод · Переменная · Условие · Цикл</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Массив · Стек · Функция · Рекурсия</span></div>
+            <div class="level-row"><b>Глава 3</b><span>Два воркера · Синхронизация · Оптимизация · Босс: конвейер</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Игрок собирает программу из команд и запускает её на сетке.</li><li>Цель — выполнить задачу за минимум шагов/памяти.</li><li>Оценка: корректность, шаги, память; звёзды за оптимум.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>12 уровней, 12 команд, 30 тестов, 3 главы. Собственный VM на TypeScript, детерминированный.</p>
+            <h4>Спринты</h4><p>4 недели: 1 — VM + редактор; 2 — глава 1; 3 — глава 2; 4 — глава 3, JSON, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 уровней · 12 команд · VM · JSON · mobile · 5 плейтестов.</p>
+            <p class="risk"><b>Риск:</b> крутая кривая сложности. Решение: подсказки, solution preview, 3 уровня практики.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="plan" id="g14">
+        <div class="plan-head"><div><div class="plan-id">G14 · puzzle-vm</div><h3>Logic Gate Lab</h3><p class="one">От NAND до процессора: собери схему, проверь и запрограммируй.</p></div><div class="plan-meta"><span>Architecture ●</span><span>Critical ●</span><span>Learning ○</span><span>4 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>NAND · AND/OR · XOR · Сумматор</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Триггер · Регистр · Счётчик · RAM</span></div>
+            <div class="level-row"><b>Глава 3</b><span>АЛУ · Управление · Команды · Босс: мини-процессор</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Drag-and-drop логических элементов и соединений.</li><li>Симуляция схемы, автоматические тесты, поиск ошибок.</li><li>Оценка: корректность, число элементов, задержка.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>12 уровней, 10 компонентов, 40 тестов, 3 главы. SVG-схема + топологический evaluator.</p>
+            <h4>Спринты</h4><p>4 недели: 1 — симулятор; 2 — логика; 3 — память; 4 — CPU, JSON, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 уровней · 10 компонентов · 40 тестов · JSON · mobile · 5 плейтестов.</p>
+            <p class="risk"><b>Риск:</b> сложность CPU. Решение: мини-набор команд, готовые подсказки, финальный уровень как sandbox.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="plan" id="g15">
+        <div class="plan-head"><div><div class="plan-id">G15 · systems-sim</div><h3>Civic Stack</h3><p class="one">Город как IT-платформа: бюджет, сервисы, latency, безопасность, доступность.</p></div><div class="plan-meta"><span>Architecture ●</span><span>Cloud ●</span><span>Product ●</span><span>6 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>Бюджет · Сервисы · Данные · Доступность</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Сеть · Облако · ИБ · Нагрузка</span></div>
+            <div class="level-row"><b>Глава 3</b><span>Отключение · Утечка · Аудит · Босс: выборы</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Игрок распределяет бюджет между цифровыми сервисами города.</li><li>Решения одного департамента ломают другой; видны системные эффекты.</li><li>Оценка: доступность, стоимость, безопасность, удовлетворённость.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>1 вымышленный город, 6 районов, 12 кризисов, 30 решений. Политически нейтральные сценарии.</p>
+            <h4>Спринты</h4><p>6 недель: 1 — карта + бюджет; 2–3 — инфраструктура; 4 — кризисы; 5 — баланс; 6 — JSON, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 уровней · 6 районов · 12 кризисов · JSON · mobile · 5 плейтестов.</p>
+            <p class="risk"><b>Риск:</b> политическая чувствительность. Решение: вымышленный город, нейтральные формулировки, фокус на инженерии.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="plan" id="g16">
+        <div class="plan-head"><div><div class="plan-id">G16 · puzzle-vm</div><h3>Vim Quest</h3><p class="one">Освой Vim на реальных задачах: движение, текстовые объекты, макросы.</p></div><div class="plan-meta"><span>Cloud/Platform ●</span><span>Learning ●</span><span>Critical ○</span><span>3 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>hjkl · Слова · Строки · Поиск</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Delete/Change · Visual · Registers · Macros</span></div>
+            <div class="level-row"><b>Глава 3</b><span>Конфиг · Git · Рефакторинг · Босс: код-ревью</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Игрок решает текстовые задачи в sandbox-редакторе.</li><li>Оценка: цель достигнута, число нажатий, время, использование идиом.</li><li>Подсказка показывает оптимальную последовательность после попытки.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>12 уровней, 30 задач, cheat sheet, 3 главы. CodeMirror 6 с Vim-режимом или собственный буфер.</p>
+            <h4>Спринты</h4><p>3 недели: 1 — editor + scoring; 2 — 12 уровней; 3 — JSON, mobile, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 уровней · 30 задач · cheat sheet · JSON · mobile · 5 плейтестов.</p>
+            <p class="risk"><b>Риск:</b> конфликт клавиш браузера. Решение: sandbox/iframe, явный захват клавиш, кнопка выхода.</p>
+          </div>
+        </div>
+      </article>
+
+      <div class="wave-title"><h3>Волна 5 · Комплаенс и мета</h3><span>11 pw · недели 40–45 · закрывают регуляторику, домен и обучаемость</span></div>
+
+      <article class="plan" id="g17">
+        <div class="plan-head"><div><div class="plan-id">G17 · narrative</div><h3>Compliance Quest</h3><p class="one">Классифицируй AI-систему, проведи оценку рисков и выдержи аудит.</p></div><div class="plan-meta"><span>Regulation ●</span><span>Security ●</span><span>Critical ●</span><span>4 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>Классификация · Данные · Пользователи · Документы</span></div>
+            <div class="level-row"><b>Глава 2</b><span>DPIA · BIAS · Безопасность · Аудит</span></div>
+            <div class="level-row"><b>Глава 3</b><span>Утечка · Уведомление · Штраф · Босс: регулятор</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Игрок классифицирует AI-систему и собирает карту рисков.</li><li>Выбирает меры контроля в рамках бюджета; готовится к аудиту.</li><li>Ссылки на EU AI Act, 243-ФЗ, 152-ФЗ, 187-ФЗ, NIST AI RMF.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>1 AI-система, 12 кейсов, 40 контролей, 20 документов. Контент версионируется; дисклеймер «не юридическая консультация».</p>
+            <h4>Спринты</h4><p>4 недели: 1 — decision engine; 2 — классификация; 3 — оценка; 4 — инцидент, JSON, ревью.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 уровней · 40 контролей · JSON · mobile · ревью юриста/ИБ.</p>
+            <p class="risk"><b>Риск:</b> изменения законодательства. Решение: версия контента, дата актуальности, ссылки на первоисточники.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="plan" id="g18">
+        <div class="plan-head"><div><div class="plan-id">G18 · data-sim</div><h3>Domain Detective</h3><p class="one">Найди аномалию в финтехе, ритейле или госсекторе и докажи вывод данными.</p></div><div class="plan-meta"><span>Domain ●</span><span>Data ●</span><span>Critical ●</span><span>4 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>Платёж · Fraud · Churn · Регуляторика</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Спрос · Сток · Цены · Сезонность</span></div>
+            <div class="level-row"><b>Глава 3</b><span>Очередь · Доступность · Данные · Босс: аудит</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Отраслевой кейс + схема данных + набор гипотез.</li><li>Игрок строит запросы, проверяет сезонность и предлагает действие.</li><li>Оценка: корректность вывода, качество доказательств, бизнес-рекомендация.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>3 отрасли (fintech, retail, govtech), 12 кейсов, 3 схемы, 36 запросов. Данные вымышленные, метрики реалистичные.</p>
+            <h4>Спринты</h4><p>4 недели: 1 — schema + query; 2 — fintech; 3 — retail; 4 — govtech, JSON, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 кейсов · 3 отрасли · SQL · JSON · mobile · 5 плейтестов.</p>
+            <p class="risk"><b>Риск:</b> доменная неточность. Решение: экспертный ревью каждого кейса, публичные источники метрик.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="plan" id="g19">
+        <div class="plan-head"><div><div class="plan-id">G19 · learning</div><h3>Learning Loop</h3><p class="one">Собери учебный план, прокачай привычки и докажи прогресс портфолио.</p></div><div class="plan-meta"><span>Learning ●</span><span>Critical ●</span><span>Meta</span><span>3 pw</span><span>12 уровней</span></div></div>
+        <div class="plan-body">
+          <div>
+            <h4>Уровни</h4>
+            <div class="level-row"><b>Глава 1</b><span>Диагностика · Цель · Ресурсы · Расписание</span></div>
+            <div class="level-row"><b>Глава 2</b><span>Практика · Повторение · Рефлексия · Портфолио</span></div>
+            <div class="level-row"><b>Глава 3</b><span>Срыв · Выгорание · Наставник · Босс: 12-недельный ревью</span></div>
+            <h4 style="margin-top:12px">Ядро</h4>
+            <ul><li>Игрок строит 12-недельный план и закрывает ежедневные квесты.</li><li>Spaced repetition, недельная рефлексия, публичные артефакты.</li><li>Экспорт плана и прогресса в JSON; интеграция с Anki/Habitica — через экспорт.</li></ul>
+          </div>
+          <div>
+            <h4>Контент</h4><p>12 квестов, 30 рефлексий, 10 шаблонов, 6 метрик прогресса. PWA, offline, без аккаунта.</p>
+            <h4>Спринты</h4><p>3 недели: 1 — план + квесты; 2 — повторение/рефлексия; 3 — JSON, PWA, playtest.</p>
+            <h4>DoD</h4><p class="dod"><b>Done:</b> 12 уровней · 30 рефлексий · JSON · PWA · mobile · 5 плейтестов.</p>
+            <p class="risk"><b>Риск:</b> пересечение с Habitica. Решение: фокус на доказательствах и портфолио, а не на привычках.</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="dod">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">05 / DoD</div>
+        <div>
+          <h2>Definition of Done: когда игру можно считать готовой</h2>
+          <p class="section-intro">Единый чек-лист для всех 19 игр. Он важнее «красиво выглядит»: без него портал превратится в 19 несвязанных демо.</p>
+        </div>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h3>Игра</h3>
+          <ul>
+            <li><b>12 уровней</b> (3 главы × 4), уникальные id, цель и подсказки.</li>
+            <li><b>Звёзды 0–3</b>, best score, повторное прохождение.</li>
+            <li><b>Финальный босс</b> использует все механики главы.</li>
+            <li><b>Туториал</b> ≤ 60 секунд, без стены текста.</li>
+            <li><b>RU/EN</b>, mobile, keyboard, reduced motion.</li>
+            <li><b>JSON</b>: прогресс сохраняется, экспортируется и импортируется.</li>
+            <li><b>5 плейтестов</b>, completion ≥ 60%, first aha ≤ 2 мин.</li>
+            <li><b>Deploy</b> на GitHub Pages, без 404 и внешних API.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Портал и прогресс</h3>
+          <ul>
+            <li><b>Hub</b> показывает 19 игр, прогресс, звёзды, рекомендации.</li>
+            <li><b>Schema v1</b> + миграции; импорт невалидного файла отклоняется с понятной ошибкой.</li>
+            <li><b>Merge</b> сохраняет лучший результат, не дублирует достижения.</li>
+            <li><b>Экспорт</b> содержит версию, дату, alias, игры, уровни, настройки.</li>
+            <li><b>Приватность</b>: никаких PII, cookies, сторонней аналитики по умолчанию.</li>
+            <li><b>Доступность</b>: WCAG 2.2 AA, фокус, контраст, screen reader labels.</li>
+            <li><b>CI</b>: unit + E2E + content validation + axe на каждый PR.</li>
+            <li><b>Документация</b>: README, как добавить игру, как обновить schema.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h3>Приёмка JSON export/import</h3>
+        <div class="chips"><span>export → import → идентичный прогресс</span><span>import старой версии → миграция</span><span>import битого JSON → ошибка</span><span>merge двух профилей → max score</span><span>сброс → пустой профиль</span><span>localStorage quota → предупреждение</span></div>
+        <p style="margin:6px 0 0">Эти тесты должны быть автоматическими. Если они не проходят, игра не готова, даже если геймплей работает.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sources">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-label">06 / Файлы</div>
+        <div>
+          <h2>Артефакты и следующие шаги</h2>
+          <p class="section-intro">План связан с предыдущими документами. Для старта разработки нужны только репозиторий, registry и schema; остальное — контент и итерации.</p>
+        </div>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h3>Файлы проекта</h3>
+          <ul>
+            <li><a href="it-skills-games-production-plan.html">it-skills-games-production-plan.html</a> — этот план.</li>
+            <li><a href="games.registry.json">games.registry.json</a> — 19 игр, навыки, 12 уровней, wave, effort.</li>
+            <li><a href="progress.schema.json">progress.schema.json</a> — JSON Schema v1 для export/import.</li>
+            <li><a href="it-skills-roadmap-games.html">it-skills-roadmap-games.html</a> — roadmap и каталог игр.</li>
+            <li><a href="it-skills-2026-2036.html">it-skills-2026-2036.html</a> — исходный отчёт.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Первые 10 дней</h3>
+          <ol>
+            <li>Создать репозиторий и Vite/TS/React shell.</li>
+            <li>Добавить `core/progress`, `core/storage`, `core/schema`.</li>
+            <li>Сделать hub с 3 карточками игр и импортом JSON.</li>
+            <li>Собрать вертикальный срез Signal / Noise: 1 уровень + экспорт.</li>
+            <li>Настроить GitHub Actions и Pages.</li>
+            <li>Провести 3 плейтеста и зафиксировать метрики.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="callout"><b>Главное:</b> не начинайте с 19 игр. Начните с платформы и трёх флагманов. Если Signal / Noise, Prompt Forge и Zero Day не удерживают игрока и не дают измеримого прогресса, остальные 16 игр не спасут портфель.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-inner">
+      <div>
+        <h3>SkillForge · Production plan</h3>
+        <p>План реализации 19 статических веб-игр: 228 уровней, JSON-прогресс, GitHub Pages, 100% покрытие карты навыков. Рабочее название проекта; можно заменить на бренд школы/студии.</p>
+      </div>
+      <a class="btn ghost" href="it-skills-roadmap-games.html">Roadmap и игры</a>
+    </div>
+    <div class="footer-meta"><span>Декабрь 2026</span><span>19 игр</span><span>228 уровней</span><span>12/12 навыков</span><span>JSON v1</span></div>
+  </div>
+</footer>
+
+<button class="to-top" type="button" id="toTop" aria-label="Наверх">↑</button>
+<script>
+(function(){
+  document.documentElement.classList.remove('no-js');
+  document.documentElement.classList.add('js');
+  var progressBar=document.getElementById('progressBar'),toTop=document.getElementById('toTop');
+  var navLinks=[].slice.call(document.querySelectorAll('.nav a'));
+  var sections=[].slice.call(document.querySelectorAll('main section[id]'));
+  function onScroll(){
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    if(progressBar) progressBar.style.width=(max>0?(window.scrollY/max)*100:0).toFixed(2)+'%';
+    if(toTop) toTop.classList.toggle('show',window.scrollY>700);
+    var current='';
+    sections.forEach(function(s){if(s.getBoundingClientRect().top<=140) current=s.id;});
+    if(!current&&sections.length) current=sections[0].id;
+    navLinks.forEach(function(a){
+      if(a.getAttribute('href')==='#'+current) a.setAttribute('aria-current','true');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);onScroll();
+  if(toTop) toTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+  document.querySelectorAll('[data-print]').forEach(function(b){b.addEventListener('click',function(){window.print();});});
+  var els=document.querySelectorAll('.plan,.panel,.side-card,.arch,.effort,.matrix');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.08});
+    els.forEach(function(el){el.classList.add('reveal');io.observe(el);});
+  } else { els.forEach(function(el){el.classList.add('in');}); }
+  window.setTimeout(function(){document.querySelectorAll('.reveal:not(.in)').forEach(function(el){el.classList.add('in');});},1800);
+})();
+</script>
+</body>
+</html>
