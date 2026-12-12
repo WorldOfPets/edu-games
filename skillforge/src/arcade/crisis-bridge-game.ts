@@ -597,7 +597,7 @@ export function deliverFact(
   const next = pushWave(level, penalized, 0)
   const notice =
     next.phase === 'playing'
-      ? fact.tone === 'trap'
+      ? fact.tone === 'trap' && fact.kind !== 'legal'
         ? 'Ложное обещание. Минута потеряна.'
         : 'Не тот факт. Минута потеряна.'
       : next.notice

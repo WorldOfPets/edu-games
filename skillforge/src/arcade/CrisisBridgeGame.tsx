@@ -21,6 +21,7 @@ import {
   KIND_LABEL,
   LEVEL_SECONDS,
   MINUTE_BUDGET,
+  NODE_EDGES,
   ROLE_INFO,
   ROLE_ORDER,
   advanceMinute as advanceMinuteRule,
@@ -35,6 +36,7 @@ import {
   readyOfRole,
   startRun,
   tickRun,
+  totalStars as starTotal,
   waitingSlots,
 } from './crisis-bridge-game'
 import type {
@@ -676,15 +678,7 @@ class CrisisBridgeScene extends Phaser.Scene {
     const touched = this.level.nodes.map(
       (node, index) => this.run.nodes[index] < node.startHealth - 0.5,
     )
-    for (const [from, to] of [
-      [0, 1],
-      [0, 2],
-      [1, 2],
-      [1, 3],
-      [2, 4],
-      [3, 5],
-      [4, 5],
-    ] as Array<[number, number]>) {
+    for (const [from, to] of NODE_EDGES) {
       const a = this.L.pos[from]
       const b = this.L.pos[to]
       const distance = Phaser.Math.Distance.Between(a.x, a.y, b.x, b.y)
@@ -1087,7 +1081,6 @@ class CrisisBridgeScene extends Phaser.Scene {
 
   private fxWin(): void {
     const L = this.L
-    this.callbacks.onSound('win')
     if (this.reduced) {
       this.nodeViews.forEach((view) => this.ripple(view.x, view.y, C.teal, view.r * 0.6, view.r * 2, 420))
       return
@@ -2016,8 +2009,7 @@ export default function CrisisBridgeGame() {
   const [muted, setMuted] = useState(false)
   const [best, setBest] = useState<number[]>(() => readBest())
 
-  const totalStars = best.reduce((sum, value) => sum + value, 0)
-
+  const starCount = starTotal(best)
   function toggleMute() {
     setMuted((value) => !value)
   }
@@ -2090,8 +2082,8 @@ export default function CrisisBridgeGame() {
               )
             })}
           </div>
-          <span className="cbg-total" aria-label={`${totalStars} из 9 звёзд`}>
-            <b>★</b> {totalStars}/9
+          <span className="cbg-total" aria-label={`${starCount} из 9 звёзд`}>
+            <b>★</b> {starCount}/9
           </span>
           <button
             type="button"
