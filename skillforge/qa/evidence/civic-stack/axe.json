@@ -1,12 +1,6 @@
 {
   "hub": [],
-  "level": [
-    {
-      "id": "aria-meter-name",
-      "impact": "serious",
-      "nodes": 1
-    }
-  ],
+  "level": [],
   "mobile": {
     "vw": 390,
     "sw": 390
