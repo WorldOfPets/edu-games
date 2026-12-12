@@ -1,0 +1,80 @@
+.hunt-shell {
+  min-height: 100vh;
+  color: #f8f5ee;
+  background: #0b1820;
+}
+
+.hunt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px clamp(16px, 4vw, 44px);
+  border-bottom: 1px solid rgba(248, 245, 238, 0.12);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hunt-back {
+  color: #8fd0c2;
+  text-decoration: none;
+}
+
+.hunt-stage {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: clamp(10px, 3vw, 26px);
+}
+
+.hunt-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid rgba(248, 245, 238, 0.14);
+  border-radius: 14px;
+}
+
+.hunt-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 44px) 28px;
+  color: #9fb0ad;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.hunt-foot strong {
+  color: #f8f5ee;
+  font-weight: 500;
+}
+
+.hunt-foot button {
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid rgba(248, 245, 238, 0.2);
+  border-radius: 8px;
+  background: transparent;
+  color: #f8f5ee;
+  cursor: pointer;
+}
+
+.hunt-foot button:hover {
+  background: rgba(248, 245, 238, 0.08);
+}
+
+@media (max-width: 640px) {
+  .hunt-head span {
+    display: none;
+  }
+
+  .hunt-stage {
+    padding: 8px;
+  }
+}

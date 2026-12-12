@@ -3,6 +3,7 @@ import type { ChangeEvent } from 'react'
 import type { ChartData, Level, Progress, ScoreResult } from './types'
 
 const PromptForgeArcade = lazy(() => import('./prompt-forge/PromptForgeArcade'))
+const SignalHunt = lazy(() => import('./arcade/SignalHunt'))
 const ZeroDayApp = lazy(() => import('./games/zero-day/GameApp'))
 const ArchipelagoApp = lazy(() => import('./games/archipelago/GameApp'))
 const ProductPulseApp = lazy(() => import('./games/product-pulse/GameApp'))
@@ -393,6 +394,9 @@ function Hub({
               </button>
               <a className="button button-ghost" href="#how">
                 Как играть
+              </a>
+              <a className="button button-ghost" href="#/arcade/signal">
+                Аркада
               </a>
               <a className="button button-ghost" href="#games">
                 Другие игры
@@ -1397,8 +1401,10 @@ function RootApp() {
   }, [])
 
   useEffect(() => {
-    const title = hash.startsWith('#/prompt-forge')
-      ? 'Prompt Forge — SkillForge'
+    const title = hash.startsWith('#/arcade/signal')
+      ? 'Signal Hunt — SkillForge'
+      : hash.startsWith('#/prompt-forge')
+        ? 'Prompt Forge — SkillForge'
       : hash.startsWith('#/games/zero-day')
         ? 'Zero Day: Office — SkillForge'
         : hash.startsWith('#/games/archipelago')
@@ -1437,8 +1443,10 @@ function RootApp() {
     document.title = title
   }, [hash])
 
-  const game = hash.startsWith('#/prompt-forge')
-    ? <PromptForgeArcade />
+  const game = hash.startsWith('#/arcade/signal')
+    ? <SignalHunt />
+    : hash.startsWith('#/prompt-forge')
+      ? <PromptForgeArcade />
     : hash.startsWith('#/games/zero-day')
       ? <ZeroDayApp />
       : hash.startsWith('#/games/archipelago')
