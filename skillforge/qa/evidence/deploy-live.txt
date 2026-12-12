@@ -13,6 +13,11 @@ Routes checked in Chrome, 1440×1000:
   #/games/archipelago        Archipelago         title ok, h1 ok, 0 errors, 0 4xx
   #/games/product-pulse      Product Pulse       title ok, h1 ok, 0 errors, 0 4xx
 
+Second deploy (commit a107ea6), routes checked live:
+  #/games/ml-flow            ML Flow             title ok, h1 ok, 0 errors, 0 4xx
+  #/games/legacy-maze        Legacy Maze         title ok, h1 ok, 0 errors, 0 4xx
+  #/games/flow-factory       Flow Factory        title ok, h1 ok, 0 errors, 0 4xx
+
 Base path: /edu-games/
 Lazy chunks load from /edu-games/assets/*.
 Pages build type: workflow.
