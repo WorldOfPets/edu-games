@@ -1,0 +1,14 @@
+{
+  "hub": "http://127.0.0.1:5205/#/games/legacy-maze",
+  "level1": "http://127.0.0.1:5205/#/games/legacy-maze/play/1",
+  "axeHub": [],
+  "axeLevel1": [],
+  "mobileOverflow": {
+    "vw": 390,
+    "sw": 390
+  },
+  "mediumOverflow": {
+    "vw": 768,
+    "sw": 768
+  }
+}

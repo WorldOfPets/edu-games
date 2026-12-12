@@ -6,6 +6,9 @@ const PromptForgeApp = lazy(() => import('./prompt-forge/PromptForgeApp'))
 const ZeroDayApp = lazy(() => import('./games/zero-day/GameApp'))
 const ArchipelagoApp = lazy(() => import('./games/archipelago/GameApp'))
 const ProductPulseApp = lazy(() => import('./games/product-pulse/GameApp'))
+const MlFlowApp = lazy(() => import('./games/ml-flow/GameApp'))
+const LegacyMazeApp = lazy(() => import('./games/legacy-maze/GameApp'))
+const FlowFactoryApp = lazy(() => import('./games/flow-factory/GameApp'))
 import { chapters, levels, TOTAL_LEVELS } from './levels'
 import { MAX_CHECKS, scoreLevel } from './scoring'
 import {
@@ -479,6 +482,45 @@ function Hub({
                   CAC/LTV.
                 </p>
                 <span className="game-card-meta">12 уровней · 37 решений · босс</span>
+              </div>
+              <ArrowIcon />
+            </a>
+            <a className="game-card" href="#/games/ml-flow">
+              <span className="game-card-index">05</span>
+              <div className="game-card-body">
+                <span className="mono">Данные · ML</span>
+                <h3>ML Flow</h3>
+                <p>
+                  Собери пайплайн без утечек и переобучения: признаки, модель, метрика,
+                  мониторинг и стоимость.
+                </p>
+                <span className="game-card-meta">12 уровней · 3 главы · 36 тестов</span>
+              </div>
+              <ArrowIcon />
+            </a>
+            <a className="game-card" href="#/games/legacy-maze">
+              <span className="game-card-index">06</span>
+              <div className="game-card-body">
+                <span className="mono">Миграция · RU-стек</span>
+                <h3>Legacy Maze</h3>
+                <p>
+                  Переведи три системы на российский стек: волны, зависимости, бюджет,
+                  152-ФЗ и 187-ФЗ.
+                </p>
+                <span className="game-card-meta">12 уровней · 3 системы · 40 решений</span>
+              </div>
+              <ArrowIcon />
+            </a>
+            <a className="game-card" href="#/games/flow-factory">
+              <span className="game-card-index">07</span>
+              <div className="game-card-body">
+                <span className="mono">Производство · симуляция</span>
+                <h3>Flow Factory</h3>
+                <p>
+                  Построй линию, найди узкое место, переживи сбой и уложись в стоимость,
+                  энергию и пропускную способность.
+                </p>
+                <span className="game-card-meta">12 миссий · 8 ресурсов · 20 событий</span>
               </div>
               <ArrowIcon />
             </a>
@@ -1218,7 +1260,13 @@ function RootApp() {
           ? 'Archipelago — SkillForge'
           : hash.startsWith('#/games/product-pulse')
             ? 'Product Pulse — SkillForge'
-            : 'Signal / Noise — SkillForge'
+            : hash.startsWith('#/games/ml-flow')
+              ? 'ML Flow — SkillForge'
+              : hash.startsWith('#/games/legacy-maze')
+                ? 'Legacy Maze — SkillForge'
+                : hash.startsWith('#/games/flow-factory')
+                  ? 'Flow Factory — SkillForge'
+                  : 'Signal / Noise — SkillForge'
     document.title = title
   }, [hash])
 
@@ -1230,7 +1278,13 @@ function RootApp() {
         ? <ArchipelagoApp />
         : hash.startsWith('#/games/product-pulse')
           ? <ProductPulseApp />
-          : null
+          : hash.startsWith('#/games/ml-flow')
+            ? <MlFlowApp />
+            : hash.startsWith('#/games/legacy-maze')
+              ? <LegacyMazeApp />
+              : hash.startsWith('#/games/flow-factory')
+                ? <FlowFactoryApp />
+                : null
 
   if (!game) return <SignalApp />
 

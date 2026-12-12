@@ -1,6 +1,6 @@
 # SkillForge app
 
-Vite + React + TypeScript приложение с пятью бесплатными статическими играми.
+Vite + React + TypeScript приложение с восемью бесплатными статическими играми.
 Один hash-роутер, общие токены, отдельный прогресс и JSON у каждой игры.
 
 | Игра | Маршрут | Прогресс |
@@ -10,6 +10,9 @@ Vite + React + TypeScript приложение с пятью бесплатны�
 | Zero Day: Office | `#/games/zero-day` | `skillforge.zero-day.v1` |
 | Archipelago | `#/games/archipelago` | `skillforge.archipelago.v1` |
 | Product Pulse | `#/games/product-pulse` | `skillforge.product-pulse.v1` |
+| ML Flow | `#/games/ml-flow` | `skillforge.ml-flow.v1` |
+| Legacy Maze | `#/games/legacy-maze` | `skillforge.legacy-maze.v1` |
+| Flow Factory | `#/games/flow-factory` | `skillforge.flow-factory.v1` |
 
 ## Запуск
 
@@ -35,6 +38,9 @@ src/
     zero-day/
     archipelago/
     product-pulse/
+    ml-flow/
+    legacy-maze/
+    flow-factory/
 ```
 
 Каждая игра — самостоятельный модуль с `GameApp.tsx`, `levels.ts`, `engine.ts`,
@@ -50,7 +56,7 @@ npm run test:e2e
 npm run build
 ```
 
-Сейчас: **95 unit-тестов** (8 файлов) и **12 E2E** на пять игр.
+Сейчас: **153 unit-теста** (11 файлов) и **18 E2E** на восемь игр.
 
 E2E использует установленный Chrome. На Linux/CI:
 

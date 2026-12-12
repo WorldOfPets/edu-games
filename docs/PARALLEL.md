@@ -2,8 +2,8 @@
 
 Updated: 2026-12-12
 
-Five games are integrated into the hub. Three more are being built as independent
-modules in `skillforge/src/games/`.
+Eight games are integrated into the hub. The next three are being built as
+independent modules in `skillforge/src/games/`.
 
 | Game | Folder | Status | Route |
 | --- | --- | --- | --- |
@@ -12,9 +12,12 @@ modules in `skillforge/src/games/`.
 | Zero Day: Office | `skillforge/src/games/zero-day/` | MVP, automated green | `#/games/zero-day` |
 | Archipelago | `skillforge/src/games/archipelago/` | MVP, automated green | `#/games/archipelago` |
 | Product Pulse | `skillforge/src/games/product-pulse/` | MVP, automated green | `#/games/product-pulse` |
-| Legacy Maze | `skillforge/src/games/legacy-maze/` | in progress | `#/games/legacy-maze` |
-| ML Flow | `skillforge/src/games/ml-flow/` | in progress | `#/games/ml-flow` |
-| Flow Factory | `skillforge/src/games/flow-factory/` | in progress | `#/games/flow-factory` |
+| ML Flow | `skillforge/src/games/ml-flow/` | MVP, automated green | `#/games/ml-flow` |
+| Legacy Maze | `skillforge/src/games/legacy-maze/` | MVP, automated green | `#/games/legacy-maze` |
+| Flow Factory | `skillforge/src/games/flow-factory/` | MVP, automated green | `#/games/flow-factory` |
+| Data Detective | `skillforge/src/games/data-detective/` | in progress | `#/games/data-detective` |
+| Bridge the Gap | `skillforge/src/games/bridge-the-gap/` | in progress | `#/games/bridge-the-gap` |
+| Crisis Bridge | `skillforge/src/games/crisis-bridge/` | in progress | `#/games/crisis-bridge` |
 
 ## Module contract
 

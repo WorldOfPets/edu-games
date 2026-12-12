@@ -172,7 +172,7 @@
       "wave": 2,
       "effortPersonWeeks": 6,
       "engine": "systems-sim",
-      "status": "planned",
+      "status": "mvp",
       "levels": 12,
       "anchor": "#g05",
       "skills": {
@@ -188,7 +188,9 @@
         "english": "secondary",
         "domain": "primary",
         "learning": "secondary"
-      }
+      },
+      "implemented": true,
+      "qualityGate": "automated-green"
     },
     {
       "id": "ml-flow",
@@ -196,7 +198,7 @@
       "wave": 2,
       "effortPersonWeeks": 4,
       "engine": "prompt-sim",
-      "status": "planned",
+      "status": "mvp",
       "levels": 12,
       "anchor": "#g06",
       "skills": {
@@ -205,7 +207,9 @@
         "critical": "primary",
         "domain": "secondary",
         "learning": "secondary"
-      }
+      },
+      "implemented": true,
+      "qualityGate": "automated-green"
     },
     {
       "id": "flow-factory",
@@ -213,7 +217,7 @@
       "wave": 2,
       "effortPersonWeeks": 6,
       "engine": "systems-sim",
-      "status": "planned",
+      "status": "mvp",
       "levels": 12,
       "anchor": "#g07",
       "skills": {
@@ -223,7 +227,9 @@
         "critical": "primary",
         "domain": "secondary",
         "learning": "secondary"
-      }
+      },
+      "implemented": true,
+      "qualityGate": "automated-green"
     },
     {
       "id": "data-detective",

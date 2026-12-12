@@ -4,6 +4,9 @@ const games = [
   { slug: 'zero-day', title: 'Zero Day: Office' },
   { slug: 'archipelago', title: 'Archipelago' },
   { slug: 'product-pulse', title: 'Product Pulse' },
+  { slug: 'ml-flow', title: 'ML Flow' },
+  { slug: 'legacy-maze', title: 'Legacy Maze' },
+  { slug: 'flow-factory', title: 'Flow Factory' },
 ]
 
 for (const game of games) {
@@ -24,11 +27,14 @@ for (const game of games) {
 test('signal hub links to every game', async ({ page }) => {
   await page.goto('/#/')
   const links = page.locator('#games a.game-card')
-  await expect(links).toHaveCount(4)
+  await expect(links).toHaveCount(7)
   await expect(links.nth(0)).toHaveAttribute('href', '#/prompt-forge')
   await expect(links.nth(1)).toHaveAttribute('href', '#/games/zero-day')
   await expect(links.nth(2)).toHaveAttribute('href', '#/games/archipelago')
   await expect(links.nth(3)).toHaveAttribute('href', '#/games/product-pulse')
+  await expect(links.nth(4)).toHaveAttribute('href', '#/games/ml-flow')
+  await expect(links.nth(5)).toHaveAttribute('href', '#/games/legacy-maze')
+  await expect(links.nth(6)).toHaveAttribute('href', '#/games/flow-factory')
 })
 
 test('new game hubs have no horizontal overflow on mobile', async ({ page }) => {

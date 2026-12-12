@@ -9,15 +9,15 @@
 | --- | --- | --- |
 | Типы | `npm run typecheck` | PASS, strict |
 | Линт | `npm run lint` | PASS, 0 warnings |
-| Unit | `npm test` | 95 тестов, 8 файлов |
-| E2E | `npm run test:e2e` | 12 сценариев |
+| Unit | `npm test` | 153 теста, 11 файлов |
+| E2E | `npm run test:e2e` | 18 сценариев |
 | Build | `npm run build` | PASS |
 | axe | `qa/evidence/*/axe.json` | 0 нарушений WCAG 2.2 A/AA |
 | Mobile | 390×844 | нет горизонтального скролла |
 | Tablet | 768×1024 | нет горизонтального скролла |
 | Desktop | 1440×900 / 1000 | проверено |
 
-Сборка: main 88.8 KB gzip, игры — отдельными lazy-чанками (14.3–40.9 KB gzip),
+Сборка: main 89.4 KB gzip, игры — отдельными lazy-чанками (14.3–43.4 KB gzip),
 CSS 1.3–5.8 KB gzip на маршрут.
 
 ## Покрытие
@@ -36,7 +36,10 @@ E2E проверяет:
 - прохождение первого уровня Signal / Noise и Prompt Forge;
 - провал теста → понятная причина → исправление;
 - export → очистка localStorage → import → merge;
-- hub + первый уровень каждой из трёх новых игр;
+- hub + первый уровень каждой игры;
+- полный первый уровень ML Flow: 4 слота → 3/3 теста → 3 звезды;
+- полный первый уровень Legacy Maze: волна → метод → реестр → 98/100;
+- полный первый уровень Flow Factory: апгрейды → событие → 97/100;
 - отсутствие горизонтального скролла на 390px.
 
 ## Статусы
@@ -48,6 +51,9 @@ E2E проверяет:
 | Zero Day: Office | automated green | — | плейтесты, юрист, ИБ-ревью |
 | Archipelago | automated green | — | плейтесты, баланс сложности |
 | Product Pulse | automated green | — | плейтесты, проверка экономики |
+| ML Flow | automated green | — | плейтесты, ML-ревью утечек |
+| Legacy Maze | automated green | — | плейтесты, архитектор и юрист |
+| Flow Factory | automated green | — | плейтесты, ревью queueing-модели |
 
 ### Про пять плейтестов Signal / Noise
 
