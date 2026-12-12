@@ -348,7 +348,7 @@
       "wave": 3,
       "effortPersonWeeks": 3,
       "engine": "comms",
-      "status": "planned",
+      "status": "mvp",
       "levels": 12,
       "anchor": "#g12",
       "skills": {
@@ -358,7 +358,11 @@
         "english": "primary",
         "domain": "secondary",
         "learning": "secondary"
-      }
+      },
+      "implemented": true,
+      "qualityGate": "automated-green",
+      "gameFeel": 12,
+      "gameFeelTarget": 10
     },
     {
       "id": "tiny-machine",
@@ -366,14 +370,18 @@
       "wave": 4,
       "effortPersonWeeks": 4,
       "engine": "puzzle-vm",
-      "status": "planned",
+      "status": "mvp",
       "levels": 12,
       "anchor": "#g13",
       "skills": {
         "architecture": "primary",
         "critical": "primary",
         "learning": "secondary"
-      }
+      },
+      "implemented": true,
+      "qualityGate": "automated-green",
+      "gameFeel": 12,
+      "gameFeelTarget": 10
     },
     {
       "id": "logic-gate-lab",
@@ -381,14 +389,18 @@
       "wave": 4,
       "effortPersonWeeks": 4,
       "engine": "puzzle-vm",
-      "status": "planned",
+      "status": "mvp",
       "levels": 12,
       "anchor": "#g14",
       "skills": {
         "architecture": "primary",
         "critical": "primary",
         "learning": "secondary"
-      }
+      },
+      "implemented": true,
+      "qualityGate": "automated-green",
+      "gameFeel": 12,
+      "gameFeelTarget": 10
     },
     {
       "id": "civic-stack",
@@ -396,7 +408,7 @@
       "wave": 4,
       "effortPersonWeeks": 6,
       "engine": "systems-sim",
-      "status": "planned",
+      "status": "mvp",
       "levels": 12,
       "anchor": "#g15",
       "skills": {
@@ -410,7 +422,11 @@
         "regulation": "secondary",
         "domain": "primary",
         "learning": "secondary"
-      }
+      },
+      "implemented": true,
+      "qualityGate": "automated-green",
+      "gameFeel": 12,
+      "gameFeelTarget": 10
     },
     {
       "id": "vim-quest",
@@ -418,7 +434,7 @@
       "wave": 4,
       "effortPersonWeeks": 3,
       "engine": "puzzle-vm",
-      "status": "planned",
+      "status": "mvp",
       "levels": 12,
       "anchor": "#g16",
       "skills": {
@@ -426,7 +442,11 @@
         "cloud": "primary",
         "critical": "secondary",
         "learning": "primary"
-      }
+      },
+      "implemented": true,
+      "qualityGate": "automated-green",
+      "gameFeel": 12,
+      "gameFeelTarget": 10
     },
     {
       "id": "compliance-quest",
@@ -434,7 +454,7 @@
       "wave": 5,
       "effortPersonWeeks": 4,
       "engine": "narrative",
-      "status": "planned",
+      "status": "mvp",
       "levels": 12,
       "anchor": "#g17",
       "skills": {
@@ -447,7 +467,11 @@
         "english": "secondary",
         "domain": "secondary",
         "learning": "secondary"
-      }
+      },
+      "implemented": true,
+      "qualityGate": "automated-green",
+      "gameFeel": 12,
+      "gameFeelTarget": 10
     },
     {
       "id": "domain-detective",

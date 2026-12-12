@@ -5,10 +5,10 @@
 
 # SkillForge
 
-11 бесплатных статических веб-игр для IT-навыков. Учат через решения, а не тесты.
+17 бесплатных статических веб-игр для IT-навыков. Учат через решения, а не тесты.
 Без аккаунтов, бэкенда, платежей и API-ключей.
 
-**11 игр в проде · 12 уровней · 3 главы · финальный босс**
+**17 игр в проде · 12 уровней · 3 главы · финальный босс**
 
 **Играть:** [worldofpets.github.io/edu-games](https://worldofpets.github.io/edu-games/)
 
@@ -32,9 +32,14 @@
 | **Data Detective** | SQL / данные | Запрос, аномалия в грязной базе, защита вывода в суде | `#/games/data-detective` |
 | **Bridge the Gap** | Коммуникации | Решение для инженера, продакта, финансов и клиента; проверка понимания | `#/games/bridge-the-gap` |
 | **Crisis Bridge** | Инциденты / роли | Hotseat: у каждой роли свой дашборд, runbook и таймер | `#/games/crisis-bridge` |
+| **Comms Relay** | Связь | Факты между станциями, сигнал по линии, ловушки | `#/games/comms-relay` |
+| **Tiny Machine** | Алгоритмы | Программа робота из блоков: циклы, условия, память | `#/games/tiny-machine` |
+| **Logic Gate Lab** | Логика | Схемы из вентилей до мини-процессора | `#/games/logic-gate-lab` |
+| **Civic Stack** | Город | Сервисы по районам, день, SLA и бюджет | `#/games/civic-stack` |
+| **Vim Quest** | Vim | Реальные команды в песочнице | `#/games/vim-quest` |
+| **Compliance Quest** | Регуляторика | AI-система, улики, аудит | `#/games/compliance-quest` |
 
-В разработке: **Comms Relay**, **Tiny Machine**, **Logic Gate Lab** (волна 4) и
-**Civic Stack**, **Vim Quest**, **Compliance Quest** (волна 5).
+В разработке: **Domain Detective**, **Learning Loop**.
 
 ### Скриншоты
 
@@ -102,10 +107,10 @@ edu-games/
 | --- | --- |
 | TypeScript strict | PASS |
 | oxlint | PASS, 0 warnings |
-| Unit | 236 тестов, 14 файлов |
-| Playwright E2E | 21 сценарий |
-| axe-core WCAG 2.2 AA | 0 нарушений на 11 играх |
-| Production build | main 89.9 KB gzip, игры отдельными чанками |
+| Unit | 406 тестов, 20 файлов |
+| Playwright E2E | 27 сценариев |
+| axe-core WCAG 2.2 AA | 0 нарушений на 17 играх |
+| Production build | main 91.0 KB gzip, игры отдельными чанками |
 | 390 / 768 / 1440 | нет горизонтального скролла |
 
 Evidence и детали: [`docs/QUALITY.md`](docs/QUALITY.md).

@@ -12,6 +12,12 @@ const FlowFactoryApp = lazy(() => import('./games/flow-factory/GameApp'))
 const DataDetectiveApp = lazy(() => import('./games/data-detective/GameApp'))
 const BridgeTheGapApp = lazy(() => import('./games/bridge-the-gap/GameApp'))
 const CrisisBridgeApp = lazy(() => import('./games/crisis-bridge/GameApp'))
+const CommsRelayApp = lazy(() => import('./games/comms-relay/GameApp'))
+const TinyMachineApp = lazy(() => import('./games/tiny-machine/GameApp'))
+const LogicGateLabApp = lazy(() => import('./games/logic-gate-lab/GameApp'))
+const CivicStackApp = lazy(() => import('./games/civic-stack/GameApp'))
+const VimQuestApp = lazy(() => import('./games/vim-quest/GameApp'))
+const ComplianceQuestApp = lazy(() => import('./games/compliance-quest/GameApp'))
 import { chapters, levels, TOTAL_LEVELS } from './levels'
 import { MAX_CHECKS, scoreLevel } from './scoring'
 import {
@@ -562,6 +568,82 @@ function Hub({
                   Спаси инцидент в hotseat: у каждой роли свой дашборд, runbook и таймер.
                 </p>
                 <span className="game-card-meta">12 сценариев · 4 роли · 15 минут</span>
+              </div>
+              <ArrowIcon />
+            </a>
+            <a className="game-card" href="#/games/comms-relay">
+              <span className="game-card-index">11</span>
+              <div className="game-card-body">
+                <span className="mono">Связь · hotseat</span>
+                <h3>Comms Relay</h3>
+                <p>
+                  Передай факты между станциями, не потеряв смысл; сигнал идёт по линии,
+                  ошибки видны на схеме.
+                </p>
+                <span className="game-card-meta">12 смен · 4 станции · 15 минут</span>
+              </div>
+              <ArrowIcon />
+            </a>
+            <a className="game-card" href="#/games/tiny-machine">
+              <span className="game-card-index">12</span>
+              <div className="game-card-body">
+                <span className="mono">Алгоритмы · робот</span>
+                <h3>Tiny Machine</h3>
+                <p>
+                  Собери программу офисного робота из блоков: движение, циклы, условия,
+                  память.
+                </p>
+                <span className="game-card-meta">12 уровней · 12 инструкций · VM</span>
+              </div>
+              <ArrowIcon />
+            </a>
+            <a className="game-card" href="#/games/logic-gate-lab">
+              <span className="game-card-index">13</span>
+              <div className="game-card-body">
+                <span className="mono">Логика · схемы</span>
+                <h3>Logic Gate Lab</h3>
+                <p>
+                  Собери схему из вентилей, проверь таблицу истинности и дойди до
+                  мини-процессора.
+                </p>
+                <span className="game-card-meta">12 уровней · 10 вентилей · 40 тестов</span>
+              </div>
+              <ArrowIcon />
+            </a>
+            <a className="game-card" href="#/games/civic-stack">
+              <span className="game-card-index">14</span>
+              <div className="game-card-body">
+                <span className="mono">Город · платформа</span>
+                <h3>Civic Stack</h3>
+                <p>
+                  Расставь сервисы по районам, запусти день и удержи SLA, бюджет и
+                  доступность.
+                </p>
+                <span className="game-card-meta">12 сценариев · 6 сервисов · 30 событий</span>
+              </div>
+              <ArrowIcon />
+            </a>
+            <a className="game-card" href="#/games/vim-quest">
+              <span className="game-card-index">15</span>
+              <div className="game-card-body">
+                <span className="mono">Инструменты · Vim</span>
+                <h3>Vim Quest</h3>
+                <p>
+                  Реальные Vim-команды в песочнице: движение, правки, visual, макросы.
+                </p>
+                <span className="game-card-meta">12 уровней · 30 задач · песочница</span>
+              </div>
+              <ArrowIcon />
+            </a>
+            <a className="game-card" href="#/games/compliance-quest">
+              <span className="game-card-index">16</span>
+              <div className="game-card-body">
+                <span className="mono">Регуляторика · AI</span>
+                <h3>Compliance Quest</h3>
+                <p>
+                  Классифицируй AI-систему, собери улики и выдержи аудит.
+                </p>
+                <span className="game-card-meta">12 дел · 40 утверждений · аудитор</span>
               </div>
               <ArrowIcon />
             </a>
@@ -1313,7 +1395,19 @@ function RootApp() {
                       ? 'Bridge the Gap — SkillForge'
                       : hash.startsWith('#/games/crisis-bridge')
                         ? 'Crisis Bridge — SkillForge'
-                        : 'Signal / Noise — SkillForge'
+                        : hash.startsWith('#/games/comms-relay')
+                          ? 'Comms Relay — SkillForge'
+                          : hash.startsWith('#/games/tiny-machine')
+                            ? 'Tiny Machine — SkillForge'
+                            : hash.startsWith('#/games/logic-gate-lab')
+                              ? 'Logic Gate Lab — SkillForge'
+                              : hash.startsWith('#/games/civic-stack')
+                                ? 'Civic Stack — SkillForge'
+                                : hash.startsWith('#/games/vim-quest')
+                                  ? 'Vim Quest — SkillForge'
+                                  : hash.startsWith('#/games/compliance-quest')
+                                    ? 'Compliance Quest — SkillForge'
+                                    : 'Signal / Noise — SkillForge'
     document.title = title
   }, [hash])
 
@@ -1337,7 +1431,19 @@ function RootApp() {
                     ? <BridgeTheGapApp />
                     : hash.startsWith('#/games/crisis-bridge')
                       ? <CrisisBridgeApp />
-                      : null
+                      : hash.startsWith('#/games/comms-relay')
+                        ? <CommsRelayApp />
+                        : hash.startsWith('#/games/tiny-machine')
+                          ? <TinyMachineApp />
+                          : hash.startsWith('#/games/logic-gate-lab')
+                            ? <LogicGateLabApp />
+                            : hash.startsWith('#/games/civic-stack')
+                              ? <CivicStackApp />
+                              : hash.startsWith('#/games/vim-quest')
+                                ? <VimQuestApp />
+                                : hash.startsWith('#/games/compliance-quest')
+                                  ? <ComplianceQuestApp />
+                                  : null
 
   if (!game) return <SignalApp />
 
