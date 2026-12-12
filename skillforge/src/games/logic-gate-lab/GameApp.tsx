@@ -831,7 +831,7 @@ function LevelScreen({
     resetRunState()
     setMessage(`${gate ? GATE_SPECS[gate.type].name : 'Вентиль'} убран со стенда.`)
     window.setTimeout(() => {
-      document.getElementById('lgl-palette-first')?.focus()
+      document.getElementById('lgl-palette-first')?.focus({ preventScroll: true })
     }, 30)
   }
 
@@ -969,6 +969,9 @@ function LevelScreen({
       behavior: reducedMotion() ? 'auto' : 'smooth',
       block: 'start',
     })
+    window.setTimeout(() => {
+      document.getElementById('lgl-palette-first')?.focus({ preventScroll: true })
+    }, 120)
   }
 
   function checkCircuit() {
@@ -1184,7 +1187,12 @@ function LevelScreen({
           </section>
 
           <div className="lgl-board-frame">
-            <div className="lgl-board-scroll">
+            <div
+              className="lgl-board-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label="Схема стенда: прокручивается по горизонтали"
+            >
               <div
                 className={`lgl-board${shaking ? ' is-shaking' : ''}`}
                 onDragOver={(event) => {

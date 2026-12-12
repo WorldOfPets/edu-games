@@ -2179,7 +2179,7 @@ export default function LearningLoopGame() {
             type="button"
             className="loop-sound"
             aria-pressed={sound}
-            aria-label={sound ? 'Sound on. Mute.' : 'Sound off. Unmute.'}
+            title={sound ? 'Mute sound' : 'Unmute sound'}
             onClick={toggleMute}
           >
             <span aria-hidden="true">{sound ? '♪' : '×'}</span>
@@ -2221,7 +2221,7 @@ export default function LearningLoopGame() {
                 WEEK {levelIndex + 1} / {LOOP_TOTAL_LEVELS} · {level.title.toUpperCase()}
               </p>
               <h1 className="loop-brief">{level.brief}</h1>
-              <div className="loop-goal" aria-label="Goals">
+              <div className="loop-goal" role="group" aria-label="Goals">
                 <span className="loop-chip">
                   <i className="is-skill" aria-hidden="true" />
                   SKILL ≥ {level.target}
@@ -2244,7 +2244,7 @@ export default function LearningLoopGame() {
               <p className={`loop-message tone-${snapshot.messageTone}`} aria-live={ended ? 'off' : 'polite'}>
                 {snapshot.message}
               </p>
-              <div className="loop-projections" aria-label="Projection">
+              <div className="loop-projections" role="group" aria-label="Projection">
                 <span>
                   S <b>{snapshot.projected.skill}</b>
                 </span>

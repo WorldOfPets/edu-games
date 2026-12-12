@@ -530,13 +530,6 @@ function Hub({
                       }${unlocked ? '' : ' is-locked'}`}
                       onClick={() => onPlay(level.id)}
                       disabled={!unlocked}
-                      aria-label={`Смена ${level.id}: ${level.title}${
-                        unlocked
-                          ? saved.status === 'completed'
-                            ? `, пройдена, ${saved.stars} из 3 звёзд`
-                            : ', доступна'
-                          : ', закрыта'
-                      }`}
                     >
                       <span className="cs-level-index">{String(level.id).padStart(2, '0')}</span>
                       <span className="cs-level-copy">
@@ -800,6 +793,8 @@ function MapBoard({
         const topEntries = [...entries].sort((a, b) => b.amount - a.amount).slice(0, 3)
         const extra = entries.length - topEntries.length
         const ratio = state.demand > 0 ? state.served / state.demand : 1
+        const isolated =
+          phase === 'running' && currentTick !== null && currentTick.isolated.includes(district.id)
         const down =
           (phase === 'running' || phase === 'result') && state.down && (entries.length > 0 || state.demand > 0)
         const statusLabel =
@@ -812,9 +807,13 @@ function MapBoard({
             : phase === 'running'
               ? down
                 ? 'авария'
-                : state.demand > 0
-                  ? formatPercent(ratio)
-                  : 'тихо'
+                : isolated
+                  ? state.served > 0
+                    ? 'локально'
+                    : 'обрыв'
+                  : state.demand > 0
+                    ? formatPercent(ratio)
+                    : 'тихо'
               : entries.length > 0
                 ? formatPercent(ratio)
                 : 'тихо'
@@ -834,7 +833,7 @@ function MapBoard({
               linkMode ? ' is-linkable' : ''
             }${linkStart === district.id ? ' is-link-start' : ''}${
               canToggleLink ? ' is-link-target' : ''
-            }${isLinkTarget ? ' is-link-over' : ''}`}
+            }${isLinkTarget ? ' is-link-over' : ''}${isolated ? ' is-isolated' : ''}`}
             style={{
               left: `${(district.x / MAP_WIDTH) * 100}%`,
               top: `${(district.y / MAP_HEIGHT) * 100}%`,
@@ -854,7 +853,7 @@ function MapBoard({
               <span
                 className={`cs-district-status${down ? ' is-alert' : ''}${
                   state.uncovered && phase === 'build' ? ' is-missing' : ''
-                }`}
+                }${isolated && !down ? ' is-isolated' : ''}`}
               >
                 {statusLabel}
               </span>
@@ -906,7 +905,7 @@ function MapBoard({
                     onPointerDown={(event) => event.stopPropagation()}
                     onPointerUp={(event) => event.stopPropagation()}
                     aria-pressed={selectedBuildingId === building.id}
-                    aria-label={`${spec.label} в районе ${district.name}${flags ? `, ${flags}` : ''}. Выбрать узел.`}
+                    aria-label={`${spec.short}. ${spec.label} в районе ${district.name}${flags ? `, ${flags}` : ''}. Выбрать узел.`}
                     title={`${spec.label}${flags ? ` · ${flags}` : ''}`}
                   >
                     <ServiceIcon kind={building.kind} size={16} />
@@ -1013,7 +1012,6 @@ function PaletteCard({
       style={{ '--cs-kind': spec.color } as CSSProperties}
       disabled={disabled}
       aria-pressed={selected}
-      aria-label={`${spec.label}, ${spec.cost} кредитов, осталось ${remaining}. Перетащи на район или выбери и нажми район.`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -1032,6 +1030,9 @@ function PaletteCard({
         <small>
           {remaining} {plural(remaining, ['узел', 'узла', 'узлов'])}
         </small>
+      </span>
+      <span className="visually-hidden">
+        Перетащи на район или выбери и нажми район.
       </span>
     </button>
   )
@@ -1174,7 +1175,10 @@ function ImportDialog({
 }) {
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef(onClose)
-  closeRef.current = onClose
+
+  useEffect(() => {
+    closeRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     const node = dialogRef.current
@@ -1314,7 +1318,7 @@ function LevelScreen({
   const linkDragRef = useRef<DistrictId | null>(null)
   const nextId = useRef(1000)
   const recorded = useRef(false)
-  const startedAt = useRef(Date.now())
+  const startedAt = useRef(0)
   const resultRef = useRef<HTMLElement>(null)
   const reducedMotion = useReducedMotion()
 
@@ -1638,13 +1642,18 @@ function LevelScreen({
     const entry = level.palette.find((item) => item.kind === kind)
     const used = build.buildings.filter((building) => building.kind === kind).length
     if (!entry || used >= entry.limit) return
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    suppressPaletteClick.current = false
     dragRef.current = {
       pointerId: event.pointerId,
       kind,
       startX: event.clientX,
       startY: event.clientY,
       active: false,
+    }
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+    } catch {
+      // Synthetic pointer events have no active pointer to capture.
     }
   }
 
@@ -1821,6 +1830,10 @@ function LevelScreen({
               <Stars value={saved.stars} />
               <span>{saved.bestScore}/100</span>
             </>
+          ) : saved.attempts > 0 ? (
+            <span>
+              попыток: {saved.attempts}
+            </span>
           ) : (
             <span>первая попытка</span>
           )}
@@ -2529,7 +2542,7 @@ function LevelScreen({
   )
 }
 
-export default function CivicStackApp() {
+export default function GameApp() {
   const [route, setRoute] = useState<CivicRoute>(() => readCivicRoute())
   const [progress, setProgress] = useState<CivicProgress>(() => loadCivicProgress())
   const [candidate, setCandidate] = useState<CivicProgress | null>(null)
@@ -2621,15 +2634,17 @@ export default function CivicStackApp() {
   return (
     <div className="cs-app">
       <CivicTopbar onImport={onImportClick} onExport={exportProgress} />
-      <input
-        ref={fileRef}
-        type="file"
-        accept="application/json,.json"
-        className="visually-hidden"
-        onChange={onImportFile}
-        aria-label="Импорт прогресса Civic Stack"
-        tabIndex={-1}
-      />
+      <div role="form" aria-label="Импорт прогресса Civic Stack">
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          className="visually-hidden"
+          onChange={onImportFile}
+          aria-label="Импорт прогресса Civic Stack"
+          tabIndex={-1}
+        />
+      </div>
       {activeLevel && canPlay ? (
         <LevelScreen
           key={activeLevel.id}

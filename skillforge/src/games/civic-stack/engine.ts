@@ -629,7 +629,7 @@ export function simulateDay(level: Level, build: BuildState): DaySimulation {
       const demand = demandByDistrict.get(id) ?? 0
       const served = servedByDistrict.get(id) ?? 0
       const queued = queuedByDistrict.get(id) ?? 0
-      const down = state.isolated.has(id) || (demand > 0 && served < demand * 0.55)
+      const down = demand > 0 && served < demand * 0.55
       tickDistricts[id] = { demand, served, queued, down }
 
       const day = districtDay.get(id)

@@ -49,6 +49,7 @@
 .cs-app :focus-visible {
   outline: 3px solid var(--cs-focus);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px #0b1f27;
 }
 
 .cs-app .visually-hidden {
@@ -113,7 +114,7 @@
 
 .cs-primary-button:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: #cf5b3c;
+  background: #b4482b;
 }
 
 .cs-secondary-button {
@@ -1457,10 +1458,10 @@
 
 .cs-link-line {
   fill: none;
-  stroke: rgba(232, 189, 118, 0.62);
-  stroke-width: 2.4;
+  stroke: rgba(232, 189, 118, 0.74);
+  stroke-width: 2.6;
   stroke-linecap: round;
-  stroke-dasharray: 1 6;
+  stroke-dasharray: 4 5;
   pointer-events: none;
 }
 
@@ -1655,6 +1656,18 @@
 .cs-district-status.is-missing {
   background: rgba(196, 81, 51, 0.1);
   color: var(--cs-red);
+}
+
+.cs-district-status.is-isolated {
+  background: rgba(200, 141, 58, 0.16);
+  color: #6f4b12;
+}
+
+.cs-district.is-isolated {
+  border-color: rgba(232, 189, 118, 0.7);
+  box-shadow:
+    0 0 0 2px rgba(232, 189, 118, 0.18),
+    0 12px 26px rgba(0, 0, 0, 0.25);
 }
 
 .cs-demand-row {
@@ -2535,8 +2548,9 @@
   border-top: 4px solid var(--cs-red);
 }
 
-.cs-result:focus {
-  outline: none;
+.cs-result:focus-visible {
+  outline: 3px solid var(--cs-focus);
+  outline-offset: 3px;
 }
 
 .cs-result-head {
@@ -3272,15 +3286,11 @@
   .cs-modal-close {
     margin-left: 0;
   }
-
-  .cs-fuel {
-    display: none;
-  }
 }
 
 @media (max-width: 720px) {
   .cs-mascot-map {
-    left: 44%;
+    left: 30%;
     bottom: 1px;
   }
 
