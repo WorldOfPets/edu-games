@@ -18,6 +18,8 @@ const LogicGateLabApp = lazy(() => import('./games/logic-gate-lab/GameApp'))
 const CivicStackApp = lazy(() => import('./games/civic-stack/GameApp'))
 const VimQuestApp = lazy(() => import('./games/vim-quest/GameApp'))
 const ComplianceQuestApp = lazy(() => import('./games/compliance-quest/GameApp'))
+const DomainDetectiveApp = lazy(() => import('./games/domain-detective/GameApp'))
+const LearningLoopApp = lazy(() => import('./games/learning-loop/GameApp'))
 import { chapters, levels, TOTAL_LEVELS } from './levels'
 import { MAX_CHECKS, scoreLevel } from './scoring'
 import {
@@ -644,6 +646,26 @@ function Hub({
                   Классифицируй AI-систему, собери улики и выдержи аудит.
                 </p>
                 <span className="game-card-meta">12 дел · 40 утверждений · аудитор</span>
+              </div>
+              <ArrowIcon />
+            </a>
+            <a className="game-card" href="#/games/domain-detective">
+              <span className="game-card-index">17</span>
+              <div className="game-card-body">
+                <span className="mono">Домен · аналитика</span>
+                <h3>Domain Detective</h3>
+                <p>Сигналы и когорты на доске дела: fraud, churn, watchlist.</p>
+                <span className="game-card-meta">12 дел · 3 домена · precision</span>
+              </div>
+              <ArrowIcon />
+            </a>
+            <a className="game-card" href="#/games/learning-loop">
+              <span className="game-card-index">18</span>
+              <div className="game-card-body">
+                <span className="mono">Обучение · семестр</span>
+                <h3>Learning Loop</h3>
+                <p>Календарь, энергия и интервальные повторения до экзамена.</p>
+                <span className="game-card-meta">12 недель · 3 главы · босс</span>
               </div>
               <ArrowIcon />
             </a>
@@ -1407,7 +1429,11 @@ function RootApp() {
                                   ? 'Vim Quest — SkillForge'
                                   : hash.startsWith('#/games/compliance-quest')
                                     ? 'Compliance Quest — SkillForge'
-                                    : 'Signal / Noise — SkillForge'
+                                    : hash.startsWith('#/games/domain-detective')
+                                      ? 'Domain Detective — SkillForge'
+                                      : hash.startsWith('#/games/learning-loop')
+                                        ? 'Learning Loop — SkillForge'
+                                        : 'Signal / Noise — SkillForge'
     document.title = title
   }, [hash])
 
@@ -1443,7 +1469,11 @@ function RootApp() {
                                 ? <VimQuestApp />
                                 : hash.startsWith('#/games/compliance-quest')
                                   ? <ComplianceQuestApp />
-                                  : null
+                                  : hash.startsWith('#/games/domain-detective')
+                                    ? <DomainDetectiveApp />
+                                    : hash.startsWith('#/games/learning-loop')
+                                      ? <LearningLoopApp />
+                                      : null
 
   if (!game) return <SignalApp />
 

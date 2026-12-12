@@ -479,7 +479,7 @@
       "wave": 5,
       "effortPersonWeeks": 4,
       "engine": "data-sim",
-      "status": "planned",
+      "status": "mvp",
       "levels": 12,
       "anchor": "#g18",
       "skills": {
@@ -490,7 +490,11 @@
         "regulation": "secondary",
         "domain": "primary",
         "learning": "secondary"
-      }
+      },
+      "implemented": true,
+      "qualityGate": "automated-green",
+      "gameFeel": 12,
+      "gameFeelTarget": 10
     },
     {
       "id": "learning-loop",
@@ -498,7 +502,7 @@
       "wave": 5,
       "effortPersonWeeks": 3,
       "engine": "learning",
-      "status": "planned",
+      "status": "mvp",
       "levels": 12,
       "anchor": "#g19",
       "skills": {
@@ -508,7 +512,11 @@
         "english": "secondary",
         "domain": "secondary",
         "learning": "primary"
-      }
+      },
+      "implemented": true,
+      "qualityGate": "automated-green",
+      "gameFeel": 12,
+      "gameFeelTarget": 10
     }
   ]
 }

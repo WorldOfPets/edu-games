@@ -8,7 +8,7 @@
 17 бесплатных статических веб-игр для IT-навыков. Учат через решения, а не тесты.
 Без аккаунтов, бэкенда, платежей и API-ключей.
 
-**17 игр в проде · 12 уровней · 3 главы · финальный босс**
+**19 игр в проде · 12 уровней · 3 главы · финальный босс**
 
 **Играть:** [worldofpets.github.io/edu-games](https://worldofpets.github.io/edu-games/)
 
@@ -38,8 +38,10 @@
 | **Civic Stack** | Город | Сервисы по районам, день, SLA и бюджет | `#/games/civic-stack` |
 | **Vim Quest** | Vim | Реальные команды в песочнице | `#/games/vim-quest` |
 | **Compliance Quest** | Регуляторика | AI-система, улики, аудит | `#/games/compliance-quest` |
+| **Domain Detective** | Домен | Сигналы и когорты: fraud, churn, watchlist | `#/games/domain-detective` |
+| **Learning Loop** | Обучение | Календарь, энергия, интервальные повторения | `#/games/learning-loop` |
 
-В разработке: **Domain Detective**, **Learning Loop**.
+Все 19 игр в проде.
 
 ### Скриншоты
 
@@ -107,10 +109,10 @@ edu-games/
 | --- | --- |
 | TypeScript strict | PASS |
 | oxlint | PASS, 0 warnings |
-| Unit | 406 тестов, 20 файлов |
-| Playwright E2E | 27 сценариев |
-| axe-core WCAG 2.2 AA | 0 нарушений на 17 играх |
-| Production build | main 91.0 KB gzip, игры отдельными чанками |
+| Unit | 459 тестов, 20 файлов |
+| Playwright E2E | 29 сценариев |
+| axe-core WCAG 2.2 AA | 0 нарушений на 19 играх |
+| Production build | main 91.3 KB gzip, игры отдельными чанками |
 | 390 / 768 / 1440 | нет горизонтального скролла |
 
 Evidence и детали: [`docs/QUALITY.md`](docs/QUALITY.md).
@@ -145,7 +147,7 @@ Signal / Noise — SHIP WITH CAVEATS (92/100). Prompt Forge — BLOCK (89/100).
 В проде 11 игр — в таблице выше.
 Волна 4: Comms Relay, Tiny Machine, Logic Gate Lab.
 Волна 5: Civic Stack, Vim Quest, Compliance Quest.
-План: Domain Detective, Learning Loop.
+Волна 6: Domain Detective, Learning Loop.
 
 Оценка: [`TODO.md`](TODO.md). Аудит: [`GAME-DESIGN.md`](GAME-DESIGN.md).
 План: [`it-skills-games-production-plan.html`](it-skills-games-production-plan.html).

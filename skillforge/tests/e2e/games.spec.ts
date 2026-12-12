@@ -16,6 +16,8 @@ const games = [
   { slug: 'civic-stack', title: 'Civic Stack' },
   { slug: 'vim-quest', title: 'Vim Quest' },
   { slug: 'compliance-quest', title: 'Compliance Quest' },
+  { slug: 'domain-detective', title: 'Domain Detective' },
+  { slug: 'learning-loop', title: 'Learning Loop' },
 ]
 
 for (const game of games) {
@@ -36,7 +38,7 @@ for (const game of games) {
 test('signal hub links to every game', async ({ page }) => {
   await page.goto('/#/')
   const links = page.locator('#games a.game-card')
-  await expect(links).toHaveCount(16)
+  await expect(links).toHaveCount(18)
   await expect(links.nth(0)).toHaveAttribute('href', '#/prompt-forge')
   await expect(links.nth(1)).toHaveAttribute('href', '#/games/zero-day')
   await expect(links.nth(2)).toHaveAttribute('href', '#/games/archipelago')
@@ -53,6 +55,8 @@ test('signal hub links to every game', async ({ page }) => {
   await expect(links.nth(13)).toHaveAttribute('href', '#/games/civic-stack')
   await expect(links.nth(14)).toHaveAttribute('href', '#/games/vim-quest')
   await expect(links.nth(15)).toHaveAttribute('href', '#/games/compliance-quest')
+  await expect(links.nth(16)).toHaveAttribute('href', '#/games/domain-detective')
+  await expect(links.nth(17)).toHaveAttribute('href', '#/games/learning-loop')
 })
 
 test('new game hubs have no horizontal overflow on mobile', async ({ page }) => {
