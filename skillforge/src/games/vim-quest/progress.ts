@@ -315,7 +315,7 @@ export function mergeVimQuestProgress(
     }
   }
 
-  return {
+  const merged: VimQuestProgress = {
     ...current,
     exportedAt: new Date().toISOString(),
     games: {
@@ -326,15 +326,13 @@ export function mergeVimQuestProgress(
       },
     },
   }
-}
 
-function mergedWithAchievements(progress: VimQuestProgress): VimQuestProgress {
   return {
-    ...progress,
+    ...merged,
     games: {
       [VIM_QUEST_GAME_ID]: {
-        ...getVimQuestGame(progress),
-        achievements: collectAchievements(progress),
+        ...getVimQuestGame(merged),
+        achievements: collectAchievements(merged),
       },
     },
   }
