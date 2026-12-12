@@ -1220,10 +1220,10 @@ export default function SignalHunt() {
   return (
     <main className="hunt-shell">
       <header className="hunt-head">
-        <a href="#/" className="hunt-back">
-          ← Signal / Noise
+        <a href="#/" className="hunt-back" aria-label="Назад">
+          ←
         </a>
-        <span>Signal Hunt · three cases · 60 s</span>
+        <span>SIGNAL HUNT</span>
       </header>
 
       <section
@@ -1243,7 +1243,7 @@ export default function SignalHunt() {
         <label className={`hunt-filter ${locked ? 'is-locked' : ''}`}>
           <span className="hunt-filter-head">
             <span>Filter</span>
-            <b>{WINDOWS[windowIndex]} sample window</b>
+            <b>{WINDOWS[windowIndex]}</b>
           </span>
           <input
             type="range"
@@ -1275,23 +1275,27 @@ export default function SignalHunt() {
           disabled={!canScan}
         >
           <span className="hunt-pulse-dot" aria-hidden="true" />
-          Pulse
-          <small>{stats.pulses} left</small>
+          <span aria-hidden="true">◎</span>
+          <small>{stats.pulses}</small>
         </button>
 
         <div className="hunt-tools">
-          <button type="button" className="hunt-tool" onClick={toggleMute} aria-pressed={!muted}>
-            {muted ? 'Sound off' : 'Sound on'}
+          <button
+            type="button"
+            className="hunt-tool"
+            onClick={toggleMute}
+            aria-pressed={!muted}
+            aria-label={muted ? 'Включить звук' : 'Выключить звук'}
+          >
+            {muted ? '🔇' : '🔊'}
           </button>
-          <button type="button" className="hunt-tool" onClick={restartRun}>
-            Restart run
+          <button type="button" className="hunt-tool" onClick={restartRun} aria-label="Заново">
+            ↻
           </button>
         </div>
       </div>
 
-      <p className="hunt-keys">
-        Space pulse · ← → filter · 1–8 claim · R retry
-      </p>
+
       <p className="visually-hidden" aria-live="polite">
         {announcement}
       </p>
