@@ -1,6 +1,6 @@
 # SkillForge app
 
-Vite + React + TypeScript приложение с восемью бесплатными статическими играми.
+Vite + React + TypeScript приложение с одиннадцатью бесплатными статическими играми.
 Один hash-роутер, общие токены, отдельный прогресс и JSON у каждой игры.
 
 | Игра | Маршрут | Прогресс |
@@ -13,6 +13,9 @@ Vite + React + TypeScript приложение с восемью бесплат�
 | ML Flow | `#/games/ml-flow` | `skillforge.ml-flow.v1` |
 | Legacy Maze | `#/games/legacy-maze` | `skillforge.legacy-maze.v1` |
 | Flow Factory | `#/games/flow-factory` | `skillforge.flow-factory.v1` |
+| Data Detective | `#/games/data-detective` | `skillforge.data-detective.v1` |
+| Bridge the Gap | `#/games/bridge-the-gap` | `skillforge.bridge-the-gap.v1` |
+| Crisis Bridge | `#/games/crisis-bridge` | `skillforge.crisis-bridge.v1` |
 
 ## Запуск
 
@@ -41,6 +44,9 @@ src/
     ml-flow/
     legacy-maze/
     flow-factory/
+    data-detective/
+    bridge-the-gap/
+    crisis-bridge/
 ```
 
 Каждая игра — самостоятельный модуль с `GameApp.tsx`, `levels.ts`, `engine.ts`,
@@ -56,7 +62,7 @@ npm run test:e2e
 npm run build
 ```
 
-Сейчас: **153 unit-теста** (11 файлов) и **18 E2E** на восемь игр.
+Сейчас: **235 unit-тестов** (14 файлов) и **21 E2E** на одиннадцать игр.
 
 E2E использует установленный Chrome. На Linux/CI:
 
@@ -92,6 +98,7 @@ node ../.opencode/skills/game-quality-gate/scripts/check-evidence.mjs qa/evidenc
 - Signal / Noise: **SHIP WITH CAVEATS** (92/100, anti-slop 2/10) на 5 AI-assisted
   persona-сессиях.
 - Prompt Forge: **BLOCK** до 5 плейтестов.
-- Zero Day, Archipelago, Product Pulse: automated floor green, гейт не открыт.
+- Zero Day, Archipelago, Product Pulse, ML Flow, Legacy Maze, Flow Factory,
+  Data Detective, Bridge the Gap, Crisis Bridge: automated floor green, гейт не открыт.
 
 Подробности: `../docs/QUALITY.md`.

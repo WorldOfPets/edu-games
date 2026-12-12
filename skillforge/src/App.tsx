@@ -9,6 +9,9 @@ const ProductPulseApp = lazy(() => import('./games/product-pulse/GameApp'))
 const MlFlowApp = lazy(() => import('./games/ml-flow/GameApp'))
 const LegacyMazeApp = lazy(() => import('./games/legacy-maze/GameApp'))
 const FlowFactoryApp = lazy(() => import('./games/flow-factory/GameApp'))
+const DataDetectiveApp = lazy(() => import('./games/data-detective/GameApp'))
+const BridgeTheGapApp = lazy(() => import('./games/bridge-the-gap/GameApp'))
+const CrisisBridgeApp = lazy(() => import('./games/crisis-bridge/GameApp'))
 import { chapters, levels, TOTAL_LEVELS } from './levels'
 import { MAX_CHECKS, scoreLevel } from './scoring'
 import {
@@ -521,6 +524,44 @@ function Hub({
                   энергию и пропускную способность.
                 </p>
                 <span className="game-card-meta">12 миссий · 8 ресурсов · 20 событий</span>
+              </div>
+              <ArrowIcon />
+            </a>
+            <a className="game-card" href="#/games/data-detective">
+              <span className="game-card-index">08</span>
+              <div className="game-card-body">
+                <span className="mono">SQL · расследования</span>
+                <h3>Data Detective</h3>
+                <p>
+                  Собери запрос, найди аномалию в грязной базе, собери улики и защити
+                  вывод в суде.
+                </p>
+                <span className="game-card-meta">12 уровней · 3 дела · SQL</span>
+              </div>
+              <ArrowIcon />
+            </a>
+            <a className="game-card" href="#/games/bridge-the-gap">
+              <span className="game-card-index">09</span>
+              <div className="game-card-body">
+                <span className="mono">Коммуникации · аудитории</span>
+                <h3>Bridge the Gap</h3>
+                <p>
+                  Объясни техническое решение инженеру, продакту, финансам и клиенту — и
+                  проверь, что тебя поняли.
+                </p>
+                <span className="game-card-meta">12 уровней · 3 главы · босс</span>
+              </div>
+              <ArrowIcon />
+            </a>
+            <a className="game-card" href="#/games/crisis-bridge">
+              <span className="game-card-index">10</span>
+              <div className="game-card-body">
+                <span className="mono">Инциденты · роли</span>
+                <h3>Crisis Bridge</h3>
+                <p>
+                  Спаси инцидент в hotseat: у каждой роли свой дашборд, runbook и таймер.
+                </p>
+                <span className="game-card-meta">12 сценариев · 4 роли · 15 минут</span>
               </div>
               <ArrowIcon />
             </a>
@@ -1266,7 +1307,13 @@ function RootApp() {
                 ? 'Legacy Maze — SkillForge'
                 : hash.startsWith('#/games/flow-factory')
                   ? 'Flow Factory — SkillForge'
-                  : 'Signal / Noise — SkillForge'
+                  : hash.startsWith('#/games/data-detective')
+                    ? 'Data Detective — SkillForge'
+                    : hash.startsWith('#/games/bridge-the-gap')
+                      ? 'Bridge the Gap — SkillForge'
+                      : hash.startsWith('#/games/crisis-bridge')
+                        ? 'Crisis Bridge — SkillForge'
+                        : 'Signal / Noise — SkillForge'
     document.title = title
   }, [hash])
 
@@ -1284,7 +1331,13 @@ function RootApp() {
               ? <LegacyMazeApp />
               : hash.startsWith('#/games/flow-factory')
                 ? <FlowFactoryApp />
-                : null
+                : hash.startsWith('#/games/data-detective')
+                  ? <DataDetectiveApp />
+                  : hash.startsWith('#/games/bridge-the-gap')
+                    ? <BridgeTheGapApp />
+                    : hash.startsWith('#/games/crisis-bridge')
+                      ? <CrisisBridgeApp />
+                      : null
 
   if (!game) return <SignalApp />
 

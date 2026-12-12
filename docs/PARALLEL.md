@@ -2,8 +2,8 @@
 
 Updated: 2026-12-12
 
-Eight games are integrated into the hub. The next three are being built as
-independent modules in `skillforge/src/games/`.
+Eleven games are integrated into the hub. The next three are being built as
+game-first modules in `skillforge/src/games/`.
 
 | Game | Folder | Status | Route |
 | --- | --- | --- | --- |
@@ -15,9 +15,12 @@ independent modules in `skillforge/src/games/`.
 | ML Flow | `skillforge/src/games/ml-flow/` | MVP, automated green | `#/games/ml-flow` |
 | Legacy Maze | `skillforge/src/games/legacy-maze/` | MVP, automated green | `#/games/legacy-maze` |
 | Flow Factory | `skillforge/src/games/flow-factory/` | MVP, automated green | `#/games/flow-factory` |
-| Data Detective | `skillforge/src/games/data-detective/` | in progress | `#/games/data-detective` |
-| Bridge the Gap | `skillforge/src/games/bridge-the-gap/` | in progress | `#/games/bridge-the-gap` |
-| Crisis Bridge | `skillforge/src/games/crisis-bridge/` | in progress | `#/games/crisis-bridge` |
+| Data Detective | `skillforge/src/games/data-detective/` | MVP, automated green | `#/games/data-detective` |
+| Bridge the Gap | `skillforge/src/games/bridge-the-gap/` | MVP, automated green | `#/games/bridge-the-gap` |
+| Crisis Bridge | `skillforge/src/games/crisis-bridge/` | MVP, automated green | `#/games/crisis-bridge` |
+| Comms Relay | `skillforge/src/games/comms-relay/` | in progress | `#/games/comms-relay` |
+| Tiny Machine | `skillforge/src/games/tiny-machine/` | in progress | `#/games/tiny-machine` |
+| Logic Gate Lab | `skillforge/src/games/logic-gate-lab/` | in progress | `#/games/logic-gate-lab` |
 
 ## Module contract
 

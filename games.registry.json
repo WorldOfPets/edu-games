@@ -251,7 +251,7 @@
       "wave": 2,
       "effortPersonWeeks": 4,
       "engine": "data-sim",
-      "status": "planned",
+      "status": "mvp",
       "levels": 12,
       "anchor": "#g08",
       "skills": {
@@ -264,7 +264,9 @@
         "learning": "secondary"
       },
       "gameFeel": 6,
-      "gameFeelTarget": 10
+      "gameFeelTarget": 10,
+      "implemented": true,
+      "qualityGate": "automated-green"
     },
     {
       "id": "product-pulse",
@@ -297,7 +299,7 @@
       "wave": 3,
       "effortPersonWeeks": 3,
       "engine": "narrative",
-      "status": "planned",
+      "status": "mvp",
       "levels": 12,
       "anchor": "#g10",
       "skills": {
@@ -310,7 +312,9 @@
         "learning": "secondary"
       },
       "gameFeel": 6,
-      "gameFeelTarget": 10
+      "gameFeelTarget": 10,
+      "implemented": true,
+      "qualityGate": "automated-green"
     },
     {
       "id": "crisis-bridge",
@@ -318,7 +322,7 @@
       "wave": 3,
       "effortPersonWeeks": 5,
       "engine": "comms",
-      "status": "planned",
+      "status": "mvp",
       "levels": 12,
       "anchor": "#g11",
       "skills": {
@@ -334,7 +338,9 @@
         "learning": "secondary"
       },
       "gameFeel": 5,
-      "gameFeelTarget": 10
+      "gameFeelTarget": 10,
+      "implemented": true,
+      "qualityGate": "automated-green"
     },
     {
       "id": "comms-relay",

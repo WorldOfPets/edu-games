@@ -9,7 +9,7 @@
 через тесты. Один навык — одна игра: данные, промпты, инциденты, архитектура, продукт,
 регуляторика. Без аккаунтов, бэкенда, платежей и API-ключей.
 
-**8 игр играбельны · 12 уровней в каждой · 3 главы · финальный босс**
+**11 игр играбельны · 12 уровней в каждой · 3 главы · финальный босс**
 
 **Играть:** [worldofpets.github.io/edu-games](https://worldofpets.github.io/edu-games/)
 
@@ -30,8 +30,11 @@
 | **ML Flow** | ML / данные | Собираешь пайплайн без утечек и переобучения, выбираешь метрику под задачу, запускаешь в прод | `#/games/ml-flow` |
 | **Legacy Maze** | Миграция / RU-стек | Переводишь три системы на российский стек: волны, зависимости, бюджет, 152-ФЗ и 187-ФЗ | `#/games/legacy-maze` |
 | **Flow Factory** | Производство | Строишь линию, находишь узкое место, переживаешь сбой и считаешь стоимость смены | `#/games/flow-factory` |
+| **Data Detective** | SQL / данные | Собираешь запрос, находишь аномалию в грязной базе и защищаешь вывод в суде | `#/games/data-detective` |
+| **Bridge the Gap** | Коммуникации | Объясняешь решение инженеру, продакту, финансам и клиенту — и проверяешь, что поняли | `#/games/bridge-the-gap` |
+| **Crisis Bridge** | Инциденты / роли | Спасаешь сервис в hotseat: у каждой роли свой дашборд, runbook и таймер | `#/games/crisis-bridge` |
 
-В разработке: **Data Detective**, **Bridge the Gap**, **Crisis Bridge** — следующая
+В разработке: **Comms Relay**, **Tiny Machine**, **Logic Gate Lab** — следующая
 волна портфеля из 19.
 
 ### Скриншоты
@@ -47,6 +50,10 @@
 | ML Flow | Legacy Maze | Flow Factory |
 | --- | --- | --- |
 | ![ML Flow](docs/screenshots/ml-flow.png) | ![Legacy Maze](docs/screenshots/legacy-maze.png) | ![Flow Factory](docs/screenshots/flow-factory.png) |
+
+| Data Detective | Bridge the Gap | Crisis Bridge |
+| --- | --- | --- |
+| ![Data Detective](docs/screenshots/data-detective.png) | ![Bridge the Gap](docs/screenshots/bridge-the-gap.png) | ![Crisis Bridge](docs/screenshots/crisis-bridge.png) |
 
 | Product Pulse | Мобильная версия |
 | --- | --- |
@@ -131,10 +138,10 @@ src/games/<slug>/
 | --- | --- |
 | TypeScript strict | PASS |
 | oxlint | PASS, 0 warnings |
-| Unit | 153 теста, 11 файлов |
-| Playwright E2E | 18 сценариев |
-| axe-core WCAG 2.2 AA | 0 нарушений на 8 играх |
-| Production build | main 89.4 KB gzip, игры — отдельными чанками |
+| Unit | 235 тестов, 14 файлов |
+| Playwright E2E | 21 сценарий |
+| axe-core WCAG 2.2 AA | 0 нарушений на 11 играх |
+| Production build | main 89.9 KB gzip, игры — отдельными чанками |
 | 390 / 768 / 1440 | нет горизонтального скролла |
 
 Подробности и ссылки на evidence: [`docs/QUALITY.md`](docs/QUALITY.md).
@@ -148,6 +155,9 @@ src/games/<slug>/
 | Zero Day: Office | — | automated floor green | плейтесты, ручной screen reader |
 | Archipelago | — | automated floor green | плейтесты, баланс сложности |
 | Product Pulse | — | automated floor green | плейтесты, проверка экономики |
+| Data Detective | — | automated floor green | плейтесты, SQL-ревью, game-feel |
+| Bridge the Gap | — | automated floor green | плейтесты, RU/EN, game-feel |
+| Crisis Bridge | — | automated floor green | плейтесты, ИБ-ревью, game-feel |
 | ML Flow | — | automated floor green | плейтесты, ML-ревью утечек |
 | Legacy Maze | — | automated floor green | плейтесты, архитектор и юрист |
 | Flow Factory | — | automated floor green | плейтесты, ревью queueing-модели |
@@ -166,6 +176,9 @@ src/games/<slug>/
 - [x] ML Flow
 - [x] Legacy Maze
 - [x] Flow Factory
+- [x] Data Detective
+- [x] Bridge the Gap
+- [x] Crisis Bridge
 - [ ] Data Detective
 - [ ] Bridge the Gap
 - [ ] Crisis Bridge
