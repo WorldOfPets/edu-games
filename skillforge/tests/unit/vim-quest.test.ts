@@ -481,6 +481,8 @@ describe('Vim Quest progress', () => {
     let incoming = createVimQuestProgress()
     incoming = recordVimQuestRun(incoming, 1, { ...PASS, stars: 3, score: 92, steps: 5 })
     incoming = recordVimQuestRun(incoming, 2, PASS)
+    current.games['vim-quest'].achievements = []
+    incoming.games['vim-quest'].achievements = []
     const merged = mergeVimQuestProgress(current, incoming)
     expect(getVimQuestLevelProgress(merged, 1)).toMatchObject({
       status: 'completed',

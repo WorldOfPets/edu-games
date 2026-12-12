@@ -95,6 +95,8 @@ describe('Logic Gate Lab levels', () => {
   })
 
   it('has valid gate palettes and reference circuits within the palette', () => {
+    expect(isGateType('NAND')).toBe(true)
+    expect(isGateType('toString')).toBe(false)
     for (const level of logicGateLevels) {
       expect(level.palette.length).toBeGreaterThan(0)
       expect(new Set(level.palette).size).toBe(level.palette.length)

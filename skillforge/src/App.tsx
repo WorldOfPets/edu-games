@@ -6,6 +6,15 @@ const PromptForgeArcade = lazy(() => import('./prompt-forge/PromptForgeArcade'))
 const SignalHunt = lazy(() => import('./arcade/SignalHunt'))
 const ProductTycoon = lazy(() => import('./arcade/ProductTycoon'))
 const ZeroDayMap = lazy(() => import('./arcade/ZeroDayMap'))
+const ArchipelagoArcade = lazy(() => import('./arcade/ArchipelagoGame'))
+const BridgeGapArcade = lazy(() => import('./arcade/BridgeGapGame'))
+const DataQueryArcade = lazy(() => import('./arcade/DataQueryGame'))
+const MLFlowArcade = lazy(() => import('./arcade/MLFlowPipe'))
+const LegacyMazeArcade = lazy(() => import('./arcade/LegacyMaze'))
+const CrisisBridgeArcade = lazy(() => import('./arcade/CrisisBridgeGame'))
+const FlowFactoryArcade = lazy(() => import('./arcade/FlowFactoryGame'))
+const CivicStackArcade = lazy(() => import('./arcade/CivicStackGame'))
+const LearningLoopArcade = lazy(() => import('./arcade/LearningLoopGame'))
 const ZeroDayApp = lazy(() => import('./games/zero-day/GameApp'))
 const ArchipelagoApp = lazy(() => import('./games/archipelago/GameApp'))
 const ProductPulseApp = lazy(() => import('./games/product-pulse/GameApp'))
@@ -1403,6 +1412,25 @@ function RootApp() {
   }, [])
 
   useEffect(() => {
+    const arcade = [
+      ['#/arcade/signal', 'Signal Hunt'],
+      ['#/arcade/product-tycoon', 'Product Tycoon'],
+      ['#/arcade/zero-day', 'Zero Day: Crisis Map'],
+      ['#/arcade/archipelago', 'Archipelago Arcade'],
+      ['#/arcade/bridge-gap', 'Bridge the Gap Arcade'],
+      ['#/arcade/data-detective', 'Data Detective Arcade'],
+      ['#/arcade/ml-flow', 'ML Flow Arcade'],
+      ['#/arcade/legacy-maze', 'Legacy Maze Arcade'],
+      ['#/arcade/crisis-bridge', 'Crisis Bridge Arcade'],
+      ['#/arcade/flow-factory', 'Flow Factory Arcade'],
+      ['#/arcade/civic-stack', 'Civic Stack Arcade'],
+      ['#/arcade/learning-loop', 'Learning Loop Arcade'],
+    ] as const
+    const arcadeMatch = arcade.find(([prefix]) => hash.startsWith(prefix))
+    if (arcadeMatch) {
+      document.title = `${arcadeMatch[1]} — SkillForge`
+      return
+    }
     const title = hash.startsWith('#/arcade/signal')
       ? 'Signal Hunt — SkillForge'
       : hash.startsWith('#/arcade/product-tycoon')
@@ -1455,7 +1483,25 @@ function RootApp() {
       ? <ProductTycoon />
       : hash.startsWith('#/arcade/zero-day')
         ? <ZeroDayMap />
-        : hash.startsWith('#/prompt-forge')
+        : hash.startsWith('#/arcade/archipelago')
+          ? <ArchipelagoArcade />
+          : hash.startsWith('#/arcade/bridge-gap')
+            ? <BridgeGapArcade />
+            : hash.startsWith('#/arcade/data-detective')
+              ? <DataQueryArcade />
+              : hash.startsWith('#/arcade/ml-flow')
+                ? <MLFlowArcade />
+                : hash.startsWith('#/arcade/legacy-maze')
+                  ? <LegacyMazeArcade />
+                  : hash.startsWith('#/arcade/crisis-bridge')
+                    ? <CrisisBridgeArcade />
+                    : hash.startsWith('#/arcade/flow-factory')
+                      ? <FlowFactoryArcade />
+                      : hash.startsWith('#/arcade/civic-stack')
+                        ? <CivicStackArcade />
+                        : hash.startsWith('#/arcade/learning-loop')
+                          ? <LearningLoopArcade />
+                          : hash.startsWith('#/prompt-forge')
       ? <PromptForgeArcade />
     : hash.startsWith('#/games/zero-day')
       ? <ZeroDayApp />

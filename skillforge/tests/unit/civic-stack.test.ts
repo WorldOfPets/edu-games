@@ -353,6 +353,21 @@ describe('Civic Stack engine', () => {
     const coverage = simulation.checks.find((check) => check.id === 'coverage')
     expect(coverage?.pass).toBe(false)
     expect(simulation.districts.find((district) => district.district === 'river')?.served).toBe(0)
+    expect(simulation.ticks[0].districts.river.down).toBe(true)
+  })
+
+  it('builds a visible queue when capacity is short', () => {
+    const level = levelById(3)
+    const unboosted = makeBuild(SOLUTIONS[3])
+    unboosted.buildings = unboosted.buildings.map((building) => ({
+      ...building,
+      boost: false,
+    }))
+    const short = simulateDay(level, unboosted)
+    const reference = simulateDay(level, makeBuild(SOLUTIONS[3]))
+    expect(short.peakQueue).toBeGreaterThan(0)
+    expect(short.latencyMs).toBeGreaterThan(reference.latencyMs)
+    expect(short.passed).toBe(false)
   })
 
   it('requires the accessibility channel once it is introduced', () => {
@@ -401,6 +416,9 @@ describe('Civic Stack engine', () => {
 
     const local = simulateDay(level, makeBuild(SOLUTIONS[7]))
     expect(local.passed).toBe(true)
+    expect(local.ticks[6].isolated).toContain('station')
+    expect(local.ticks[6].districts.station.served).toBeGreaterThan(0)
+    expect(local.ticks[6].districts.station.down).toBe(false)
   })
 
   it('fails the security audit when one node is unencrypted', () => {

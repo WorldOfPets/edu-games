@@ -1,0 +1,465 @@
+.mlp-shell {
+  --mlp-bg: #071318;
+  --mlp-bg-deep: #041014;
+  --mlp-panel: #0b1d23;
+  --mlp-panel-2: #0d252c;
+  --mlp-paper: #f4efe3;
+  --mlp-muted: #91a39f;
+  --mlp-dim: #5b716e;
+  --mlp-line: rgba(244, 239, 227, 0.15);
+  --mlp-line-soft: rgba(244, 239, 227, 0.08);
+  --mlp-teal: #6ec8b8;
+  --mlp-gold: #e0b269;
+  --mlp-coral: #e25d42;
+  --mlp-coral-dark: #b44327;
+
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow-x: clip;
+  color: var(--mlp-paper);
+  background:
+    radial-gradient(760px 430px at 82% -8%, rgba(224, 178, 105, 0.07), transparent 64%),
+    radial-gradient(620px 380px at 2% 72%, rgba(110, 200, 184, 0.045), transparent 70%),
+    var(--mlp-bg);
+  font-family: var(--font-sans, "IBM Plex Sans", "Segoe UI", Arial, sans-serif);
+}
+
+.mlp-shell *,
+.mlp-shell *::before,
+.mlp-shell *::after {
+  box-sizing: border-box;
+}
+
+.mlp-shell button {
+  font: inherit;
+}
+
+.mlp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mlp-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.mlp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--mlp-line-soft);
+}
+
+.mlp-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mlp-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--mlp-line);
+  border-radius: 8px;
+  color: var(--mlp-paper);
+  font-family: var(--font-mono, monospace);
+  font-size: 17px;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.mlp-back:hover {
+  background: rgba(244, 239, 227, 0.06);
+}
+
+.mlp-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mlp-wordmark {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.mlp-sub {
+  color: var(--mlp-muted);
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mlp-head-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mlp-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mlp-dot {
+  display: block;
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(244, 239, 227, 0.16);
+  transition: background 160ms ease;
+}
+
+.mlp-dot.is-current {
+  background: var(--mlp-paper);
+}
+
+.mlp-dot.is-done {
+  background: var(--mlp-teal);
+}
+
+.mlp-dot.is-seen {
+  background: rgba(244, 239, 227, 0.4);
+}
+
+.mlp-sound {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--mlp-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mlp-muted);
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mlp-sound:hover {
+  border-color: rgba(244, 239, 227, 0.32);
+  color: var(--mlp-paper);
+}
+
+.mlp-main {
+  display: flex;
+  justify-content: center;
+  padding: 14px 16px 0;
+}
+
+.mlp-stage-wrap {
+  width: 100%;
+  max-width: 760px;
+  min-width: 0;
+}
+
+.mlp-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 720 / 620;
+  overflow: hidden;
+  border: 1px solid rgba(244, 239, 227, 0.17);
+  border-radius: 14px;
+  background: var(--mlp-bg);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.34),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  outline: none;
+}
+
+.mlp-stage:focus-visible {
+  border-color: rgba(110, 200, 184, 0.65);
+  box-shadow:
+    0 0 0 2px var(--mlp-bg),
+    0 0 0 4px var(--mlp-teal),
+    0 30px 80px rgba(0, 0, 0, 0.34);
+}
+
+.mlp-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.mlp-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+  outline: none;
+  user-select: none;
+}
+
+.mlp-console {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.mlp-readout {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--mlp-line-soft);
+  border-radius: 9px;
+  background: rgba(11, 29, 35, 0.72);
+}
+
+.mlp-readout-label {
+  overflow: hidden;
+  color: var(--mlp-muted);
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mlp-readout-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mlp-readout-row strong {
+  color: var(--mlp-paper);
+  font-family: var(--font-mono, monospace);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.mlp-readout-row > span {
+  color: var(--mlp-gold);
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.mlp-readout-row > .mlp-part {
+  margin-left: auto;
+  color: var(--mlp-teal);
+}
+
+.mlp-run {
+  position: relative;
+  min-height: 52px;
+  min-width: 168px;
+  padding: 0 20px 0 38px;
+  border: 1px solid #c9573a;
+  border-radius: 9px;
+  background: var(--mlp-coral);
+  color: #fff8f2;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(226, 93, 66, 0.18);
+}
+
+.mlp-run::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 18px;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid currentColor;
+  transform: translateY(-50%);
+}
+
+.mlp-run:hover:not(:disabled) {
+  background: var(--mlp-coral-dark);
+}
+
+.mlp-run:disabled {
+  opacity: 0.55;
+  cursor: wait;
+  box-shadow: none;
+}
+
+.mlp-tool {
+  min-height: 52px;
+  min-width: 96px;
+  padding: 0 16px;
+  border: 1px solid var(--mlp-line);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--mlp-paper);
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.mlp-tool:hover:not(:disabled) {
+  background: rgba(244, 239, 227, 0.06);
+}
+
+.mlp-tool:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.mlp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 10px 16px 22px;
+}
+
+.mlp-keys {
+  margin: 0;
+  color: var(--mlp-dim);
+  font-family: var(--font-mono, monospace);
+  font-size: 8.5px;
+  letter-spacing: 0.03em;
+  line-height: 1.7;
+}
+
+.mlp-shell :focus-visible {
+  outline: 2px solid var(--mlp-paper);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .mlp-head {
+    padding: 9px 12px;
+  }
+
+  .mlp-brand {
+    gap: 8px;
+  }
+
+  .mlp-sub {
+    display: none;
+  }
+
+  .mlp-head-right {
+    gap: 10px;
+  }
+
+  .mlp-dot {
+    width: 18px;
+  }
+
+  .mlp-main {
+    padding: 8px 8px 0;
+  }
+
+  .mlp-stage {
+    border-radius: 11px;
+  }
+
+  .mlp-console {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .mlp-readout {
+    grid-column: 1 / -1;
+    padding: 7px 12px;
+  }
+
+  .mlp-readout-row strong {
+    font-size: 19px;
+  }
+
+  .mlp-readout-row > span {
+    font-size: 8px;
+  }
+
+  .mlp-run {
+    min-height: 50px;
+    min-width: 0;
+  }
+
+  .mlp-tool {
+    min-height: 50px;
+    min-width: 86px;
+  }
+
+  .mlp-foot {
+    padding: 8px 10px 16px;
+  }
+
+  .mlp-keys {
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 390px) {
+  .mlp-sound {
+    padding: 0 8px;
+    font-size: 7px;
+  }
+
+  .mlp-dot {
+    width: 14px;
+  }
+
+  .mlp-keys {
+    line-height: 1.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mlp-shell *,
+  .mlp-shell *::before,
+  .mlp-shell *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
