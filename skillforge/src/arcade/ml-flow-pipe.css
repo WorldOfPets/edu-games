@@ -5,7 +5,7 @@
   --mlp-panel-2: #0d252c;
   --mlp-paper: #f4efe3;
   --mlp-muted: #91a39f;
-  --mlp-dim: #5b716e;
+  --mlp-dim: #80938f;
   --mlp-line: rgba(244, 239, 227, 0.15);
   --mlp-line-soft: rgba(244, 239, 227, 0.08);
   --mlp-teal: #6ec8b8;
@@ -104,6 +104,7 @@
 }
 
 .mlp-wordmark {
+  margin: 0;
   font-family: var(--font-mono, monospace);
   font-size: 12px;
   font-weight: 600;
@@ -281,6 +282,17 @@
   color: var(--mlp-teal);
 }
 
+.mlp-readout-status {
+  overflow: hidden;
+  color: var(--mlp-paper);
+  font-family: var(--font-mono, monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .mlp-run {
   position: relative;
   min-height: 52px;
@@ -288,7 +300,7 @@
   padding: 0 20px 0 38px;
   border: 1px solid #c9573a;
   border-radius: 9px;
-  background: var(--mlp-coral);
+  background: var(--mlp-coral-dark);
   color: #fff8f2;
   font-family: var(--font-mono, monospace);
   font-size: 11px;
@@ -313,7 +325,7 @@
 }
 
 .mlp-run:hover:not(:disabled) {
-  background: var(--mlp-coral-dark);
+  background: #96311d;
 }
 
 .mlp-run:disabled {

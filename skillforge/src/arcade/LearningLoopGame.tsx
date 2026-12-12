@@ -826,7 +826,7 @@ class LearningScene extends Phaser.Scene {
 
       this.add.text(rect.x + 10, rect.y + 7, meta.label, {
         fontFamily: MONO,
-        fontSize: this.layout.portrait ? '7.5px' : '8.5px',
+        fontSize: this.layout.portrait ? '7.5px' : '9px',
         color: '#8ea69f',
       })
 
@@ -840,13 +840,13 @@ class LearningScene extends Phaser.Scene {
         .setOrigin(1, 0)
       const target = this.add.text(rect.x + 10, rect.y + (this.layout.portrait ? 28 : 34), 'TARGET', {
         fontFamily: MONO,
-        fontSize: this.layout.portrait ? '7.5px' : '8.5px',
+        fontSize: this.layout.portrait ? '7.5px' : '9px',
         color: '#b9a77f',
       })
       const now = this.add
         .text(rect.x + rect.w - 10, rect.y + (this.layout.portrait ? 26 : 32), '', {
           fontFamily: MONO,
-          fontSize: this.layout.portrait ? '6.5px' : '7px',
+          fontSize: this.layout.portrait ? '6.5px' : '7.5px',
           color: '#6f8a82',
         })
         .setOrigin(1, 0)
@@ -858,7 +858,7 @@ class LearningScene extends Phaser.Scene {
               '',
               {
                 fontFamily: MONO,
-                fontSize: this.layout.portrait ? '7px' : '7.5px',
+                fontSize: this.layout.portrait ? '7px' : '8px',
                 color: RISK_HEX.low,
               },
             )
@@ -1076,7 +1076,7 @@ class LearningScene extends Phaser.Scene {
         this.boardLayer.add(
           this.add.text(rect.x + 6, rect.y + 4, DAY_SHORT[day].toUpperCase(), {
             fontFamily: MONO,
-            fontSize: portrait ? '7.5px' : '8px',
+            fontSize: portrait ? '7.5px' : '8.5px',
             color: current ? '#8a7a60' : '#9a8f7d',
           }),
         )
@@ -1158,7 +1158,7 @@ class LearningScene extends Phaser.Scene {
     this.boardLayer.add(
       this.add.text(rect.x + 10, tokenY + 2, card.title, {
         fontFamily: SANS,
-        fontSize: this.layout.portrait ? '9px' : '10px',
+        fontSize: this.layout.portrait ? '9px' : '10.5px',
         color: '#26302b',
       }),
     )
@@ -1166,7 +1166,7 @@ class LearningScene extends Phaser.Scene {
       this.add
         .text(rect.x + rect.w - 7, tokenY + 2, effectLine(card), {
           fontFamily: MONO,
-          fontSize: this.layout.portrait ? '6.8px' : '7.2px',
+          fontSize: this.layout.portrait ? '6.8px' : '7.8px',
           color: '#6f6a5f',
         })
         .setOrigin(1, 0)
@@ -1310,7 +1310,7 @@ class LearningScene extends Phaser.Scene {
 
     const title = this.add.text(-w / 2 + 8, -h / 2 + 9, card.title, {
       fontFamily: SANS,
-      fontSize: this.layout.portrait ? '11px' : '11.5px',
+      fontSize: this.layout.portrait ? '11px' : '12px',
       color: '#1d2723',
       wordWrap: { width: w - 30 },
       lineSpacing: 1,
@@ -1320,7 +1320,7 @@ class LearningScene extends Phaser.Scene {
       this.add
         .text(w / 2 - 7, -h / 2 + 9, card.minutes > 0 ? `${card.minutes}m` : 'rest', {
           fontFamily: MONO,
-          fontSize: this.layout.portrait ? '7.5px' : '8px',
+          fontSize: this.layout.portrait ? '7.5px' : '8.5px',
           color: '#8a8172',
         })
         .setOrigin(1, 0),
@@ -1328,7 +1328,7 @@ class LearningScene extends Phaser.Scene {
 
     const effect = this.add.text(-w / 2 + 8, h / 2 - 26, effectLine(card, true), {
       fontFamily: MONO,
-      fontSize: this.layout.portrait ? '7.5px' : '8px',
+      fontSize: this.layout.portrait ? '7.5px' : '8.8px',
       color: card.kind === 'trap' ? '#a4442c' : '#5d665e',
       lineSpacing: 1,
     })
@@ -1339,7 +1339,7 @@ class LearningScene extends Phaser.Scene {
         this.add
           .text(w / 2 - 7, h / 2 - 13, 'TRAP', {
             fontFamily: MONO,
-            fontSize: this.layout.portrait ? '6px' : '6.5px',
+            fontSize: this.layout.portrait ? '6px' : '7px',
             color: '#b3422b',
           })
           .setOrigin(1, 0),
@@ -1403,7 +1403,6 @@ class LearningScene extends Phaser.Scene {
         duration: this.reducedMotion ? 0 : 180,
         ease: 'Cubic.Out',
       })
-      this.refreshHand()
     })
   }
 
@@ -1832,7 +1831,7 @@ class LearningScene extends Phaser.Scene {
     for (let index = 0; index < Math.min(3, count); index += 1) {
       const ticket = this.add
         .rectangle(from.x + from.w / 2, from.y + 34 + index * 14, 42, 16, 0xb3422b, 0.92)
-        .setDepth(70)
+        .setDepth(85)
       this.tweens.add({
         targets: ticket,
         x: to.x + to.w / 2,
@@ -2159,7 +2158,7 @@ export default function LearningLoopGame() {
                 onClick={() => chooseLevel(index)}
               >
                 <span className="visually-hidden">Week {index + 1}: </span>
-                <span>0{index + 1}</span>
+                <span>0{index + 1}</span>{' '}
                 <small>{item.title}</small>
                 {stars > 0 && <b aria-hidden="true">★{stars}</b>}
               </button>
@@ -2281,7 +2280,9 @@ export default function LearningLoopGame() {
                   <p>{snapshot.reason}</p>
                   <div className="loop-result-meta">
                     <span>{snapshot.score} pts</span>
-                    {snapshot.result && <span>next due {snapshot.result.nextDue}</span>}
+                    {snapshot.result && snapshot.phase !== 'complete' && (
+                      <span>next due {snapshot.result.nextDue}</span>
+                    )}
                   </div>
                   <div className="loop-result-buttons">
                     {snapshot.phase === 'won' && (

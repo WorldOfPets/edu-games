@@ -64,6 +64,7 @@ type CivicSnapshot = {
   nodes: number
   stars: number
   totalStars: number
+  totalScore: number
   starsByLevel: number[]
   result: {
     passed: boolean
@@ -82,6 +83,7 @@ type CivicSnapshot = {
   live: { coverage: number; latencyMs: number; queue: number } | null
   canUndo: boolean
   muted: boolean
+  focused: DistrictId
   levelName: string
   levelHint: string
   complete: boolean
@@ -280,11 +282,13 @@ function emptySnapshot(levelIndex: number): CivicSnapshot {
     nodes: 0,
     stars: 0,
     totalStars: 0,
+    totalScore: 0,
     starsByLevel: [0, 0, 0],
     result: null,
     live: null,
     canUndo: false,
     muted: false,
+    focused: 'center',
     levelName: level.name,
     levelHint: level.hint,
     complete: false,
@@ -294,6 +298,7 @@ function emptySnapshot(levelIndex: number): CivicSnapshot {
 class CivicScene extends Phaser.Scene {
   private readonly callbacks: SceneCallbacks
   private readonly reduced: boolean
+  private readonly startLevel: number
 
   private levelIndex = 0
   private level: LevelDef = LEVELS[0]
@@ -356,15 +361,16 @@ class CivicScene extends Phaser.Scene {
   private toastText!: Phaser.GameObjects.Text
   private notice = ''
 
-  constructor(callbacks: SceneCallbacks) {
+  constructor(callbacks: SceneCallbacks, startLevel: number) {
     super('civic-stack')
     this.callbacks = callbacks
     this.reduced = callbacks.reducedMotion
+    this.startLevel = clamp(Math.round(startLevel), 0, LEVELS.length - 1)
   }
 
   init(data?: object) {
     const payload = (data ?? {}) as SceneData
-    this.levelIndex = clamp(Math.round(payload.levelIndex ?? 0), 0, LEVELS.length - 1)
+    this.levelIndex = clamp(Math.round(payload.levelIndex ?? this.startLevel), 0, LEVELS.length - 1)
     this.starsByLevel = payload.starsByLevel?.slice(0, LEVELS.length) ?? [0, 0, 0]
     while (this.starsByLevel.length < LEVELS.length) this.starsByLevel.push(0)
     this.runScore = Math.max(0, payload.runScore ?? 0)
@@ -1246,7 +1252,7 @@ class CivicScene extends Phaser.Scene {
 
   private paintEventChip() {
     if (!this.eventText) return
-    const active = this.phase === 'running' && this.darkDistrict ? activeEvent(this.level, this.runTick) : null
+    const active = this.phase === 'running' ? activeEvent(this.level, this.runTick) : null
     const event = active ?? this.level.events[0] ?? null
     if (!event) {
       this.eventText.setText('')
@@ -1467,6 +1473,7 @@ class CivicScene extends Phaser.Scene {
       return
     }
     this.paintAllDistricts()
+    this.report()
   }
 
   private place(kind: ServiceKind, district: DistrictId) {
@@ -1555,6 +1562,7 @@ class CivicScene extends Phaser.Scene {
     if (best) {
       this.focused = best
       this.paintAllDistricts()
+      this.report()
     }
   }
 
@@ -1679,7 +1687,8 @@ class CivicScene extends Phaser.Scene {
     const color = targetNode?.kind === service ? SERVICES[service].color : 0x5c6b68
     const dark = this.darkDistrict === district
     const dot = this.add
-      .circle(points[0].x, points[0].y, this.L.compact ? 2.1 : 2.9, color, dark ? 0.35 : 0.92)
+      .circle(points[0].x, points[0].y, this.L.compact ? 2.8 : 3.6, color, dark ? 0.4 : 0.97)
+      .setStrokeStyle(1, COLORS.paper, dark ? 0.15 : 0.4)
       .setDepth(21)
     this.dots.push({
       object: dot,
@@ -2073,6 +2082,7 @@ class CivicScene extends Phaser.Scene {
       nodes: this.plan.nodes.length,
       stars: result?.stars ?? 0,
       totalStars: this.totalStars(),
+      totalScore: this.runScore,
       starsByLevel: [...this.starsByLevel],
       result: result
         ? {
@@ -2093,6 +2103,7 @@ class CivicScene extends Phaser.Scene {
       live,
       canUndo: this.undoStack.length > 0 && this.phase === 'build',
       muted: this.muted,
+      focused: this.focused,
       levelName: this.level.name,
       levelHint: this.level.hint,
       complete: this.phase === 'complete',
@@ -2314,12 +2325,15 @@ export default function CivicStackGame({ startLevel = 0 }: { startLevel?: number
     const host = hostRef.current
     if (!host) return
     let alive = true
-    const scene = new CivicScene({
-      onState: (next) => {
-        if (alive) setSnapshot(next)
+    const scene = new CivicScene(
+      {
+        onState: (next) => {
+          if (alive) setSnapshot(next)
+        },
+        reducedMotion,
       },
-      reducedMotion,
-    })
+      initialLevel,
+    )
     sceneRef.current = scene
     const game = new Phaser.Game({
       type: Phaser.AUTO,
@@ -2343,7 +2357,7 @@ export default function CivicStackGame({ startLevel = 0 }: { startLevel?: number
       sceneRef.current = null
       game.destroy(true)
     }
-  }, [reducedMotion])
+  }, [initialLevel, reducedMotion])
 
   const level = levelFor(snapshot.levelIndex)
   const canEdit = snapshot.phase === 'build'
@@ -2463,13 +2477,14 @@ export default function CivicStackGame({ startLevel = 0 }: { startLevel?: number
     sceneRef.current?.cancelDrag()
   }
 
+  const focusName = DISTRICT_BY_ID[snapshot.focused]?.name ?? snapshot.focused
   const announcement =
     snapshot.phase === 'running'
       ? `Night ${snapshot.levelIndex + 1} running.`
       : snapshot.phase === 'build'
-        ? `Night ${snapshot.levelIndex + 1}, ${snapshot.levelName}. ${snapshot.nodes} services placed, ${snapshot.links} links. ${snapshot.cost} of ${snapshot.budget} credits. Coverage target ${Math.round(level.coverage * 100)} percent, latency target ${level.latencyMs} milliseconds. ${level.hint}`
+        ? `Night ${snapshot.levelIndex + 1}, ${snapshot.levelName}. Aim: ${focusName}. ${snapshot.nodes} services placed, ${snapshot.links} links. ${snapshot.cost} of ${snapshot.budget} credits. Coverage target ${Math.round(level.coverage * 100)} percent, latency target ${level.latencyMs} milliseconds. ${level.hint}`
         : snapshot.complete
-          ? `Run complete. ${snapshot.totalStars} of ${LEVELS.length * 3} stars. ${snapshot.result?.score ?? 0} points. Press Run again to restart.`
+          ? `Run complete. ${snapshot.totalStars} of ${LEVELS.length * 3} stars. ${snapshot.totalScore} points. Press Run again to restart.`
           : snapshot.result
             ? snapshot.result.passed
               ? `Day held. ${snapshot.result.stars} stars. Coverage ${Math.round(snapshot.result.coverage * 100)} percent. Latency ${Math.round(snapshot.result.latencyMs)} milliseconds. ${snapshot.complete ? 'Run complete.' : 'Press Next night.'}`
@@ -2596,6 +2611,9 @@ export default function CivicStackGame({ startLevel = 0 }: { startLevel?: number
                 <span className="csg-card-key" aria-hidden="true">
                   {index + 1}
                 </span>
+                <span className="csg-card-watermark" aria-hidden="true">
+                  <ServiceIcon kind={entry.kind} />
+                </span>
                 <span className="visually-hidden">
                   Service. {spec.cost} credits. {used} of {entry.limit} placed. Press {index + 1}.
                 </span>
@@ -2623,6 +2641,9 @@ export default function CivicStackGame({ startLevel = 0 }: { startLevel?: number
             <span className="csg-card-count">{snapshot.links} placed</span>
             <span className="csg-card-key" aria-hidden="true">
               L
+            </span>
+            <span className="csg-card-watermark" aria-hidden="true">
+              <LinkIcon />
             </span>
             <span className="visually-hidden">
               Link districts. {LINK_COST} credits. {snapshot.links} placed. Press L.
@@ -2671,7 +2692,7 @@ export default function CivicStackGame({ startLevel = 0 }: { startLevel?: number
       </section>
 
       <p className="csg-keys">
-        Drag to place · 1–3 service · L link · arrows aim · Enter place · Z undo · R run
+        Aim {focusName} · 1–3 service · L link · arrows move · Enter place · Z undo · R run
       </p>
       <p className="visually-hidden" aria-live="polite">
         {announcement}

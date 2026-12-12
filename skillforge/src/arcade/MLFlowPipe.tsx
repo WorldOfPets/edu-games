@@ -1061,7 +1061,7 @@ class MFlowScene extends Phaser.Scene {
       this.drag.startX,
       this.drag.startY,
     )
-    if (!this.drag.moved && distance < 7) return
+    if (!this.drag.moved && distance < 12) return
     if (!this.drag.moved) {
       this.drag.moved = true
       const ghost = this.add.graphics()
@@ -1089,7 +1089,8 @@ class MFlowScene extends Phaser.Scene {
     this.drawCursor()
 
     if (this.phase !== 'build') return
-    if (!drag.moved) {
+    const releasedOnSamePart = this.hitPalette(pointer.x, pointer.y) === drag.index
+    if (!drag.moved || releasedOnSamePart) {
       if (drag.wasSelected) this.rotatePalette()
       else this.selectPalette(drag.index)
       return
@@ -1374,7 +1375,10 @@ class MFlowScene extends Phaser.Scene {
     this.playLeak()
     this.flashAt(center, C.coral)
     this.spray(center, C.coral)
-    if (!this.reducedMotion) this.cameras.main.shake(210, 0.006)
+    if (!this.reducedMotion) {
+      this.cameras.main.shake(210, 0.006)
+      this.cameras.main.flash(110, 52, 8, 4)
+    }
 
     this.after(460, () => {
       if (this.phase !== 'running') return
@@ -1444,19 +1448,25 @@ class MFlowScene extends Phaser.Scene {
   }
 
   private spray(point: { x: number; y: number }, color: number) {
-    const count = this.reducedMotion ? 5 : 18
+    const count = this.reducedMotion ? 6 : 24
     for (let index = 0; index < count; index += 1) {
       const angle = (index / count) * Math.PI * 2 + Math.random() * 0.35
-      const distance = 30 + Math.random() * 42
-      const drop = this.add.circle(point.x, point.y, 1.8 + Math.random() * 2.4, color, 0.95)
+      const distance = 34 + Math.random() * 50
+      const drop = this.add.circle(
+        point.x,
+        point.y,
+        2.4 + Math.random() * 3.2,
+        index % 3 === 0 ? C.cream : color,
+        0.95,
+      )
       drop.setBlendMode(Phaser.BlendModes.ADD)
       this.fxLayer.add(drop)
       this.tweens.add({
         targets: drop,
         x: point.x + Math.cos(angle) * distance,
-        y: point.y + Math.sin(angle) * distance + 22,
+        y: point.y + Math.sin(angle) * distance + 24,
         alpha: 0,
-        duration: 420 + Math.random() * 260,
+        duration: 520 + Math.random() * 280,
         ease: 'Quad.out',
         onComplete: () => drop.destroy(),
       })
@@ -1538,9 +1548,11 @@ class MFlowScene extends Phaser.Scene {
 
   private failTime() {
     if (this.phase !== 'build') return
+    this.timeLeftMs = 0
     this.phase = 'failed'
     this.metricMode = 'cold'
     this.drawMetrics()
+    this.drawTimer()
     this.cursorVisible = false
     this.drawCursor()
     this.updateStatus()
@@ -1636,9 +1648,7 @@ class MFlowScene extends Phaser.Scene {
   private updateStatus() {
     if (!this.statusText) return
     let text = 'Connect the line.'
-    if (this.notice && performance.now() < this.noticeUntil) {
-      text = this.notice
-    } else if (this.phase === 'running') {
+    if (this.phase === 'running') {
       text = 'Flow running…'
     } else if (this.phase === 'resolved') {
       text = 'Clean line.'
@@ -1646,6 +1656,8 @@ class MFlowScene extends Phaser.Scene {
       text = 'Time out.'
     } else if (this.phase === 'complete') {
       text = 'Run complete.'
+    } else if (this.notice && performance.now() < this.noticeUntil) {
+      text = this.notice
     } else {
       const outcome = runOutcome(this.board)
       if (!outcome.path) text = 'Connect the line.'
@@ -1896,7 +1908,6 @@ export default function MLFlowPipe() {
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
       render: { antialias: true },
     })
-    ;(window as unknown as { __mlpGame?: Phaser.Game }).__mlpGame = game
     game.canvas?.setAttribute('aria-hidden', 'true')
     game.canvas?.setAttribute('tabindex', '-1')
     return () => {
@@ -1954,11 +1965,11 @@ export default function MLFlowPipe() {
     <main className="mlp-shell">
       <header className="mlp-head">
         <div className="mlp-brand">
-          <a className="mlp-back" href="#/" aria-label="Back to ML Flow">
+          <a className="mlp-back" href="#/" aria-label="Back to SkillForge">
             <span aria-hidden="true">←</span>
           </a>
           <div className="mlp-brand-text">
-            <span className="mlp-wordmark">ML FLOW</span>
+            <h1 className="mlp-wordmark">ML FLOW</h1>
             <span className="mlp-sub">Pipeline · 3 lines · 60 s</span>
           </div>
         </div>
@@ -1987,7 +1998,7 @@ export default function MLFlowPipe() {
             className="mlp-sound"
             onClick={toggleMute}
             aria-pressed={!muted}
-            aria-label={muted ? 'Sound off' : 'Sound on'}
+            aria-label={muted ? 'SND OFF, sound is off' : 'SND ON, sound is on'}
           >
             {muted ? 'SND OFF' : 'SND ON'}
           </button>
@@ -2018,6 +2029,7 @@ export default function MLFlowPipe() {
                 <span>{stats.leaks} {stats.leaks === 1 ? 'leak' : 'leaks'}</span>
                 <span className="mlp-part">{stats.paletteLabel} · {stats.paletteRot}</span>
               </div>
+              <span className="mlp-readout-status">{stats.status}</span>
             </div>
 
             <button

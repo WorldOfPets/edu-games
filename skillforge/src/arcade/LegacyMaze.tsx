@@ -171,7 +171,7 @@ const CSS = {
   cream: '#f2e8d6',
   chalk: '#d8d0bf',
   muted: '#8aa19b',
-  dim: '#5d716c',
+  dim: '#7c908b',
   amber: '#e0b06a',
   teal: '#7fd0a0',
   ice: '#9bbbd6',
@@ -659,6 +659,7 @@ class LegacyMazeScene extends Phaser.Scene {
         0.5,
       )
       text.setAlpha(0.48)
+      text.setDepth(6)
       this.edgeLabels.set(dependency.id, text)
     }
 
@@ -716,6 +717,7 @@ class LegacyMazeScene extends Phaser.Scene {
 
     this.staleLabel = this.label(STALE_X, 440, 'CUT', 8, CSS.red, 'mono', 0.5, 0.5)
     this.staleLabel.setAlpha(0.8)
+    this.staleLabel.setDepth(9)
   }
 
   private createChambers() {
@@ -833,11 +835,12 @@ class LegacyMazeScene extends Phaser.Scene {
       g.lineStyle(1, C.chalk, 0.1)
       g.lineBetween(x, RAIL_Y - 10, x, RAIL_Y - 7)
     }
-    this.label(98, RAIL_Y - 36, 'CUTOVER RAIL', 8, CSS.dim, 'mono').setAlpha(0.6)
+    this.label(98, RAIL_Y - 36, 'CUTOVER RAIL', 8, CSS.dim, 'mono').setAlpha(0.6).setDepth(16)
 
     this.railGfx = this.add.graphics().setDepth(16)
     this.portalGfx = this.add.graphics().setDepth(17)
     this.portalLabel = this.label(PORTAL_X, RAIL_Y + 40, 'LIVE', 8, CSS.dim, 'mono', 0.5, 0.5)
+    this.portalLabel.setDepth(18)
     this.drawRail()
   }
 
@@ -1251,12 +1254,13 @@ class LegacyMazeScene extends Phaser.Scene {
     hud.lineBetween(40, 94, 860, 94)
 
     const index = String(this.levelIndex + 1).padStart(2, '0')
-    this.label(44, 20, `CUTOVER ${index} / 0${LEVELS.length}`, 10, CSS.muted, 'mono')
-    this.label(44, 37, this.level.title, 30, CSS.cream, 'serif')
-    this.label(44, 73, this.level.subtitle, 9, CSS.muted, 'mono').setAlpha(0.78)
+    this.label(44, 20, `CUTOVER ${index} / 0${LEVELS.length}`, 10, CSS.muted, 'mono').setDepth(60)
+    this.label(44, 37, this.level.title, 30, CSS.cream, 'serif').setDepth(60)
+    this.label(44, 73, this.level.subtitle, 9, CSS.muted, 'mono').setAlpha(0.78).setDepth(60)
 
     this.timerText = this.label(450, 8, formatClock(this.timeLeftMs), 54, CSS.cream, 'mono', 0.5, 0)
     this.timerText.setResolution(2)
+    this.timerText.setDepth(60)
 
     hud.fillStyle(C.panel2, 1)
     hud.fillRect(390, 80, 120, 3)
@@ -1265,14 +1269,16 @@ class LegacyMazeScene extends Phaser.Scene {
       .setOrigin(0, 0.5)
       .setDepth(61)
 
-    this.label(856, 20, 'OUTAGE', 10, CSS.muted, 'mono', 1, 0)
+    this.label(856, 20, 'OUTAGE', 10, CSS.muted, 'mono', 1, 0).setDepth(60)
     this.outageText = this.label(856, 34, '0%', 24, CSS.cream, 'mono', 1, 0)
+    this.outageText.setDepth(60)
 
     this.meterGfx = this.add.graphics().setDepth(61)
     this.drawMeter()
 
     this.messageText = this.label(450, 108, '', 24, CSS.amber, 'mono', 0.5, 0.5)
     this.messageText.setResolution(2)
+    this.messageText.setDepth(60)
   }
 
   private drawMeter() {
@@ -1705,6 +1711,7 @@ class LegacyMazeScene extends Phaser.Scene {
     this.playSever()
     this.setMessage('Stale link severed.', 'good', 1900)
     this.breakStaleLink()
+    this.redrawSlots()
     this.syncInteractivity()
     this.report()
   }
@@ -2309,7 +2316,7 @@ export default function LegacyMaze() {
   const showResult = solved || failed
   const overlay = showResult
     ? {
-        title: final ? level.success : solved ? level.success : stats.failReason === 'outage' ? 'OUTAGE 100%' : 'TIME OUT',
+        title: solved ? level.success : stats.failReason === 'outage' ? 'OUTAGE 100%' : 'TIME OUT',
         caption: final
           ? `Run clear · ${stats.runScore} pts · ${stats.runStars}/${MAX_STARS} stars`
           : solved

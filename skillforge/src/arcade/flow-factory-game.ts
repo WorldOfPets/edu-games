@@ -121,15 +121,15 @@ export const LEVELS: LevelSpec[] = [
     name: 'First Shift',
     sub: 'Fill the line',
     demand: 24,
-    stars: [24, 28, 32],
-    budget: 1700,
+    stars: [24, 28, 33],
+    budget: 1730,
     seconds: 60,
     slots: 3,
     palette: ['shear', 'press', 'lathe', 'mill'],
     spawnMs: 620,
     jitter: 0.07,
     bufferCost: 50,
-    repairCost: 160,
+    repairCost: 400,
     seed: 1103,
     breakdowns: [{ slot: 0, atSec: 27, durationSec: 8 }],
     brief: 'Fill three slots. Run the shift. Hit 24.',
@@ -152,7 +152,7 @@ export const LEVELS: LevelSpec[] = [
     seed: 2207,
     breakdowns: [{ slot: 1, atSec: 23, durationSec: 10 }],
     brief: 'Four slots. A ten-second stop. Keep thirty-six moving.',
-    hint: 'One slow machine caps everything. Balance the line, then buffer it.',
+    hint: 'One slow machine caps everything. Balance the line, and keep cash for the repair.',
   },
   {
     id: 3,
@@ -174,7 +174,7 @@ export const LEVELS: LevelSpec[] = [
       { slot: 2, atSec: 39, durationSec: 8 },
     ],
     brief: 'Two breakdowns. Forty-two out the door before the bell.',
-    hint: 'Buffers before the bottleneck absorb a stop. Repairs cost money.',
+    hint: 'Two stops. Repair one, and let the budget survive the second.',
   },
 ]
 
@@ -611,20 +611,4 @@ export function formatClock(ms: number): string {
   const minutes = Math.floor(total / 60)
   const seconds = total % 60
   return `${minutes}:${String(seconds).padStart(2, '0')}`
-}
-
-export function bestPlanForLevel(level: LevelSpec): Plan {
-  const plan = emptyPlan(level)
-  const speed = [...level.palette].sort(
-    (a, b) => MACHINES[a].cycleMs - MACHINES[b].cycleMs,
-  )
-  const cheapestFastEnough = speed.find(
-    (id) => MACHINES[id].cost * level.slots <= level.budget,
-  )
-  plan.slots = plan.slots.map((slot) => ({
-    ...slot,
-    machine: cheapestFastEnough ?? level.palette[0],
-    buffer: DEFAULT_BUFFER,
-  }))
-  return plan
 }

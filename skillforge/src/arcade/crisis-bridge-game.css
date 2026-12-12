@@ -229,6 +229,11 @@
   color: var(--cbg-teal);
 }
 
+.cbg-level.is-current.is-done {
+  border-color: var(--cbg-paper);
+  color: var(--cbg-ink);
+}
+
 .cbg-total {
   color: var(--cbg-muted);
   font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
@@ -600,7 +605,8 @@
 }
 
 .cbg-next-copy small.is-warning {
-  color: #ffe1c8;
+  color: #fff8f2;
+  font-weight: 600;
   opacity: 1;
 }
 
@@ -611,7 +617,7 @@
   height: 5px;
   margin-right: 5px;
   border-radius: 50%;
-  background: #ffe1c8;
+  background: #fff8f2;
   vertical-align: 1px;
   animation: cbg-dot-pulse 1.2s ease-in-out infinite;
 }
@@ -1446,8 +1452,14 @@
 }
 
 .cbg-overlay-card :focus-visible {
-  outline: 2px solid #8f3724;
-  outline-offset: 3px;
+  outline: 2px solid #1a2420;
+  outline-offset: 2px;
+}
+
+.cbg-overlay-card .cbg-primary:focus,
+.cbg-overlay-card .cbg-secondary:focus {
+  outline: 2px solid #1a2420;
+  outline-offset: 2px;
 }
 
 /* Motion */

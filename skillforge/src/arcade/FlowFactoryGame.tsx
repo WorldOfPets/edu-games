@@ -317,7 +317,6 @@ class FlowScene extends Phaser.Scene {
   private spendValue!: Phaser.GameObjects.Text
   private clockText!: Phaser.GameObjects.Text
   private phaseText!: Phaser.GameObjects.Text
-  private dockLabel!: Phaser.GameObjects.Text
 
   private paletteViews: {
     machine: MachineId
@@ -769,12 +768,6 @@ class FlowScene extends Phaser.Scene {
     const cardW = (L.palette.w - gap * (palette.length - 1)) / palette.length
     const cardH = L.portrait ? 106 : 112
     const y = L.palette.y + 8
-    this.dockLabel = this.add.text(
-      L.palette.x + 2,
-      L.palette.y - 2,
-      'MACHINE DOCK',
-      { fontFamily: FONT_MONO, fontSize: L.portrait ? '6px' : '8px', color: '#5e706f' },
-    )
 
     palette.forEach((machine, index) => {
       const x = L.palette.x + cardW / 2 + index * (cardW + gap)
@@ -1096,9 +1089,6 @@ class FlowScene extends Phaser.Scene {
       if (view.container.input) view.container.input.enabled = active
       this.input.setDraggable(view.container, active)
       if (!view.dragging) view.container.setAlpha(active ? 1 : 0.2)
-    }
-    if (this.dockLabel) {
-      this.dockLabel.setText(this.phase === 'planning' ? 'MACHINE DOCK' : 'LINE LOCKED')
     }
   }
 
@@ -2453,10 +2443,10 @@ export default function FlowFactoryGame() {
           <span className="ff-mark" aria-hidden="true">
             FF
           </span>
-          <span>
+          <div className="ff-brand-copy">
             <h1>FLOW FACTORY</h1>
             <small>three shifts · 60 seconds</small>
-          </span>
+          </div>
         </div>
         <nav className="ff-levels" aria-label="Shifts">
           {LEVELS.map((item, index) => {
@@ -2643,6 +2633,11 @@ export default function FlowFactoryGame() {
           <button type="button" className="ff-ghost" onClick={toggleMute} aria-pressed={!muted}>
             {muted ? 'Sound off' : 'Sound on'}
           </button>
+          {snapshot.phase === 'won' ? (
+            <button type="button" className="ff-ghost" onClick={retry}>
+              Replay
+            </button>
+          ) : null}
           {!locked && placed > 0 ? (
             <button type="button" className="ff-ghost" onClick={() => apiRef.current?.clearPlan()}>
               Reset
@@ -2658,7 +2653,9 @@ export default function FlowFactoryGame() {
             </span>
           </p>
         ) : null}
-        {snapshot.phase === 'lost' ? <p className="ff-hint">{level.hint}</p> : null}
+        {snapshot.phase === 'lost' || (snapshot.phase === 'won' && snapshot.stars < 3) ? (
+          <p className="ff-hint">{level.hint}</p>
+        ) : null}
         {snapshot.phase === 'planning' && snapshot.carriedMachine ? (
           <p className="ff-hint">
             Placing <b>{MACHINES[snapshot.carriedMachine].name}</b>. Choose a slot, or press Escape

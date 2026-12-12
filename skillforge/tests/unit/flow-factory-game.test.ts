@@ -196,9 +196,9 @@ describe('judging', () => {
     expect(judgeShift(level, 30, 1500)).toMatchObject({ passed: true, stars: 2 })
     expect(judgeShift(level, 35, 1500)).toMatchObject({ passed: true, stars: 3 })
     expect(judgeShift(level, 21, 1500)).toMatchObject({ passed: false, shortfall: 3, stars: 0 })
-    expect(judgeShift(level, 30, 1800)).toMatchObject({ passed: false, overBy: 100, stars: 0 })
+    expect(judgeShift(level, 30, 1800)).toMatchObject({ passed: false, overBy: 70, stars: 0 })
     expect(judgeShift(level, 21, 1800).reason).toContain('Short 3')
-    expect(judgeShift(level, 21, 1800).reason).toContain('$100 over')
+    expect(judgeShift(level, 21, 1800).reason).toContain('$70 over')
   })
 
   it('scales stars from demand to the three-star target', () => {
@@ -218,13 +218,18 @@ describe('judging', () => {
 })
 
 describe('all shifts are winnable', () => {
-  it('clears shift one with a repair on the press line', () => {
+  it('clears shift one by buffering the bottleneck, not by repairing', () => {
     const level = LEVELS[0]
-    const plan = planOf(['press', 'press', 'press'], [2, 2, 2])
-    expect(planCost(level, plan)).toBeLessThanOrEqual(level.budget)
-    const result = simulateWithRepairs(level, plan, 1)
+    const plan = planOf(['lathe', 'press', 'press'], [2, 3, 2])
+    expect(planCost(level, plan)).toBe(level.budget)
+    const result = simulateWithRepairs(level, plan, 0)
     expect(result.verdict.passed).toBe(true)
     expect(result.verdict.stars).toBe(3)
+
+    const repairAttempt = simulateWithRepairs(level, plan, 1)
+    expect(repairAttempt.delivered).toBeGreaterThan(result.delivered)
+    expect(repairAttempt.verdict.passed).toBe(false)
+    expect(repairAttempt.verdict.overBy).toBeGreaterThan(0)
   })
 
   it('clears shift two by balancing all four lathes and repairing once', () => {
@@ -252,11 +257,16 @@ describe('all shifts are winnable', () => {
     expect(twoRepairs.verdict.overBy).toBeGreaterThan(0)
   })
 
-  it('offers a no-repair three-star route on shift one', () => {
+  it('offers no-buffer and buffered routes with different star outcomes on shift one', () => {
     const level = LEVELS[0]
-    const plan = planOf(['lathe', 'press', 'press'], [2, 2, 2])
-    const result = simulateShift(level, plan)
-    expect(result.verdict.passed).toBe(true)
-    expect(result.verdict.stars).toBe(3)
+    const leanPlan = planOf(['lathe', 'press', 'press'], [2, 2, 2])
+    const lean = simulateShift(level, leanPlan)
+    expect(lean.verdict.passed).toBe(true)
+    expect(lean.verdict.stars).toBe(2)
+
+    const bufferedPlan = planOf(['lathe', 'press', 'press'], [2, 3, 2])
+    const buffered = simulateShift(level, bufferedPlan)
+    expect(buffered.verdict.passed).toBe(true)
+    expect(buffered.verdict.stars).toBe(3)
   })
 })

@@ -1591,7 +1591,12 @@ function Room({
   const rolePending = ROLE_ORDER.map((roleId) => readyOfRole(level, run, roleId).length)
   const lowTime = playing && secondsLeft <= 10
   return (
-    <div className="cbg-room" id="cbg-room" aria-describedby="cbg-help">
+    <div
+      className="cbg-room"
+      id="cbg-room"
+      data-phase={run.phase}
+      aria-describedby="cbg-help"
+    >
       <p id="cbg-help" className="cbg-sr">
         Комната инцидента. У трёх ролей разные факты. Переключай роли клавишами 1, 2, 3.
         Выбери факт и нажми B или кнопку «В мост», либо перетащи факт в общий мост.
