@@ -1,0 +1,42 @@
+# Статус SkillForge
+
+Дата: 2026-12-13
+
+## Два трека
+
+| Трек | Игр | Уровней | Состояние |
+| --- | ---: | ---: | --- |
+| Старые веб-игры | 19 | 228 | в проде, полный прогресс/JSON, но 9 игр ниже Game Feel 10/14 |
+| Phaser-аркады | 12 | 36 | прототипы по 3 уровня, icon-first HUD, без полного прогресса |
+
+Всего уровней в коде: **264**. Полных 12-уровневых игр: **19**. Аркадных вертикальных срезов: **12**.
+
+## Проверки
+
+- 649 unit-тестов, 33 файла.
+- 29 Playwright E2E для старых 19 игр.
+- Typecheck и production build проходят.
+- Phaser-чанк: ~1.55 MB, 413 KB gzip.
+- axe 0 на проверенных экранах, 390/768/1440 без overflow.
+- 0 человеческих плейтестов.
+
+## Game Feel
+
+- 12–13/14: Signal Hunt, Product Tycoon, Zero Day Map, Archipelago, Bridge the Gap, Data Detective, ML Flow, Legacy Maze, Crisis Bridge, Flow Factory, Civic Stack, Learning Loop.
+- 4–7/14: старые Signal / Noise, Product Pulse, Zero Day: Office, Legacy Maze, Crisis Bridge, ML Flow, Data Detective, Bridge the Gap, Archipelago.
+- Prompt Forge и шесть новых веб-игр: 12/14.
+
+## Что осталось
+
+1. Signal Hunt, Product Tycoon, Zero Day Map — довести до 12 уровней, карты и JSON-прогресса (в работе).
+2. Остальные 9 аркад — то же самое.
+3. CC0-ассеты Kenney/Freesound и звук.
+4. Заменить старые тренажёры аркадными версиями.
+5. 5 человеческих плейтестов на игру, screen reader, performance.
+6. Профильные ревью: юрист, ИБ, ML, архитектура, экономика.
+
+## Оценка
+
+- Технически: 19 старых игр + 12 аркад, сборка и тесты зелёные.
+- Продуктово: аркады пока прототипы; полный 12-уровневый цикл есть только у старых игр.
+- Публичная готовность: низкая из-за 0 плейтестов и незавершённого game-feel перехода.
