@@ -1,0 +1,15 @@
+{
+  "tool": "axe-core",
+  "version": "4.14.1",
+  "test": "tests/e2e/bridge-gap-arcade.spec.ts",
+  "route": "#/arcade/bridge-gap",
+  "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+  "viewports": [
+    { "width": 390, "height": 844, "states": ["map", "run", "clear", "fail"] },
+    { "width": 768, "height": 1024, "states": ["map", "run", "clear"] },
+    { "width": 1440, "height": 900, "states": ["map", "run", "clear"] }
+  ],
+  "extra": [{ "width": 390, "height": 844, "states": ["boss-run"] }],
+  "violations": [],
+  "note": "Phaser canvas contents are not DOM; the accessible path is the DOM tile dock, labels, map buttons and live region."
+}

@@ -1,16 +1,18 @@
 /**
- * Archipelago — Phaser 4 prototype.
+ * Archipelago — island builder arcade.
  *
- * The React shell owns the page, HUD and accessible controls. The scene owns
- * the island map, drag interactions, the traffic run and the storm. Rules live
- * in `archipelago-arcade.ts` and are tested without Phaser.
- *
- * Not routed yet. Mount <ArchipelagoGame /> from a route entry to play.
+ * A campaign map with 12 levels, three chapters and a boss. The React shell
+ * owns progress, the map, the icon HUD and accessible controls. The scene owns
+ * the island map, drag interactions, the traffic run, the surge and the storm.
+ * Rules live in `archipelago-arcade.ts`; progress lives in
+ * `archipelago-progress.ts`. Both are tested without Phaser.
  */
 import { useEffect, useRef, useState } from 'react'
+import type { ChangeEvent, ReactNode } from 'react'
 import Phaser from 'phaser'
 import './archipelago-arcade.css'
 import {
+  CHAPTERS,
   LEVELS,
   LEVEL_SECONDS,
   MAX_REPLICAS,
@@ -24,6 +26,7 @@ import {
   ZONE_BY_ID,
   canRun,
   capacitiesFor,
+  chapterAt,
   costOf,
   createBuild,
   emptyLinks,
@@ -31,19 +34,43 @@ import {
   formatClock,
   formatCost,
   formatPercent,
+  isBossLevel,
+  isStormZone,
   linkForPair,
   pathCapacity,
+  stormZonesOf,
+  surgeOf,
+  twistOf,
   weakestTier,
 } from './archipelago-arcade'
 import type {
   Build,
+  ChapterId,
   LevelDef,
   LinkId,
   Links,
   RunResult,
   ServiceId,
+  TwistId,
   ZoneId,
 } from './archipelago-arcade'
+import {
+  ARCH_MAX_STARS,
+  ARCH_TOTAL_LEVELS,
+  downloadArchProgress,
+  getArchChapterStars,
+  getArchCompletedCount,
+  getArchLevelView,
+  getArchNextLevel,
+  getArchTotalStars,
+  loadArchProgress,
+  mergeArchProgress,
+  parseArchProgress,
+  recordArchResult,
+  resetArchProgress,
+  saveArchProgress,
+} from './archipelago-progress'
+import type { ArchProgress } from './archipelago-progress'
 
 type Phase = 'playing' | 'running' | 'resolved' | 'failed' | 'complete'
 type OverlayKind = 'none' | 'clear' | 'timeout' | 'complete'
@@ -62,24 +89,25 @@ type ArcadeStats = {
   targetSla: number
   liveSla: number
   result: RunResult | null
-  runStars: number
+  attempt: number
   overlay: OverlayKind
   notice: string
   noticeTone: NoticeTone
   noticeKey: number
   canRun: boolean
-  stormZone: ZoneId | null
+  stormZones: ZoneId[]
   stormActive: boolean
+  surgeActive: boolean
 }
 
 type SceneCallbacks = {
   onStats: (stats: ArcadeStats) => void
+  onAdvance: (kind: OverlayKind) => void
   reducedMotion: boolean
 }
 
 type SceneData = {
   level?: number
-  runStars?: number
 }
 
 type IslandView = {
@@ -240,26 +268,30 @@ const CARD_X = [
 
 const ZONE_ORDER: readonly ZoneId[] = ['basalt', 'coral', 'mist']
 
-const INITIAL_STATS: ArcadeStats = {
-  levelIndex: 0,
-  phase: 'playing',
-  timeLeftMs: LEVEL_SECONDS * 1000,
-  build: createBuild(),
-  links: emptyLinks(),
-  selected: 'edge',
-  cost: 0,
-  budget: LEVELS[0].budget,
-  targetSla: LEVELS[0].slaTarget,
-  liveSla: 0,
-  result: null,
-  runStars: 0,
-  overlay: 'none',
-  notice: 'DRAG',
-  noticeTone: 'neutral',
-  noticeKey: 0,
-  canRun: false,
-  stormZone: LEVELS[0].stormZone,
-  stormActive: false,
+function initialStats(levelIndex: number): ArcadeStats {
+  const level = LEVELS[Math.max(0, Math.min(LEVELS.length - 1, levelIndex))]
+  return {
+    levelIndex: LEVELS.indexOf(level),
+    phase: 'playing',
+    timeLeftMs: LEVEL_SECONDS * 1000,
+    build: createBuild(),
+    links: emptyLinks(),
+    selected: 'edge',
+    cost: 0,
+    budget: level.budget,
+    targetSla: level.slaTarget,
+    liveSla: 0,
+    result: null,
+    attempt: 0,
+    overlay: 'none',
+    notice: 'DRAG',
+    noticeTone: 'neutral',
+    noticeKey: 0,
+    canRun: false,
+    stormZones: stormZonesOf(level),
+    stormActive: false,
+    surgeActive: false,
+  }
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -432,7 +464,6 @@ class ArchipelagoScene extends Phaser.Scene {
 
   private levelIndex = 0
   private level: LevelDef = LEVELS[0]
-  private runStars = 0
 
   private phase: Phase = 'playing'
   private timeLeftMs = LEVEL_SECONDS * 1000
@@ -448,7 +479,9 @@ class ArchipelagoScene extends Phaser.Scene {
 
   private runTime = 0
   private stormActive = false
+  private surgeActive = false
   private runIndex = 0
+  private runSerial = 0
   private spawnAccumulator = 0
   private reportAccumulator = 0
   private waterAccumulator = 0
@@ -488,16 +521,20 @@ class ArchipelagoScene extends Phaser.Scene {
   private pressureService: ServiceId | null = null
   private stormResetEvent?: Phaser.Time.TimerEvent
 
-  constructor(callbacks: SceneCallbacks) {
+  constructor(callbacks: SceneCallbacks, startLevel = 0) {
     super('archipelago-arcade')
     this.callbacks = callbacks
     this.reducedMotion = callbacks.reducedMotion
+    this.levelIndex = clamp(Math.round(startLevel), 0, LEVELS.length - 1)
   }
 
   init(data?: object) {
     const payload = (data ?? {}) as SceneData
-    this.levelIndex = clamp(Math.round(payload.level ?? 0), 0, LEVELS.length - 1)
-    this.runStars = Math.max(0, Math.round(payload.runStars ?? 0))
+    this.levelIndex = clamp(
+      Math.round(payload.level ?? this.levelIndex),
+      0,
+      LEVELS.length - 1,
+    )
   }
 
   create() {
@@ -515,6 +552,7 @@ class ArchipelagoScene extends Phaser.Scene {
     this.noticeKey = 0
     this.runTime = 0
     this.stormActive = false
+    this.surgeActive = false
     this.runIndex = 0
     this.spawnAccumulator = 0
     this.reportAccumulator = 0
@@ -538,9 +576,17 @@ class ArchipelagoScene extends Phaser.Scene {
     this.bindInput()
     this.syncWorld(false)
     this.paintWater(0)
+    const stormZones = stormZonesOf(this.level)
+    const surge = surgeOf(this.level)
     this.setNotice(
-      this.level.stormZone ? `STORM ${ZONE_BY_ID[this.level.stormZone].letter}` : 'DRAG',
-      this.level.stormZone ? 'warn' : 'neutral',
+      stormZones.length > 0
+        ? `STORM ${stormZones.map((zone) => ZONE_BY_ID[zone].letter).join('+')}${
+            surge > 1 ? ` · ×${surge}` : ''
+          }`
+        : surge > 1
+          ? `SURGE ×${surge}`
+          : 'DRAG',
+      stormZones.length > 0 || surge > 1 ? 'warn' : 'neutral',
     )
     this.report()
   }
@@ -576,12 +622,15 @@ class ArchipelagoScene extends Phaser.Scene {
     if (this.phase !== 'running') return
 
     this.runTime += step / 1000
-    if (
-      !this.stormActive &&
-      this.level.stormZone !== null &&
-      this.runTime >= STORM_START
-    ) {
-      this.triggerStorm()
+    if (this.runTime >= STORM_START) {
+      const hasStorm = stormZonesOf(this.level).length > 0
+      const hasSurge = surgeOf(this.level) > 1
+      if (
+        (hasStorm && !this.stormActive) ||
+        (hasSurge && !this.surgeActive)
+      ) {
+        this.triggerLatePhase()
+      }
     }
 
     this.spawnDots(step)
@@ -673,6 +722,7 @@ class ArchipelagoScene extends Phaser.Scene {
     this.spawnAccumulator = 0
     this.reportAccumulator = 0
     this.runIndex += 1
+    this.runSerial += 1
     this.rng = new Phaser.Math.RandomDataGenerator([
       String(this.level.seed + this.runIndex * 97),
     ])
@@ -684,21 +734,12 @@ class ArchipelagoScene extends Phaser.Scene {
   }
 
   resetLevel() {
-    this.scene.restart({ level: this.levelIndex, runStars: this.runStars })
+    this.scene.restart({ level: this.levelIndex })
   }
 
   advance() {
-    if (this.overlayKind === 'timeout') {
-      this.scene.restart({ level: this.levelIndex, runStars: this.runStars })
-      return
-    }
-    if (this.overlayKind === 'complete') {
-      this.scene.restart({ level: 0, runStars: 0 })
-      return
-    }
-    if (this.overlayKind === 'clear') {
-      this.scene.restart({ level: this.levelIndex + 1, runStars: this.runStars })
-    }
+    if (this.overlayKind === 'none') return
+    this.callbacks.onAdvance(this.overlayKind)
   }
 
   primaryAction() {
@@ -920,7 +961,7 @@ class ArchipelagoScene extends Phaser.Scene {
     })
     stormLabel.setLetterSpacing(1.2)
     stormBadge.add(stormLabel)
-    stormBadge.setVisible(this.level.stormZone === zone)
+    stormBadge.setVisible(isStormZone(this.level, zone))
     container.add(stormBadge)
 
     return {
@@ -1157,8 +1198,11 @@ class ArchipelagoScene extends Phaser.Scene {
   }
 
   private onDestroy() {
-    this.audio?.close()
+    const audio = this.audio
     this.audio = null
+    if (audio && audio.state !== 'closed') {
+      void audio.close().catch(() => undefined)
+    }
   }
 
   private onPointerDown(pointer: Phaser.Input.Pointer) {
@@ -1551,7 +1595,7 @@ class ArchipelagoScene extends Phaser.Scene {
   private updateStormState(animate: boolean) {
     ZONE_ORDER.forEach((zone) => {
       const island = this.islands[zone]
-      const isStormed = this.stormActive && this.level.stormZone === zone
+      const isStormed = this.stormActive && isStormZone(this.level, zone)
       const target = isStormed ? 1 : 0
       if (animate && !this.reducedMotion) {
         this.tweens.add({ targets: island.grey, alpha: target, duration: 260 })
@@ -1562,7 +1606,7 @@ class ArchipelagoScene extends Phaser.Scene {
       }
       island.label.setColor(isStormed ? '#8b9d99' : CSS.paper)
       island.bonus.setColor(isStormed ? '#8b9d99' : zone === 'mist' ? '#c4d4dc' : CSS.gold)
-      island.stormBadge.setVisible(this.level.stormZone === zone)
+      island.stormBadge.setVisible(isStormZone(this.level, zone))
       if (isStormed) {
         island.stormBadge.setAlpha(1)
       }
@@ -1571,7 +1615,7 @@ class ArchipelagoScene extends Phaser.Scene {
     SERVICE_IDS.forEach((service) => {
       const view = this.buildings[service]
       const zone = this.build[service].zone
-      const onStorm = this.stormActive && zone !== null && zone === this.level.stormZone
+      const onStorm = this.stormActive && zone !== null && isStormZone(this.level, zone)
       const survives = onStorm && this.build[service].replicas > 1
       const dies = onStorm && this.build[service].replicas === 1
       view.downMark.setVisible(dies)
@@ -1640,12 +1684,16 @@ class ArchipelagoScene extends Phaser.Scene {
     linkIds.forEach((link) => {
       if (!this.links[link]) return
       const pair = link === 'edgeApp' ? ['edge', 'app'] as [ServiceId, ServiceId] : ['app', 'data'] as [ServiceId, ServiceId]
-      if (this.build[pair[0]].zone === null || this.build[pair[1]].zone === null) return
+      const fromSlot = this.build[pair[0]]
+      const toSlot = this.build[pair[1]]
+      if (fromSlot.zone === null || toSlot.zone === null) return
+      const fromZone = fromSlot.zone
+      const toZone = toSlot.zone
       const from = this.servicePosition(pair[0])
       const to = this.servicePosition(pair[1])
-      const down = this.stormActive && this.level.stormZone !== null
-        ? (this.build[pair[0]].zone === this.level.stormZone && this.build[pair[0]].replicas === 1) ||
-          (this.build[pair[1]].zone === this.level.stormZone && this.build[pair[1]].replicas === 1)
+      const down = this.stormActive
+        ? (isStormZone(this.level, fromZone) && this.build[pair[0]].replicas === 1) ||
+          (isStormZone(this.level, toZone) && this.build[pair[1]].replicas === 1)
         : false
       const isWeak = !down && weak !== null && (weak === pair[0] || weak === pair[1])
       const points = curvePoints(from, to, link === 'edgeApp' ? 24 : -20)
@@ -1680,15 +1728,17 @@ class ArchipelagoScene extends Phaser.Scene {
 
   private updatePressure(time: number) {
     let weak: ServiceId | null = null
+    const stormZones = stormZonesOf(this.level)
     if (canRun(this.build, this.links)) {
       const capacity = pathCapacity(
         this.build,
         this.links,
-        this.level.stormZone,
+        stormZones,
         this.stormActive,
       )
-      if (capacity < this.level.traffic) {
-        weak = weakestTier(this.build, this.level.stormZone, this.stormActive)
+      const demand = this.level.traffic * (this.surgeActive ? surgeOf(this.level) : 1)
+      if (capacity < demand) {
+        weak = weakestTier(this.build, stormZones, this.stormActive)
       }
     }
     const changed = weak !== this.pressureService
@@ -1748,17 +1798,19 @@ class ArchipelagoScene extends Phaser.Scene {
   private decideAt(dot: Dot, service: ServiceId): boolean {
     if (this.phase !== 'running' || dot.state !== 'flow') return false
     if (!canRun(this.build, this.links)) return false
-    const capacities = capacitiesFor(this.build, this.level.stormZone, this.stormActive)
+    const stormZones = stormZonesOf(this.level)
+    const capacities = capacitiesFor(this.build, stormZones, this.stormActive)
     const capacity = Math.min(capacities.edge, capacities.app, capacities.data)
-    if (capacity >= this.level.traffic) return true
-    const weak = weakestTier(this.build, this.level.stormZone, this.stormActive)
+    const demand = this.level.traffic * (this.surgeActive ? surgeOf(this.level) : 1)
+    if (capacity >= demand) return true
+    const weak = weakestTier(this.build, stormZones, this.stormActive)
     if (weak !== service) return true
 
     if (capacities[service] === 0) {
       this.dropDot(dot, service)
       return false
     }
-    if (this.rng.frac() < capacity / this.level.traffic) return true
+    if (this.rng.frac() < capacity / demand) return true
     this.queueDot(dot, service)
     return false
   }
@@ -1908,14 +1960,30 @@ class ArchipelagoScene extends Phaser.Scene {
     })
   }
 
-  private triggerStorm() {
-    if (!this.level.stormZone) return
-    this.stormActive = true
-    this.updateStormState(true)
-    const island = this.islands[this.level.stormZone]
+  private triggerLatePhase() {
+    const stormZones = stormZonesOf(this.level)
+    const surge = surgeOf(this.level)
+    const newStorm = stormZones.length > 0 && !this.stormActive
+    const newSurge = surge > 1 && !this.surgeActive
+    if (!newStorm && !newSurge) return
+
+    if (newStorm) {
+      this.stormActive = true
+      this.updateStormState(true)
+      stormZones.forEach((zone) => this.islands[zone].stormCloud.setAlpha(1))
+    }
+    if (newSurge) this.surgeActive = true
+
     if (!this.reducedMotion) {
-      this.cameras.main.shake(180, 0.006)
-      const flash = this.add.rectangle(360, 300, WIDTH, HEIGHT, 0xe6f1ee, 0.16)
+      this.cameras.main.shake(newStorm ? 180 : 90, newStorm ? 0.006 : 0.002)
+      const flash = this.add.rectangle(
+        360,
+        300,
+        WIDTH,
+        HEIGHT,
+        newStorm ? 0xe6f1ee : 0x8fd0c2,
+        newStorm ? 0.16 : 0.08,
+      )
       flash.setDepth(16)
       this.fxLayer.add(flash)
       this.tweens.add({
@@ -1925,20 +1993,31 @@ class ArchipelagoScene extends Phaser.Scene {
         onComplete: () => flash.destroy(),
       })
     }
-    island.stormCloud.setAlpha(1)
-    this.setNotice('STORM', 'bad')
-    this.playStorm()
+
+    const parts: string[] = []
+    if (newStorm) {
+      parts.push(`STORM ${stormZones.map((zone) => ZONE_BY_ID[zone].letter).join('+')}`)
+    }
+    if (newSurge) parts.push(`SURGE ×${surge}`)
+    this.setNotice(parts.join(' · '), newStorm ? 'bad' : 'warn')
+    if (newStorm) this.playStorm()
+    if (newSurge) {
+      this.time.delayedCall(newStorm ? 160 : 0, () => this.playSurge())
+    }
+    this.updateHud()
     this.updatePressure(this.time.now)
     this.redrawLinks()
     this.report()
   }
 
   private resetStormVisuals() {
-    if (!this.stormActive && !this.level.stormZone) return
+    if (!this.stormActive && !this.surgeActive) return
     this.stormActive = false
+    this.surgeActive = false
     this.updateStormState(true)
     this.stormResetEvent?.remove(false)
     this.stormResetEvent = undefined
+    this.updateHud()
     this.updatePressure(this.time.now)
     this.redrawLinks()
   }
@@ -1951,20 +2030,16 @@ class ArchipelagoScene extends Phaser.Scene {
     this.pressureService = null
 
     if (result.passed) {
-      this.runStars += result.stars
-      const final = this.levelIndex >= LEVELS.length - 1
+      const final = isBossLevel(this.level) || this.levelIndex >= LEVELS.length - 1
       this.phase = final ? 'complete' : 'resolved'
       this.overlayKind = final ? 'complete' : 'clear'
-      this.setNotice(
-        final ? `${this.runStars}/9 ★` : `${result.stars} ★`,
-        'good',
-      )
+      this.setNotice(`${result.stars} ★`, 'good')
       this.playClear()
       this.showOverlay(this.overlayKind, result)
     } else {
       this.phase = 'playing'
       this.overlayKind = 'none'
-      this.setNotice(result.sla < this.level.slaTarget ? 'SLA ✕' : '✕', result.sla < this.level.slaTarget ? 'bad' : 'warn')
+      this.setNotice(result.reason, 'bad')
       this.playFail()
       if (!this.reducedMotion) this.cameras.main.shake(150, 0.003)
       this.stormResetEvent = this.time.delayedCall(1300, () => this.resetStormVisuals())
@@ -2024,7 +2099,7 @@ class ArchipelagoScene extends Phaser.Scene {
     const eyebrow = this.label(
       360,
       198,
-      kind === 'timeout' ? 'FAIL' : kind === 'complete' ? 'ALL' : 'RUN',
+      kind === 'timeout' ? 'FAIL' : kind === 'complete' ? 'BOSS' : 'RUN',
       9,
       clear ? CSS.gold : CSS.coral,
       { family: MONO, origin: [0.5, 0] },
@@ -2063,7 +2138,7 @@ class ArchipelagoScene extends Phaser.Scene {
         const total = this.label(
           360,
           346,
-          `${this.runStars}/9 STARS`,
+          `LEVEL ${this.level.id} / ${LEVELS.length} CLEAR`,
           10,
           CSS.muted,
           { family: MONO, origin: [0.5, 0] },
@@ -2093,7 +2168,7 @@ class ArchipelagoScene extends Phaser.Scene {
     const hint = this.label(
       360,
       380,
-      kind === 'timeout' ? '↻' : kind === 'complete' ? '↻' : '▶',
+      kind === 'timeout' ? '↻' : kind === 'complete' ? '◎' : '▶',
       10,
       clear ? CSS.gold : CSS.coral,
       { family: MONO, origin: [0.5, 0] },
@@ -2143,16 +2218,32 @@ class ArchipelagoScene extends Phaser.Scene {
   }
 
   private updateHud() {
-    this.levelText.setText(`LEVEL 0${this.levelIndex + 1} / 0${LEVELS.length}`)
+    const chapter = chapterAt(this.level.chapter)
+    this.levelText.setText(
+      `LEVEL ${String(this.level.id).padStart(2, '0')} / ${LEVELS.length} · ${chapter.title}`,
+    )
     this.titleText.setText(this.level.title.toUpperCase())
-    if (this.level.stormZone === null) {
+    const stormZones = stormZonesOf(this.level)
+    const surge = surgeOf(this.level)
+    if (stormZones.length === 0 && surge <= 1) {
       this.stormText.setText('CALM')
       this.stormText.setColor(CSS.teal)
-    } else if (this.stormActive) {
-      this.stormText.setText(`${ZONE_BY_ID[this.level.stormZone].letter} ↓`)
+    } else if (this.stormActive && stormZones.length > 0) {
+      this.stormText.setText(
+        `${stormZones.map((zone) => ZONE_BY_ID[zone].letter).join('+')} ↓${
+          surge > 1 ? ` · ×${surge}` : ''
+        }`,
+      )
       this.stormText.setColor(CSS.coral)
+    } else if (stormZones.length > 0) {
+      const letters = stormZones.map((zone) => ZONE_BY_ID[zone].letter).join('+')
+      this.stormText.setText(surge > 1 ? `${letters} · ×${surge}` : `STORM ${letters}`)
+      this.stormText.setColor(CSS.amber)
+    } else if (surge > 1) {
+      this.stormText.setText(`SURGE ×${surge}`)
+      this.stormText.setColor(this.surgeActive ? CSS.gold : CSS.amber)
     } else {
-      this.stormText.setText(`STORM ${ZONE_BY_ID[this.level.stormZone].letter}`)
+      this.stormText.setText('STORM')
       this.stormText.setColor(CSS.amber)
     }
     this.updateStatusPill()
@@ -2211,8 +2302,10 @@ class ArchipelagoScene extends Phaser.Scene {
   }
 
   private report() {
+    const stormZones = stormZonesOf(this.level)
+    const demand = this.level.traffic * (this.surgeActive ? surgeOf(this.level) : 1)
     const liveSla = this.phase === 'running'
-      ? Math.min(1, pathCapacity(this.build, this.links, this.level.stormZone, this.stormActive) / this.level.traffic)
+      ? Math.min(1, pathCapacity(this.build, this.links, stormZones, this.stormActive) / demand)
       : this.lastResult?.sla ?? 0
     this.callbacks.onStats({
       levelIndex: this.levelIndex,
@@ -2230,14 +2323,15 @@ class ArchipelagoScene extends Phaser.Scene {
       targetSla: this.level.slaTarget,
       liveSla,
       result: this.lastResult,
-      runStars: this.runStars,
+      attempt: this.runSerial,
       overlay: this.overlayKind,
       notice: this.noticeText,
       noticeTone: this.noticeTone,
       noticeKey: this.noticeKey,
       canRun: canRun(this.build, this.links),
-      stormZone: this.level.stormZone,
+      stormZones,
       stormActive: this.stormActive,
+      surgeActive: this.surgeActive,
     })
   }
 
@@ -2298,7 +2392,7 @@ class ArchipelagoScene extends Phaser.Scene {
     ZONE_ORDER.forEach((zone) => {
       const island = this.islands[zone]
       if (!island.stormBadge.visible) return
-      if (this.stormActive && this.level.stormZone === zone) {
+      if (this.stormActive && isStormZone(this.level, zone)) {
         island.stormBadge.setAlpha(1)
       } else {
         island.stormBadge.setAlpha(glow)
@@ -2321,13 +2415,14 @@ class ArchipelagoScene extends Phaser.Scene {
   private paintWater(seconds: number) {
     const g = this.waterGfx
     g.clear()
-    const drift = this.reducedMotion ? 0 : seconds * 13
+    const drift = this.reducedMotion ? 0 : seconds * (this.surgeActive ? 28 : 13)
+    const tint = this.surgeActive ? C.gold : C.teal
     for (let row = 0; row < 9; row += 1) {
       const y = 114 + row * 38
       for (let column = 0; column < 6; column += 1) {
         const x = ((column * 148 + row * 53 + drift) % 760) - 24
         const width = 26 + ((row * 7 + column * 3) % 20)
-        g.lineStyle(1, C.teal, 0.035 + (row % 3) * 0.012)
+        g.lineStyle(1, tint, (this.surgeActive ? 0.06 : 0.035) + (row % 3) * 0.012)
         g.lineBetween(x, y, x + width, y)
       }
     }
@@ -2408,8 +2503,10 @@ class ArchipelagoScene extends Phaser.Scene {
   private ensureAudio(): AudioContext | null {
     if (this.muted) return null
     try {
-      if (!this.audio) this.audio = new AudioContext()
-      if (this.audio.state === 'suspended') void this.audio.resume()
+      if (!this.audio || this.audio.state === 'closed') this.audio = new AudioContext()
+      if (this.audio.state === 'suspended') {
+        void this.audio.resume().catch(() => undefined)
+      }
       return this.audio
     } catch {
       return null
@@ -2472,6 +2569,11 @@ class ArchipelagoScene extends Phaser.Scene {
     this.time.delayedCall(110, () => this.tone(72, 0.35, 'sine', 0.022, 40))
   }
 
+  private playSurge() {
+    this.tone(240, 0.3, 'triangle', 0.024, 520)
+    this.time.delayedCall(80, () => this.tone(360, 0.24, 'sine', 0.02, 600))
+  }
+
   private playClear() {
     const notes = [523, 659, 784, 1046]
     notes.forEach((note, index) => {
@@ -2495,27 +2597,425 @@ type GameApi = {
   toggleLink: (link: LinkId) => void
   run: () => void
   reset: () => void
-  advance: () => void
   setMuted: (muted: boolean) => void
+}
+
+type IconName =
+  | 'back'
+  | 'map'
+  | 'retry'
+  | 'next'
+  | 'sound'
+  | 'mute'
+  | 'export'
+  | 'merge'
+  | 'replace'
+  | 'reset'
+  | 'star'
+  | 'lock'
+  | 'surge'
+  | 'storm'
+  | 'double'
+
+const TWIST_ICON: Record<TwistId, IconName> = {
+  calm: 'surge',
+  surge: 'surge',
+  storm: 'storm',
+  double: 'double',
+}
+
+const TWIST_LABEL: Record<TwistId, string> = {
+  calm: 'calm water',
+  surge: 'surge',
+  storm: 'storm',
+  double: 'twin storm',
+}
+
+const ROMAN: Record<ChapterId, string> = { 1: 'Ⅰ', 2: 'Ⅱ', 3: 'Ⅲ' }
+
+type MapNotice = { kind: 'ok' | 'error' | 'info'; text: string }
+
+function Icon({ name, filled = false }: { name: IconName; filled?: boolean }) {
+  const stroke = {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.8,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  }
+  const paths: Record<IconName, ReactNode> = {
+    back: <path d="M15 4l-8 8 8 8" {...stroke} />,
+    map: (
+      <g {...stroke}>
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      </g>
+    ),
+    retry: (
+      <g {...stroke}>
+        <path d="M4 12a8 8 0 1 0 2.4-5.7" />
+        <path d="M4 4v4.5h4.5" />
+      </g>
+    ),
+    next: <path d="M8 4l12 8-12 8z" fill="currentColor" />,
+    sound: (
+      <g {...stroke}>
+        <path d="M4 9h4l5-4v14l-5-4H4z" />
+        <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+      </g>
+    ),
+    mute: (
+      <g {...stroke}>
+        <path d="M4 9h4l5-4v14l-5-4H4z" />
+        <path d="M16 9l5 6M21 9l-5 6" />
+      </g>
+    ),
+    export: (
+      <g {...stroke}>
+        <path d="M12 3v12M7 10l5 5 5-5M4 21h16" />
+      </g>
+    ),
+    merge: (
+      <g {...stroke}>
+        <path d="M12 21V9M7 14l5-5 5 5M4 4h16" />
+      </g>
+    ),
+    replace: (
+      <g {...stroke}>
+        <path d="M20 7H8M8 7l3-3M8 7l3 3M4 17h12M16 17l-3-3M16 17l-3 3" />
+      </g>
+    ),
+    reset: (
+      <g {...stroke}>
+        <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13" />
+      </g>
+    ),
+    star: (
+      <path
+        d="M12 3.2l2.7 5.5 6.1.9-4.4 4.3 1 6L12 17l-5.4 2.9 1-6-4.4-4.3 6.1-.9z"
+        fill={filled ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    ),
+    lock: (
+      <g {...stroke}>
+        <rect x="5" y="10" width="14" height="10" rx="2" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+      </g>
+    ),
+    surge: (
+      <g {...stroke}>
+        <path d="M3 15c2.4-4 4.8-4 7.2 0s4.8 4 7.2 0" />
+        <path d="M3 19c2.4-4 4.8-4 7.2 0s4.8 4 7.2 0" />
+        <path d="M17 9V3M14 6l3-3 3 3" />
+      </g>
+    ),
+    storm: (
+      <g {...stroke}>
+        <path d="M6 14a4 4 0 0 1 .6-8 5 5 0 0 1 9.4 1.2A3.6 3.6 0 0 1 18 14H6z" />
+        <path d="M13 14l-2 4h3l-2 4" />
+      </g>
+    ),
+    double: (
+      <g {...stroke}>
+        <path d="M2 11a3 3 0 0 1 .5-6 4 4 0 0 1 7.4 1A3 3 0 0 1 11 11H2z" />
+        <path d="M12 18a3 3 0 0 1 .5-6 4 4 0 0 1 7.4 1A3 3 0 0 1 21 18h-9z" />
+        <path d="M6 11l-1 3M16 18l-1 3" />
+      </g>
+    ),
+  }
+
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      {paths[name]}
+    </svg>
+  )
+}
+
+function StarRow({ stars, small = false }: { stars: number; small?: boolean }) {
+  return (
+    <span className={small ? 'arc-stars is-small' : 'arc-stars'} aria-hidden="true">
+      {[1, 2, 3].map((value) => (
+        <Icon key={value} name="star" filled={value <= stars} />
+      ))}
+    </span>
+  )
+}
+
+function MapNode({
+  level,
+  progress,
+  current,
+  onPlay,
+}: {
+  level: LevelDef
+  progress: ArchProgress
+  current: boolean
+  onPlay: () => void
+}) {
+  const view = getArchLevelView(progress, level.id)
+  const boss = isBossLevel(level)
+  const twist = twistOf(level)
+  const twistLabel = `${TWIST_LABEL[twist]}${
+    boss && surgeOf(level) > 1 ? ' and a surge' : ''
+  }`
+  const description = `Level ${level.id}${boss ? ', boss' : ''}, ${
+    twistLabel
+  }. ${
+    view.unlocked
+      ? view.completed
+        ? `${view.stars} of 3 stars, best SLA ${formatPercent(view.bestSla / 1000)}`
+        : 'unlocked'
+      : 'locked'
+  }.`
+
+  return (
+    <button
+      type="button"
+      className={`arc-node ${view.completed ? 'is-done' : ''} ${
+        !view.unlocked ? 'is-locked' : ''
+      } ${current ? 'is-current' : ''} ${boss ? 'is-boss' : ''}`}
+      onClick={onPlay}
+      disabled={!view.unlocked}
+      aria-current={current ? 'step' : undefined}
+    >
+      <span className="arc-node-id">{String(level.id).padStart(2, '0')}</span>
+      {view.unlocked ? (
+        <>
+          <StarRow stars={view.stars} small />
+          <span className="arc-node-sla">
+            {view.completed ? formatPercent(view.bestSla / 1000) : '·'}
+          </span>
+        </>
+      ) : (
+        <span className="arc-node-lock">
+          <Icon name="lock" />
+        </span>
+      )}
+      {boss && (
+        <span className="arc-node-boss" aria-hidden="true">
+          ✦
+        </span>
+      )}
+      {current && <span className="arc-current" aria-hidden="true" />}
+      <span className="visually-hidden">{description}</span>
+    </button>
+  )
+}
+
+function ArchipelagoMap({
+  progress,
+  onPlay,
+  onExport,
+  onImport,
+  onReset,
+  resetArmed,
+  notice,
+  muted,
+  onToggleMute,
+}: {
+  progress: ArchProgress
+  onPlay: (levelId: number) => void
+  onExport: () => void
+  onImport: (mode: 'merge' | 'replace') => void
+  onReset: () => void
+  resetArmed: boolean
+  notice: MapNotice | null
+  muted: boolean
+  onToggleMute: () => void
+}) {
+  const nextLevel = getArchNextLevel(progress)
+  const totalStars = getArchTotalStars(progress)
+  const completed = getArchCompletedCount(progress)
+
+  return (
+    <main className="arc-shell">
+      <header className="arc-head">
+        <div className="arc-brand">
+          <a href="#/" className="arc-back" aria-label="Back to SkillForge">
+            <Icon name="back" />
+          </a>
+          <div className="arc-wordmark">
+            <b>ARCHIPELAGO</b>
+            <span>12 levels · 3 chapters</span>
+          </div>
+        </div>
+        <div className="arc-head-actions">
+          <span
+            className="arc-stat"
+            aria-label={`${totalStars} of ${ARCH_MAX_STARS} stars`}
+          >
+            <Icon name="star" filled />
+            <b>
+              {totalStars}/{ARCH_MAX_STARS}
+            </b>
+          </span>
+          <button
+            type="button"
+            className="arc-icon-btn"
+            onClick={onToggleMute}
+            aria-pressed={muted}
+            aria-label={muted ? 'Sound off' : 'Sound on'}
+          >
+            <Icon name={muted ? 'mute' : 'sound'} />
+          </button>
+        </div>
+      </header>
+
+      <section className="arc-map" aria-label="Archipelago campaign map">
+        <div className="arc-map-bar">
+          <div className="arc-map-tools" role="group" aria-label="Progress">
+            <button
+              type="button"
+              className="arc-icon-btn"
+              onClick={onExport}
+              aria-label="Export progress"
+            >
+              <Icon name="export" />
+            </button>
+            <button
+              type="button"
+              className="arc-icon-btn"
+              onClick={() => onImport('merge')}
+              aria-label="Import and merge progress"
+            >
+              <Icon name="merge" />
+            </button>
+            <button
+              type="button"
+              className="arc-icon-btn"
+              onClick={() => onImport('replace')}
+              aria-label="Import and replace progress"
+            >
+              <Icon name="replace" />
+            </button>
+            <button
+              type="button"
+              className={`arc-icon-btn ${resetArmed ? 'is-armed' : ''}`}
+              onClick={onReset}
+              aria-label={resetArmed ? 'Confirm progress reset' : 'Reset progress'}
+            >
+              <Icon name="reset" />
+            </button>
+          </div>
+          <span
+            className="arc-map-best"
+            aria-label={`${completed} of ${ARCH_TOTAL_LEVELS} levels completed`}
+          >
+            ✓ {completed}/{ARCH_TOTAL_LEVELS}
+          </span>
+        </div>
+
+        {notice && (
+          <p className={`arc-notice is-${notice.kind}`} role="status">
+            {notice.text}
+          </p>
+        )}
+
+        {CHAPTERS.map((chapter) => {
+          const levels = LEVELS.filter((entry) => entry.chapter === chapter.id)
+          return (
+            <section
+              className="arc-chapter"
+              key={chapter.id}
+              aria-label={`Chapter ${chapter.id}: ${chapter.tagline}`}
+            >
+              <div className="arc-chapter-head">
+                <span className="arc-chapter-num" aria-hidden="true">
+                  {ROMAN[chapter.id]}
+                </span>
+                <span
+                  className={`arc-twist twist-${chapter.twist}`}
+                  aria-hidden="true"
+                >
+                  <Icon name={TWIST_ICON[chapter.twist]} />
+                </span>
+                <span className="arc-chapter-title">{chapter.title}</span>
+                <span
+                  className="arc-chapter-stars"
+                  aria-label={`${getArchChapterStars(progress, chapter.id)} of 12 stars`}
+                >
+                  <Icon name="star" filled />
+                  <b>{getArchChapterStars(progress, chapter.id)}/12</b>
+                </span>
+              </div>
+              <div className="arc-nodes">
+                {levels.map((entry) => (
+                  <MapNode
+                    key={entry.id}
+                    level={entry}
+                    progress={progress}
+                    current={entry.id === nextLevel}
+                    onPlay={() => onPlay(entry.id)}
+                  />
+                ))}
+              </div>
+            </section>
+          )
+        })}
+
+        <p className="visually-hidden">
+          Place three services, add replicas, connect the chain, then run traffic.
+          Chapter one adds a late surge. Chapter two adds one storm island. Chapter
+          three hits two islands at once.
+        </p>
+      </section>
+    </main>
+  )
 }
 
 export default function ArchipelagoGame() {
   const host = useRef<HTMLDivElement>(null)
   const apiRef = useRef<GameApi | null>(null)
   const mutedRef = useRef(false)
-  const [stats, setStats] = useState<ArcadeStats>(INITIAL_STATS)
+  const recordedRef = useRef<string | null>(null)
+  const advanceRef = useRef<(kind: OverlayKind) => void>(() => {})
+  const mergeInputRef = useRef<HTMLInputElement>(null)
+  const replaceInputRef = useRef<HTMLInputElement>(null)
+  const importModeRef = useRef<'merge' | 'replace'>('merge')
+
+  const [progress, setProgress] = useState<ArchProgress>(() => loadArchProgress())
+  const [screen, setScreen] = useState<'map' | 'run'>('map')
+  const [levelIndex, setLevelIndex] = useState(0)
+  const [round, setRound] = useState(0)
+  const [stats, setStats] = useState<ArcadeStats>(() => initialStats(0))
   const [muted, setMuted] = useState(false)
+  const [resetArmed, setResetArmed] = useState(false)
+  const [notice, setNotice] = useState<MapNotice | null>(null)
+
+  const level = LEVELS[levelIndex] ?? LEVELS[0]
+  const chapter = chapterAt(level.chapter)
+  const twist = twistOf(level)
+  const boss = isBossLevel(level)
+  const totalStars = getArchTotalStars(progress)
 
   useEffect(() => {
-    if (!host.current) return
+    if (!resetArmed) return
+    const timer = window.setTimeout(() => setResetArmed(false), 4000)
+    return () => window.clearTimeout(timer)
+  }, [resetArmed])
+
+  useEffect(() => {
+    if (!notice) return
+    const timer = window.setTimeout(() => setNotice(null), 5000)
+    return () => window.clearTimeout(timer)
+  }, [notice])
+
+  useEffect(() => {
+    if (screen !== 'run' || !host.current) return
     let cancelled = false
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const scene = new ArchipelagoScene({
       onStats: (next) => {
         if (!cancelled) setStats(next)
       },
+      onAdvance: (kind) => advanceRef.current(kind),
       reducedMotion,
-    })
+    }, levelIndex)
     scene.setMuted(mutedRef.current)
     apiRef.current = {
       selectService: (service) => scene.selectService(service),
@@ -2524,7 +3024,6 @@ export default function ArchipelagoGame() {
       toggleLink: (link) => scene.toggleLink(link),
       run: () => scene.runTraffic(),
       reset: () => scene.resetLevel(),
-      advance: () => scene.advance(),
       setMuted: (value) => scene.setMuted(value),
     }
     const game = new Phaser.Game({
@@ -2543,9 +3042,187 @@ export default function ArchipelagoGame() {
       game.destroy(true)
       apiRef.current = null
     }
-  }, [])
+  }, [screen, levelIndex, round])
 
-  const level = LEVELS[stats.levelIndex]
+  useEffect(() => {
+    if (screen !== 'run' || !stats.result || stats.attempt <= 0) return
+    const key = `${stats.levelIndex}:${stats.attempt}`
+    if (recordedRef.current === key) return
+    recordedRef.current = key
+    const result = stats.result
+    const levelId = stats.levelIndex + 1
+    const slaPermille = Math.max(0, Math.min(1000, Math.round(result.sla * 1000)))
+    setProgress((current) => {
+      const next = recordArchResult(current, levelId, result.stars, slaPermille)
+      saveArchProgress(next)
+      return next
+    })
+  }, [screen, stats.result, stats.attempt, stats.levelIndex])
+
+  function recordPendingResult() {
+    const result = stats.result
+    if (!result || stats.attempt <= 0) return
+    const key = `${stats.levelIndex}:${stats.attempt}`
+    if (recordedRef.current === key) return
+    recordedRef.current = key
+    const slaPermille = Math.max(0, Math.min(1000, Math.round(result.sla * 1000)))
+    const next = recordArchResult(
+      progress,
+      stats.levelIndex + 1,
+      result.stars,
+      slaPermille,
+    )
+    saveArchProgress(next)
+    setProgress(next)
+  }
+
+  function startLevel(index: number) {
+    recordPendingResult()
+    const safe = Math.max(0, Math.min(LEVELS.length - 1, index))
+    recordedRef.current = null
+    setLevelIndex(safe)
+    setStats(initialStats(safe))
+    setRound((value) => value + 1)
+    setScreen('run')
+    setNotice(null)
+    setResetArmed(false)
+  }
+
+  function retryLevel() {
+    recordPendingResult()
+    recordedRef.current = null
+    setStats(initialStats(levelIndex))
+    setRound((value) => value + 1)
+  }
+
+  function exitToMap() {
+    recordPendingResult()
+    setScreen('map')
+    setResetArmed(false)
+  }
+
+  function handleAdvance(kind: OverlayKind) {
+    if (kind === 'timeout') {
+      retryLevel()
+      return
+    }
+    if (kind === 'complete') {
+      exitToMap()
+      return
+    }
+    if (kind === 'clear') {
+      if (levelIndex >= LEVELS.length - 1) exitToMap()
+      else startLevel(levelIndex + 1)
+    }
+  }
+
+  useEffect(() => {
+    advanceRef.current = handleAdvance
+  })
+
+  function toggleMute() {
+    const next = !mutedRef.current
+    mutedRef.current = next
+    setMuted(next)
+    apiRef.current?.setMuted(next)
+  }
+
+  function exportProgress() {
+    downloadArchProgress(progress)
+    setNotice({ kind: 'ok', text: 'Export ready.' })
+  }
+
+  function chooseImport(mode: 'merge' | 'replace') {
+    importModeRef.current = mode
+    const input = mode === 'merge' ? mergeInputRef.current : replaceInputRef.current
+    input?.click()
+  }
+
+  async function importFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      const text = await file.text()
+      const incoming = parseArchProgress(text)
+      const next =
+        importModeRef.current === 'merge'
+          ? mergeArchProgress(progress, incoming)
+          : incoming
+      saveArchProgress(next)
+      setProgress(next)
+      setNotice({ kind: 'ok', text: 'Progress imported.' })
+    } catch (error) {
+      setNotice({
+        kind: 'error',
+        text: error instanceof Error ? error.message : 'The file could not be read.',
+      })
+    }
+  }
+
+  function resetProgress() {
+    if (!resetArmed) {
+      setResetArmed(true)
+      setNotice({ kind: 'info', text: 'Press reset again to confirm.' })
+      return
+    }
+    const next = resetArchProgress()
+    setProgress(next)
+    recordedRef.current = null
+    setResetArmed(false)
+    setNotice({ kind: 'ok', text: 'Progress reset.' })
+  }
+
+  function primaryAction() {
+    if (stats.overlay === 'timeout') {
+      retryLevel()
+      return
+    }
+    if (stats.overlay === 'complete') {
+      exitToMap()
+      return
+    }
+    if (stats.overlay === 'clear') {
+      if (levelIndex >= LEVELS.length - 1) exitToMap()
+      else startLevel(levelIndex + 1)
+      return
+    }
+    if (stats.phase === 'running') return
+    apiRef.current?.run()
+  }
+
+  if (screen === 'map') {
+    return (
+      <>
+        <ArchipelagoMap
+          progress={progress}
+          onPlay={(levelId) => startLevel(levelId - 1)}
+          onExport={exportProgress}
+          onImport={chooseImport}
+          onReset={resetProgress}
+          resetArmed={resetArmed}
+          notice={notice}
+          muted={muted}
+          onToggleMute={toggleMute}
+        />
+        <input
+          ref={mergeInputRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(event) => void importFile(event)}
+        />
+        <input
+          ref={replaceInputRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(event) => void importFile(event)}
+        />
+      </>
+    )
+  }
+
   const locked = stats.phase !== 'playing'
   const selectedSlot = stats.build[stats.selected]
   const levelResult = stats.result
@@ -2561,56 +3238,82 @@ export default function ArchipelagoGame() {
   const slaWarn = levelResult ? levelResult.sla + 1e-9 < stats.targetSla : false
   const overBudget = stats.cost > stats.budget
   const lowTime = stats.timeLeftMs <= 10_000
+  const primaryGlyph =
+    stats.overlay === 'clear'
+      ? '→'
+      : stats.overlay === 'complete'
+        ? '◎'
+        : stats.overlay === 'timeout'
+          ? '↻'
+          : stats.phase === 'running'
+            ? '…'
+            : '▶'
   const primaryLabel =
     stats.overlay === 'clear'
-      ? 'Next island'
+      ? 'Next level'
       : stats.overlay === 'complete'
-        ? 'Run again'
+        ? 'Back to campaign map'
         : stats.overlay === 'timeout'
           ? 'Retry level'
           : stats.phase === 'running'
-            ? 'Running…'
+            ? 'Running'
             : 'Run traffic'
-  const primaryDisabled = stats.phase === 'running' || (stats.phase === 'playing' && !stats.canRun)
-  const primaryNext = stats.overlay !== 'none' || stats.phase === 'resolved' || stats.phase === 'failed' || stats.phase === 'complete'
-
-  function toggleMute() {
-    const next = !mutedRef.current
-    mutedRef.current = next
-    setMuted(next)
-    apiRef.current?.setMuted(next)
-  }
+  const primaryDisabled =
+    stats.phase === 'running' ||
+    (stats.overlay === 'none' && stats.phase === 'playing' && !stats.canRun)
+  const primaryNext =
+    stats.overlay !== 'none' || stats.phase === 'resolved' || stats.phase === 'complete'
 
   return (
     <main className="arc-shell">
       <header className="arc-head">
         <div className="arc-brand">
-          <a href="#/" className="arc-back" aria-label="Back to SkillForge">
-            ←
-          </a>
+          <button
+            type="button"
+            className="arc-back"
+            onClick={exitToMap}
+            aria-label="Back to campaign map"
+          >
+            <Icon name="map" />
+          </button>
           <div className="arc-wordmark">
             <b>ARCHIPELAGO</b>
-            <span>3 · 60s</span>
+            <span>
+              {chapter.title} · {TWIST_LABEL[twist]}
+            </span>
           </div>
         </div>
-        <div className="arc-levelmarks">
-          <span>
-            {stats.levelIndex + 1} / {LEVELS.length} · {stats.runStars}★
+        <div className="arc-head-actions">
+          <span className="arc-run-meta" aria-label={`Level ${level.id} of ${ARCH_TOTAL_LEVELS}`}>
+            <b>{String(level.id).padStart(2, '0')}</b>
+            <span>/{ARCH_TOTAL_LEVELS}</span>
           </span>
-          <div className="arc-pips" aria-hidden="true">
-            {LEVELS.map((entry, index) => (
-              <i
-                key={entry.id}
-                className={
-                  index < stats.levelIndex
-                    ? 'is-past'
-                    : index === stats.levelIndex
-                      ? 'is-now'
-                      : ''
-                }
-              />
-            ))}
-          </div>
+          <span className={`arc-twist twist-${twist}`} aria-hidden="true">
+            <Icon name={TWIST_ICON[twist]} />
+          </span>
+          {boss && (
+            <span className="arc-boss-mark" aria-label="Boss">
+              ✦
+            </span>
+          )}
+          <span
+            className="arc-stat"
+            aria-label={`${totalStars} of ${ARCH_MAX_STARS} stars`}
+          >
+            <Icon name="star" filled />
+            <b>
+              {totalStars}/{ARCH_MAX_STARS}
+            </b>
+          </span>
+          <button
+            type="button"
+            className="arc-icon-btn"
+            onClick={toggleMute}
+            aria-pressed={muted}
+            aria-label={muted ? 'Sound off' : 'Sound on'}
+          >
+            <Icon name={muted ? 'mute' : 'sound'} />
+          </button>
         </div>
       </header>
 
@@ -2631,12 +3334,17 @@ export default function ArchipelagoGame() {
           <div className={`arc-meter ${lowTime ? 'is-low' : ''}`}>
             <span>TIME</span>
             <b>{formatClock(stats.timeLeftMs)}</b>
-            <small>{stats.levelIndex + 1}/{LEVELS.length}</small>
+            <small>
+              {level.id}/{ARCH_TOTAL_LEVELS}
+            </small>
           </div>
         </div>
 
         <div className="arc-play">
           <div className="arc-stage-wrap">
+            <h1 className="visually-hidden">
+              Archipelago level {level.id}, {level.title}
+            </h1>
             <div
               className="arc-stage"
               ref={host}
@@ -2666,164 +3374,187 @@ export default function ArchipelagoGame() {
 
           <div className="arc-console">
             <div className="arc-run-row">
-          <button
-            type="button"
-            className={`arc-run ${primaryNext ? 'is-next' : ''}`}
-            onClick={() => {
-              if (primaryNext) apiRef.current?.advance()
-              else apiRef.current?.run()
-            }}
-            disabled={primaryDisabled}
-            aria-label={primaryLabel}
-          >
-            {stats.overlay === 'clear' || stats.overlay === 'complete'
-              ? '→'
-              : stats.overlay === 'timeout'
-                ? '↻'
-                : stats.phase === 'running'
-                  ? '…'
-                  : '▶'}
-          </button>
-          <button
-            type="button"
-            className="arc-tool"
-            onClick={() => apiRef.current?.reset()}
-            disabled={stats.overlay === 'clear' || stats.overlay === 'complete'}
-            aria-label="Reset"
-          >
-            ↻
-          </button>
-          <button
-            type="button"
-            className="arc-tool"
-            onClick={toggleMute}
-            aria-pressed={!muted}
-            aria-label={muted ? 'Sound off' : 'Sound on'}
-          >
-            {muted ? '🔇' : '🔊'}
-          </button>
-        </div>
-
-        <div className="arc-build" aria-label="Build controls">
-          <div className="arc-build-row">
-            <span className="arc-build-label">Service</span>
-            <div className="arc-services" role="group" aria-label="Choose service">
-              {SERVICES.map((service, index) => {
-                const slot = stats.build[service.id]
-                return (
-                  <button
-                    key={service.id}
-                    type="button"
-                    className={`arc-service ${
-                      stats.selected === service.id ? 'is-selected' : ''
-                    } ${slot.zone !== null ? 'is-placed' : ''}`}
-                    onClick={() => apiRef.current?.selectService(service.id)}
-                    disabled={locked}
-                    aria-pressed={stats.selected === service.id}
-                    aria-label={`${service.name}, ${slot.zone ? `on ${ZONE_BY_ID[slot.zone].name}` : 'not placed'}, ${slot.replicas} replicas. Key ${index + 1}`}
-                  >
-                    <span className={`arc-glyph is-${service.id}`} aria-hidden="true">
-                      <span>{service.label.slice(0, 1)}</span>
-                    </span>
-                    <span className="arc-service-copy">
-                      <b>{service.label}</b>
-                    </span>
-                    <span className="arc-service-zone" aria-hidden="true">
-                      {slot.zone === null ? '—' : ZONE_BY_ID[slot.zone].letter}
-                    </span>
-                  </button>
-                )
-              })}
+              <button
+                type="button"
+                className={`arc-run ${primaryNext ? 'is-next' : ''}`}
+                onClick={primaryAction}
+                disabled={primaryDisabled}
+                aria-label={primaryLabel}
+              >
+                {primaryGlyph}
+              </button>
+              <button
+                type="button"
+                className="arc-tool"
+                onClick={() => {
+                  recordPendingResult()
+                  apiRef.current?.reset()
+                }}
+                disabled={stats.overlay === 'clear' || stats.overlay === 'complete'}
+                aria-label="Reset level"
+              >
+                ↻
+              </button>
+              <button
+                type="button"
+                className="arc-tool"
+                onClick={toggleMute}
+                aria-pressed={muted}
+                aria-label={muted ? 'Sound off' : 'Sound on'}
+              >
+                {muted ? '🔇' : '🔊'}
+              </button>
             </div>
-          </div>
 
-          <div className="arc-build-row">
-            <span className="arc-build-label">Island</span>
-            <div className="arc-islands" role="group" aria-label="Place selected service">
-              {ZONES.map((zone) => (
-                <button
-                  key={zone.id}
-                  type="button"
-                  className={`arc-island ${
-                    stats.stormZone === zone.id ? 'is-storm' : ''
-                  }`}
-                  onClick={() => apiRef.current?.placeSelected(zone.id)}
-                  disabled={locked}
-                  aria-pressed={selectedSlot.zone === zone.id}
-                  aria-label={`${zone.name}, ${SERVICE_BY_ID[zone.bonus].name} site bonus 25 percent${stats.stormZone === zone.id ? ', storm forecast' : ''}. Place ${SERVICE_BY_ID[stats.selected].label} here.`}
+            <div className="arc-build" aria-label="Build controls">
+              <div className="arc-build-row">
+                <span className="arc-build-label">Service</span>
+                <div className="arc-services" role="group" aria-label="Choose service">
+                  {SERVICES.map((service, index) => {
+                    const slot = stats.build[service.id]
+                    return (
+                      <button
+                        key={service.id}
+                        type="button"
+                        className={`arc-service ${
+                          stats.selected === service.id ? 'is-selected' : ''
+                        } ${slot.zone !== null ? 'is-placed' : ''}`}
+                        onClick={() => apiRef.current?.selectService(service.id)}
+                        disabled={locked}
+                        aria-pressed={stats.selected === service.id}
+                      >
+                        <span className={`arc-glyph is-${service.id}`} aria-hidden="true">
+                          <span>{service.label.slice(0, 1)}</span>
+                        </span>
+                        <span className="arc-service-copy">
+                          <b>{service.label}</b>
+                        </span>
+                        <span className="arc-service-zone" aria-hidden="true">
+                          {slot.zone === null ? '—' : ZONE_BY_ID[slot.zone].letter}
+                        </span>
+                        <span className="visually-hidden">
+                          {`${service.name}. ${
+                            slot.zone
+                              ? `On ${ZONE_BY_ID[slot.zone].name}.`
+                              : 'Not placed.'
+                          } ${slot.replicas} replicas. Key ${index + 1}.`}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="arc-build-row">
+                <span className="arc-build-label">Island</span>
+                <div className="arc-islands" role="group" aria-label="Place selected service">
+                  {ZONES.map((zone) => {
+                    const storm = stats.stormZones.includes(zone.id)
+                    return (
+                      <button
+                        key={zone.id}
+                        type="button"
+                        className={`arc-island ${storm ? 'is-storm' : ''}`}
+                        onClick={() => apiRef.current?.placeSelected(zone.id)}
+                        disabled={locked}
+                        aria-pressed={selectedSlot.zone === zone.id}
+                      >
+                        <b>
+                          <em>{zone.letter}</em>
+                        </b>
+                        <small>
+                          {SERVICE_BY_ID[zone.bonus].label} +25%
+                          {storm ? ' ⚠' : ''}
+                        </small>
+                        <span className="visually-hidden">
+                          {`${zone.name}. ${
+                            SERVICE_BY_ID[zone.bonus].name
+                          } site bonus 25 percent${storm ? ', storm forecast' : ''}. Place ${
+                            SERVICE_BY_ID[stats.selected].label
+                          } here.`}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="arc-build-row">
+                <span className="arc-build-label">Replicas</span>
+                <div
+                  className="arc-replicas"
+                  role="group"
+                  aria-label="Replicas for selected service"
                 >
-                  <b>
-                    <em>{zone.letter}</em>
-                  </b>
-                  <small>
-                    {SERVICE_BY_ID[zone.bonus].label} +25%
-                    {stats.stormZone === zone.id ? ' ⚠' : ''}
-                  </small>
-                </button>
-              ))}
+                  <button
+                    type="button"
+                    onClick={() => apiRef.current?.nudgeReplicas(-1)}
+                    disabled={locked || selectedSlot.replicas <= MIN_REPLICAS}
+                    aria-label={`Remove a replica from ${SERVICE_BY_ID[stats.selected].name}`}
+                  >
+                    −
+                  </button>
+                  <span aria-live="polite">
+                    <b>×{selectedSlot.replicas}</b>
+                    <small>{SERVICE_BY_ID[stats.selected].label}</small>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => apiRef.current?.nudgeReplicas(1)}
+                    disabled={locked || selectedSlot.replicas >= MAX_REPLICAS}
+                    aria-label={`Add a replica to ${SERVICE_BY_ID[stats.selected].name}`}
+                  >
+                    +
+                  </button>
+                </div>
+                <div className="arc-links" role="group" aria-label="Service links">
+                  <button
+                    type="button"
+                    className="arc-link"
+                    aria-pressed={stats.links.edgeApp}
+                    disabled={
+                      locked ||
+                      stats.build.edge.zone === null ||
+                      stats.build.app.zone === null
+                    }
+                    onClick={() => apiRef.current?.toggleLink('edgeApp')}
+                    aria-label="L→C, LINK to CORE"
+                  >
+                    L→C
+                  </button>
+                  <button
+                    type="button"
+                    className="arc-link"
+                    aria-pressed={stats.links.appData}
+                    disabled={
+                      locked ||
+                      stats.build.app.zone === null ||
+                      stats.build.data.zone === null
+                    }
+                    onClick={() => apiRef.current?.toggleLink('appData')}
+                    aria-label="C→D, CORE to DATA"
+                  >
+                    C→D
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div className="arc-build-row">
-            <span className="arc-build-label">Replicas</span>
-            <div className="arc-replicas" role="group" aria-label="Replicas for selected service">
-              <button
-                type="button"
-                onClick={() => apiRef.current?.nudgeReplicas(-1)}
-                disabled={locked || selectedSlot.replicas <= MIN_REPLICAS}
-                aria-label={`Remove a replica from ${SERVICE_BY_ID[stats.selected].name}`}
-              >
-                −
-              </button>
-              <span aria-live="polite">
-                <b>×{selectedSlot.replicas}</b>
-                <small>{SERVICE_BY_ID[stats.selected].label}</small>
-              </span>
-              <button
-                type="button"
-                onClick={() => apiRef.current?.nudgeReplicas(1)}
-                disabled={locked || selectedSlot.replicas >= MAX_REPLICAS}
-                aria-label={`Add a replica to ${SERVICE_BY_ID[stats.selected].name}`}
-              >
-                +
-              </button>
-            </div>
-            <div className="arc-links" role="group" aria-label="Service links">
-              <button
-                type="button"
-                className="arc-link"
-                aria-pressed={stats.links.edgeApp}
-                disabled={locked || stats.build.edge.zone === null || stats.build.app.zone === null}
-                onClick={() => apiRef.current?.toggleLink('edgeApp')}
-                aria-label="LINK → CORE"
-              >
-                L→C
-              </button>
-              <button
-                type="button"
-                className="arc-link"
-                aria-pressed={stats.links.appData}
-                disabled={locked || stats.build.app.zone === null || stats.build.data.zone === null}
-                onClick={() => apiRef.current?.toggleLink('appData')}
-                aria-label="CORE → DATA"
-              >
-                C→D
-              </button>
-            </div>
-          </div>
-        </div>
+            <p className="arc-keys visually-hidden">
+              Drag to build · 1–3 pick · A/B/C place · +/− replicas · L connect · Space
+              run · R reset
+            </p>
 
-        <p className="arc-keys visually-hidden">
-          Drag to build · 1–3 pick · A/B/C place · +/− replicas · L connect · Space run · R reset
-        </p>
-
-        <p id="archipelago-help" className="visually-hidden">
-          {level.brief} Drag a service card onto an island. Drag a placed service onto another
-          service to connect LINK, CORE and DATA. Use the service and island buttons below,
-          plus the replica and link controls, for keyboard play. Press Space to run traffic.
-          A storm removes one replica from its island; two or more replicas keep the service
-          alive. Goal: hold the SLA target without exceeding the budget.
-        </p>
+            <p id="archipelago-help" className="visually-hidden">
+              {level.brief} Drag a service card onto an island. Drag a placed service
+              onto another service to connect LINK, CORE and DATA. Use the service and
+              island buttons below, plus the replica and link controls, for keyboard
+              play. Press Space to run traffic. Chapter one adds a late surge: traffic
+              rises after three seconds. Chapter two greys one island and removes one
+              replica there. Chapter three greys two islands at once. Two or more
+              replicas keep a service alive. Goal: hold the SLA target without
+              exceeding the budget.
+            </p>
           </div>
         </div>
       </section>

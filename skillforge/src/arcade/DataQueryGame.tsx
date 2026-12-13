@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { ChangeEvent, ReactNode } from 'react'
 import Phaser from 'phaser'
 import {
+  CHAPTERS,
   LEVELS,
+  MAX_STARS,
+  TOTAL_LEVELS,
+  chapterTwist,
   clearJoinKey,
   emptyPipeline,
   evaluateQuery,
   findFilter,
   findKey,
   findTable,
+  isBossLevel,
   nextSlot,
   placeCard as placePipelineCard,
   removeFilter as removePipelineFilter,
@@ -23,14 +29,30 @@ import type {
   EvidenceRow,
   Pipeline,
   QueryLevel,
+  QueryTwist,
   QueryVerdict,
   SlotView,
 } from './data-query-model'
+import {
+  applyDqImport,
+  downloadDqProgress,
+  getDqChapterStars,
+  getDqCompletedCount,
+  getDqLevelView,
+  getDqNextLevel,
+  getDqTotalBestScore,
+  getDqTotalStars,
+  loadDqProgress,
+  parseDqProgress,
+  recordDqResult,
+  resetDqProgress,
+  saveDqProgress,
+} from './data-query-progress'
+import type { DqProgress } from './data-query-progress'
 import './data-query.css'
 
 const MONO = "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace"
 const SANS = "'IBM Plex Sans', 'Segoe UI', Arial, sans-serif"
-const BEST_KEY = 'skillforge.data-query.v1'
 
 const COLORS = {
   bg: 0x0b141a,
@@ -108,44 +130,57 @@ function ellipsis(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text
 }
 
+function twistGlyph(twist: QueryTwist): string {
+  if (twist === 'fanout') return '×2'
+  if (twist === 'coldkey') return '∅'
+  return '⛓'
+}
+
 function buildLayout(portrait: boolean, maxJoins: number, maxFilters: number): Layout {
   if (portrait) {
-    const stackTop = 168
-    const stackBottom = 484
-    const joinGap = 92
-    const joinSpan = maxJoins > 0 ? (maxJoins - 1) * joinGap + 76 : 0
-    const filterSpan = maxFilters > 0 ? (maxFilters - 1) * 56 + 48 : 0
-    const middleGap = maxJoins > 0 && maxFilters > 0 ? 18 : 0
+    const stackTop = 136
+    const stackBottom = 420
+    const compactJoin = maxJoins >= 3
+    const compactFilter = maxFilters >= 3
+    const joinHeight = compactJoin ? 48 : compactFilter ? 62 : 72
+    const keyHeight = compactJoin ? 38 : compactFilter ? 46 : 54
+    const joinGap = compactJoin ? 54 : compactFilter ? 76 : 88
+    const filterHeight = compactFilter ? 34 : 44
+    const filterGap = compactFilter ? 40 : 52
+    const joinSpan = maxJoins > 0 ? (maxJoins - 1) * joinGap + joinHeight : 0
+    const filterSpan = maxFilters > 0 ? (maxFilters - 1) * filterGap + filterHeight : 0
+    const middleGap = maxJoins > 0 && maxFilters > 0 ? 8 : 0
     const total = joinSpan + middleGap + filterSpan
-    const start = stackTop + Math.max(0, (stackBottom - stackTop - total) / 2)
+    const slack = Math.max(0, stackBottom - stackTop - total)
+    const start = stackTop + Math.min(16, slack / 4)
     const filterStart = start + joinSpan + middleGap
     return {
       portrait: true,
       width: 400,
-      height: 868,
-      from: { x: 16, y: 86, w: 368, h: 70 },
+      height: 760,
+      from: { x: 16, y: 76, w: 368, h: 56 },
       joinTables: Array.from({ length: maxJoins }, (_, index) => ({
         x: 16,
         y: start + index * joinGap,
         w: 148,
-        h: 76,
+        h: joinHeight,
       })),
       joinKeys: Array.from({ length: maxJoins }, (_, index) => ({
         x: 172,
-        y: start + index * joinGap + 10,
+        y: start + index * joinGap + 8,
         w: 212,
-        h: 56,
+        h: keyHeight,
       })),
       filters: Array.from({ length: maxFilters }, (_, index) => ({
         x: 16,
-        y: filterStart + index * 56,
+        y: filterStart + index * filterGap,
         w: 368,
-        h: 48,
+        h: filterHeight,
       })),
-      tray: { x: 16, y: 494, w: 368, h: 190 },
-      dock: { x: 16, y: 706, w: 368, h: 152 },
-      dockTitle: { x: 16, y: 694 },
-      trayRowH: 22,
+      tray: { x: 16, y: 424, w: 368, h: 168 },
+      dock: { x: 16, y: 610, w: 368, h: 138 },
+      dockTitle: { x: 16, y: 600 },
+      trayRowH: 20,
       maxTrayRows: 5,
       pipeY: 128,
     }
@@ -221,6 +256,7 @@ class DataQueryScene extends Phaser.Scene {
   private levelStars = 0
   private failReason: 'time' | null = null
   private lastSecond = 60
+  private runStartedAt = 0
   private alive = true
   private muted = false
   private audio: AudioContext | null = null
@@ -370,6 +406,7 @@ class DataQueryScene extends Phaser.Scene {
     this.overlay = null
     this.phase = 'running'
     this.attempts += 1
+    this.runStartedAt = performance.now()
     this.verdict = null
     this.pendingRows = null
     this.landed.clear()
@@ -437,7 +474,9 @@ class DataQueryScene extends Phaser.Scene {
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
         return
       }
-      if ((event.key === 'Enter' || event.key === ' ') && tag === 'BUTTON') return
+      if ((event.key === 'Enter' || event.key === ' ') && (tag === 'BUTTON' || tag === 'SUMMARY')) {
+        return
+      }
     }
     if (event.repeat) return
 
@@ -508,13 +547,13 @@ class DataQueryScene extends Phaser.Scene {
     g.lineBetween(16, this.portrait ? 62 : 84, width - 16, this.portrait ? 62 : 84)
 
     g.fillStyle(COLORS.panel, 0.5)
-    g.fillRoundedRect(12, this.portrait ? 74 : 94, width - 24, this.portrait ? 616 : 478, 14)
+    g.fillRoundedRect(12, this.portrait ? 72 : 94, width - 24, this.portrait ? height - 84 : 478, 14)
 
     g.lineStyle(2, COLORS.line, 0.55)
     if (this.portrait) {
-      g.lineBetween(width / 2, 156, width / 2, tray.y - 8)
+      g.lineBetween(width / 2, 148, width / 2, tray.y - 8)
       g.fillStyle(COLORS.teal, 0.2)
-      g.fillCircle(width / 2, 156, 3)
+      g.fillCircle(width / 2, 148, 3)
     } else {
       g.lineBetween(from.x + from.w, pipeY, tray.x, pipeY)
       g.lineBetween(from.x + from.w, centerOf(from).y, from.x + from.w, pipeY)
@@ -549,9 +588,7 @@ class DataQueryScene extends Phaser.Scene {
       color: '#728883',
     }
     if (this.portrait) {
-      this.add.text(from.x, 68, 'FROM', labelStyle)
-      this.add.text(from.x, (joinTables[0]?.y ?? 178) - 14, 'JOIN', labelStyle)
-      this.add.text(filters[0]?.x ?? 16, (filters[0]?.y ?? 380) - 14, 'WHERE', labelStyle)
+      this.add.text(from.x, 64, 'FROM', labelStyle)
     } else {
       const labelY = 92
       this.add.text(from.x, labelY, 'FROM', labelStyle)
@@ -566,18 +603,18 @@ class DataQueryScene extends Phaser.Scene {
     this.caseText = this.add.text(
       this.portrait ? 16 : 24,
       this.portrait ? 8 : 12,
-      `${this.level.caseLabel} / 03`,
-      { fontFamily: MONO, fontSize: '11px', color: '#8fa39e' },
+      `${this.level.caseLabel} ${twistGlyph(chapterTwist(this.level.chapter))} / ${TOTAL_LEVELS}`,
+      { fontFamily: MONO, fontSize: '11px', color: '#9fb0ad' },
     )
     this.add.text(
       this.portrait ? 16 : 24,
       this.portrait ? 26 : 34,
-      '▶',
+      this.level.title,
       {
-        fontFamily: SANS,
-        fontSize: this.portrait ? '10px' : '12px',
-        color: '#b9c7c2',
-        wordWrap: { width: this.portrait ? 328 : 610 },
+        fontFamily: MONO,
+        fontSize: this.portrait ? '9px' : '10px',
+        color: '#8fa39e',
+        letterSpacing: 1,
       },
     )
     this.timerText = this.add
@@ -623,7 +660,9 @@ class DataQueryScene extends Phaser.Scene {
     this.timerText.setText(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`)
     this.timerText.setColor(seconds <= 10 ? '#e07a5f' : '#f4efe3')
     this.updateTimerBar()
-    this.caseText.setText(`${this.level.caseLabel} / 03`)
+    this.caseText.setText(
+      `${this.level.caseLabel} ${twistGlyph(chapterTwist(this.level.chapter))} / ${TOTAL_LEVELS}`,
+    )
   }
 
   private updateTimerBar() {
@@ -1519,6 +1558,11 @@ class DataQueryScene extends Phaser.Scene {
 
   private finishRun(verdict: QueryVerdict) {
     if (!this.alive) return
+    if (this.runStartedAt > 0) {
+      const spent = Math.max(0, performance.now() - this.runStartedAt)
+      this.timeLeftMs = Math.max(0, this.timeLeftMs - spent)
+      this.runStartedAt = 0
+    }
     this.verdict = verdict
     this.pendingRows = null
     this.landed.clear()
@@ -1627,10 +1671,10 @@ class DataQueryScene extends Phaser.Scene {
     } else {
       container.add(
         this.add
-          .text(cx, cy + 4, 'FAIL', {
+          .text(cx, cy + 2, kind === 'lost' ? 'The clock ran out.' : this.verdict?.reason ?? 'No rows.', {
             fontFamily: SANS,
             fontSize: portrait ? '11px' : '12px',
-            color: '#d8c3ba',
+            color: '#e6c3b8',
             align: 'center',
             wordWrap: { width: plateW - 64 },
           })
@@ -1638,7 +1682,7 @@ class DataQueryScene extends Phaser.Scene {
       )
       container.add(
         this.add
-          .text(cx, cy + 48, kind === 'lost' ? 'TIME' : '−5s', {
+          .text(cx, cy + 48, kind === 'lost' ? '↻' : '−5s', {
             fontFamily: MONO,
             fontSize: '10px',
             color: '#e07a5f',
@@ -1655,7 +1699,7 @@ class DataQueryScene extends Phaser.Scene {
           kind === 'won'
             ? this.levelIndex < LEVELS.length - 1
               ? '→'
-              : '↻'
+              : '▦'
             : kind === 'failed'
               ? '↻'
               : '↻',
@@ -1803,6 +1847,172 @@ class DataQueryScene extends Phaser.Scene {
 
 /* ---------------------------------------------------------------- React shell */
 
+type IconName =
+  | 'back'
+  | 'map'
+  | 'retry'
+  | 'next'
+  | 'sound'
+  | 'mute'
+  | 'export'
+  | 'merge'
+  | 'replace'
+  | 'reset'
+  | 'star'
+  | 'lock'
+  | 'play'
+  | 'clear'
+  | 'undo'
+  | 'join'
+  | 'filter'
+  | 'fan'
+  | 'cold'
+  | 'chain'
+  | 'keyboard'
+  | 'boss'
+
+function Icon({ name, filled = false }: { name: IconName; filled?: boolean }) {
+  const stroke = {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.8,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  }
+  const paths: Record<IconName, ReactNode> = {
+    back: <path d="M15 4l-8 8 8 8" {...stroke} />,
+    map: (
+      <g {...stroke}>
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      </g>
+    ),
+    retry: (
+      <g {...stroke}>
+        <path d="M4 12a8 8 0 1 0 2.4-5.7" />
+        <path d="M4 4v4.5h4.5" />
+      </g>
+    ),
+    next: <path d="M8 4l12 8-12 8z" fill="currentColor" />,
+    sound: (
+      <g {...stroke}>
+        <path d="M4 9h4l5-4v14l-5-4H4z" />
+        <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+      </g>
+    ),
+    mute: (
+      <g {...stroke}>
+        <path d="M4 9h4l5-4v14l-5-4H4z" />
+        <path d="M16 9l5 6M21 9l-5 6" />
+      </g>
+    ),
+    export: (
+      <g {...stroke}>
+        <path d="M12 3v12M7 10l5 5 5-5M4 21h16" />
+      </g>
+    ),
+    merge: (
+      <g {...stroke}>
+        <path d="M12 21V9M7 14l5-5 5 5M4 4h16" />
+      </g>
+    ),
+    replace: (
+      <g {...stroke}>
+        <path d="M20 7H8M8 7l3-3M8 7l3 3M4 17h12M16 17l-3-3M16 17l-3 3" />
+      </g>
+    ),
+    reset: (
+      <g {...stroke}>
+        <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13" />
+      </g>
+    ),
+    star: (
+      <path
+        d="M12 3.2l2.7 5.5 6.1.9-4.4 4.3 1 6L12 17l-5.4 2.9 1-6-4.4-4.3 6.1-.9z"
+        fill={filled ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    ),
+    lock: (
+      <g {...stroke}>
+        <rect x="5" y="10" width="14" height="10" rx="2" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+      </g>
+    ),
+    play: <path d="M7 4l13 8-13 8z" fill="currentColor" />,
+    clear: (
+      <g {...stroke}>
+        <path d="M5 5l14 14M19 5L5 19" />
+      </g>
+    ),
+    undo: (
+      <g {...stroke}>
+        <path d="M9 7L4 12l5 5" />
+        <path d="M4 12h9a6 6 0 0 1 6 6v1" />
+      </g>
+    ),
+    join: (
+      <g {...stroke}>
+        <rect x="2.5" y="6" width="8" height="12" rx="2" />
+        <rect x="13.5" y="6" width="8" height="12" rx="2" />
+        <path d="M8 12h8" />
+      </g>
+    ),
+    filter: (
+      <g {...stroke}>
+        <path d="M3 5h18l-7 8v6l-4 2v-8z" />
+      </g>
+    ),
+    fan: (
+      <g {...stroke}>
+        <path d="M4 12h5M9 12l6-6h5M9 12l6 6h5" />
+        <circle cx="4" cy="12" r="1.6" fill="currentColor" />
+      </g>
+    ),
+    cold: (
+      <g {...stroke}>
+        <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9" />
+        <circle cx="12" cy="12" r="3.2" />
+      </g>
+    ),
+    chain: (
+      <g {...stroke}>
+        <rect x="2.5" y="8" width="8" height="8" rx="4" transform="rotate(-35 6.5 12)" />
+        <rect x="13.5" y="8" width="8" height="8" rx="4" transform="rotate(-35 17.5 12)" />
+      </g>
+    ),
+    keyboard: (
+      <g {...stroke}>
+        <rect x="2.5" y="6" width="19" height="12" rx="2" />
+        <path d="M6 10h.1M10 10h.1M14 10h.1M18 10h.1M6 14h.1M18 14h.1M9 14h6" />
+      </g>
+    ),
+    boss: <path d="M12 2.5l3 7 7.5.7-5.7 5 1.7 7.3-6.5-3.8-6.5 3.8 1.7-7.3-5.7-5 7.5-.7z" fill="currentColor" />,
+  }
+
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      {paths[name]}
+    </svg>
+  )
+}
+
+const TWIST_ICON: Record<QueryTwist, IconName> = {
+  fanout: 'fan',
+  coldkey: 'cold',
+  chain: 'chain',
+}
+
+const TWIST_LABEL: Record<QueryTwist, string> = {
+  fanout: 'Fan-out',
+  coldkey: 'Cold key',
+  chain: 'Chain',
+}
+
 function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(() => {
     if (typeof window === 'undefined') return false
@@ -1818,66 +2028,273 @@ function useMediaQuery(query: string): boolean {
   return matches
 }
 
-function loadBest(): number[] {
-  const blank = [0, 0, 0]
-  if (typeof window === 'undefined') return blank
-  try {
-    const raw = window.localStorage.getItem(BEST_KEY)
-    if (!raw) return blank
-    const parsed = JSON.parse(raw) as unknown
-    if (!Array.isArray(parsed)) return blank
-    return blank.map((_, index) => {
-      const value = Number(parsed[index] ?? 0)
-      return Number.isFinite(value) ? clamp(Math.round(value), 0, 3) : 0
-    })
-  } catch {
-    return blank
-  }
+function StarRow({ stars, small = false }: { stars: number; small?: boolean }) {
+  return (
+    <span className={small ? 'dq-stars is-small' : 'dq-stars'} aria-hidden="true">
+      {[1, 2, 3].map((value) => (
+        <Icon key={value} name="star" filled={value <= stars} />
+      ))}
+    </span>
+  )
 }
 
-function saveBest(best: number[]) {
-  if (typeof window === 'undefined') return
-  try {
-    window.localStorage.setItem(BEST_KEY, JSON.stringify(best))
-  } catch {
-    // Storage can be unavailable in private mode; the run still works.
-  }
+function MapNode({
+  level,
+  progress,
+  current,
+  onPlay,
+}: {
+  level: QueryLevel
+  progress: DqProgress
+  current: boolean
+  onPlay: () => void
+}) {
+  const view = getDqLevelView(progress, level.id)
+  const boss = isBossLevel(level)
+  const printed = String(level.id).padStart(2, '0')
+  const description = `Case ${level.id}${boss ? ', boss' : ''}. ${
+    view.unlocked
+      ? view.completed
+        ? `${view.stars} of 3 stars, best score ${view.bestScore}`
+        : 'unlocked'
+      : 'locked'
+  }.`
+
+  return (
+    <button
+      type="button"
+      className={`dq-node ${view.completed ? 'is-done' : ''} ${
+        !view.unlocked ? 'is-locked' : ''
+      } ${current ? 'is-current' : ''} ${boss ? 'is-boss' : ''}`}
+      onClick={onPlay}
+      disabled={!view.unlocked}
+      aria-current={current ? 'step' : undefined}
+    >
+      <span className="dq-node-id" aria-hidden="true">
+        {printed}
+      </span>
+      {view.unlocked ? (
+        <>
+          <StarRow stars={view.stars} small />
+          <span className="dq-node-score" aria-hidden="true">
+            {view.completed ? view.bestScore : boss ? '✦' : '·'}
+          </span>
+        </>
+      ) : (
+        <span className="dq-node-lock">
+          <Icon name="lock" />
+        </span>
+      )}
+      {current && <span className="dq-current" aria-hidden="true" />}
+      <span className="visually-hidden">{description}</span>
+    </button>
+  )
+}
+
+function DataQueryMap({
+  progress,
+  onPlay,
+  onExport,
+  onImport,
+  onReset,
+  resetArmed,
+  notice,
+  muted,
+  onToggleMute,
+}: {
+  progress: DqProgress
+  onPlay: (levelId: number) => void
+  onExport: () => void
+  onImport: (mode: 'merge' | 'replace') => void
+  onReset: () => void
+  resetArmed: boolean
+  notice: { kind: 'ok' | 'error' | 'info'; text: string } | null
+  muted: boolean
+  onToggleMute: () => void
+}) {
+  const nextLevel = getDqNextLevel(progress)
+  const completed = getDqCompletedCount(progress)
+  const totalStars = getDqTotalStars(progress)
+  const totalBest = getDqTotalBestScore(progress)
+  const allDone = completed >= TOTAL_LEVELS
+
+  return (
+    <main className="dq-shell">
+      <header className="dq-top">
+        <a href="#/" className="dq-icon-btn" aria-label="Back to SkillForge">
+          <Icon name="back" />
+        </a>
+        <div className="dq-brand">
+          <span className="dq-mark" aria-hidden="true">
+            DQ
+          </span>
+          <span>QUERY BOARD</span>
+        </div>
+        <div className="dq-top-actions">
+          <span className="dq-stat">
+            <Icon name="star" filled />
+            <b aria-hidden="true">
+              {totalStars}/{MAX_STARS}
+            </b>
+            <span className="visually-hidden">
+              {totalStars} of {MAX_STARS} stars
+            </span>
+          </span>
+          <button
+            type="button"
+            className="dq-icon-btn"
+            onClick={onToggleMute}
+            aria-pressed={muted}
+            aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
+          >
+            <Icon name={muted ? 'mute' : 'sound'} />
+          </button>
+        </div>
+      </header>
+
+      <section className="dq-map" aria-label="Data Detective campaign map">
+        <div className="dq-map-bar">
+          <div className="dq-map-tools" role="group" aria-label="Progress files">
+            <button type="button" className="dq-icon-btn" onClick={onExport} aria-label="Export progress">
+              <Icon name="export" />
+            </button>
+            <button
+              type="button"
+              className="dq-icon-btn"
+              onClick={() => onImport('merge')}
+              aria-label="Import progress, merge"
+            >
+              <Icon name="merge" />
+            </button>
+            <button
+              type="button"
+              className="dq-icon-btn"
+              onClick={() => onImport('replace')}
+              aria-label="Import progress, replace"
+            >
+              <Icon name="replace" />
+            </button>
+            <button
+              type="button"
+              className={`dq-icon-btn ${resetArmed ? 'is-armed' : ''}`}
+              onClick={onReset}
+              aria-label={resetArmed ? 'Confirm progress reset' : 'Reset progress'}
+            >
+              <Icon name="reset" />
+            </button>
+          </div>
+          <span className="dq-map-best">
+            <span aria-hidden="true">∑</span> <b aria-hidden="true">{totalBest}</b>
+            <span className="visually-hidden">Total best score {totalBest}</span>
+          </span>
+        </div>
+
+        {notice && (
+          <p className={`dq-notice is-${notice.kind}`} role="status">
+            {notice.text}
+          </p>
+        )}
+
+        {CHAPTERS.map((chapter) => {
+          const levels = LEVELS.filter((level) => level.chapter === chapter.id)
+          const chapterStars = getDqChapterStars(progress, chapter.id)
+          return (
+            <section
+              className="dq-chapter"
+              key={chapter.id}
+              aria-label={`Chapter ${chapter.id}: ${TWIST_LABEL[chapter.twist]}`}
+            >
+              <div className="dq-chapter-head">
+                <span className="dq-chapter-num" aria-hidden="true">
+                  {chapter.id === 1 ? 'Ⅰ' : chapter.id === 2 ? 'Ⅱ' : 'Ⅲ'}
+                </span>
+                <span className={`dq-twist twist-${chapter.twist}`} aria-hidden="true">
+                  <Icon name={TWIST_ICON[chapter.twist]} />
+                </span>
+                <span className="dq-chapter-name" aria-hidden="true">
+                  {TWIST_LABEL[chapter.twist]}
+                </span>
+                <span className="dq-chapter-stars">
+                  <Icon name="star" filled />
+                  <b aria-hidden="true">{chapterStars}/12</b>
+                  <span className="visually-hidden">{chapterStars} of 12 stars</span>
+                </span>
+              </div>
+              <div className="dq-nodes">
+                {levels.map((level) => (
+                  <MapNode
+                    key={level.id}
+                    level={level}
+                    progress={progress}
+                    current={!allDone && level.id === nextLevel}
+                    onPlay={() => onPlay(level.id)}
+                  />
+                ))}
+              </div>
+            </section>
+          )
+        })}
+
+        <p className="visually-hidden">
+          Keys: drag a card into the glowing slot, or press 1 to 4. Enter runs the query,
+          Backspace undoes, C clears, R restarts. The keyboard console below the board
+          repeats every action as a button.
+        </p>
+      </section>
+    </main>
+  )
 }
 
 export default function DataQueryGame() {
+  const [progress, setProgress] = useState<DqProgress>(() => loadDqProgress())
+  const [screen, setScreen] = useState<'map' | 'run'>('map')
+  const [levelIndex, setLevelIndex] = useState(0)
+  const [round, setRound] = useState(0)
+  const [snapshotState, setSnapshotState] = useState<{ key: string; value: DqSnapshot }>(
+    () => ({ key: '', value: snapshotFor(0) }),
+  )
+  const [muted, setMuted] = useState(false)
+  const [resetArmed, setResetArmed] = useState(false)
+  const [notice, setNotice] = useState<{
+    kind: 'ok' | 'error' | 'info'
+    text: string
+  } | null>(null)
+
   const host = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<DataQueryScene | null>(null)
   const mutedRef = useRef(false)
+  const resolvedRef = useRef('')
   const nextRef = useRef<() => void>(() => {})
   const retryRef = useRef<() => void>(() => {})
+  const mergeInputRef = useRef<HTMLInputElement>(null)
+  const replaceInputRef = useRef<HTMLInputElement>(null)
+  const importModeRef = useRef<'merge' | 'replace'>('merge')
 
-  const [levelIndex, setLevelIndex] = useState(0)
-  const [round, setRound] = useState(0)
-  const [runDone, setRunDone] = useState(false)
-  const runKey = `${levelIndex}:${round}`
-  const [snapshotState, setSnapshotState] = useState<{ key: string; value: DqSnapshot }>(() => ({
-    key: '0:0',
-    value: snapshotFor(0),
-  }))
-  const [muted, setMuted] = useState(false)
-  const [best, setBest] = useState<number[]>(() => loadBest())
   const portrait = useMediaQuery('(max-width: 760px)')
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-
+  const runKey = `${levelIndex}:${round}`
   const level = LEVELS[levelIndex] ?? LEVELS[0]
   const snapshot =
     snapshotState.key === runKey ? snapshotState.value : snapshotFor(levelIndex)
-  const totalStars = best.reduce((sum, value) => sum + value, 0)
+  const totalStars = getDqTotalStars(progress)
   const running = snapshot.phase === 'running'
+  const twist = chapterTwist(level.chapter)
+  const boss = isBossLevel(level)
 
   const handleState = useCallback(
     (next: DqSnapshot) => {
       setSnapshotState({ key: runKey, value: next })
-      if (next.phase === 'won' && next.levelStars > 0) {
-        setBest((current) => {
-          if ((current[next.level] ?? 0) >= next.levelStars) return current
-          const updated = [...current]
-          updated[next.level] = next.levelStars
+      if (next.phase === 'won' && resolvedRef.current !== runKey) {
+        resolvedRef.current = runKey
+        const levelId = next.level + 1
+        setProgress((current) => {
+          const updated = recordDqResult(
+            current,
+            levelId,
+            next.levelStars,
+            next.levelScore,
+          )
+          saveDqProgress(updated)
           return updated
         })
       }
@@ -1885,37 +2302,26 @@ export default function DataQueryGame() {
     [runKey],
   )
 
-  const next = () => {
-    if (levelIndex >= LEVELS.length - 1) {
-      if (runDone) {
-        startOver()
-        return
-      }
-      setRunDone(true)
-      return
-    }
-    setLevelIndex(levelIndex + 1)
-    setRound((value) => value + 1)
-    setRunDone(false)
-  }
-
-  const retryCase = () => {
-    setRunDone(false)
-    setRound((value) => value + 1)
-  }
+  useEffect(() => {
+    if (!resetArmed) return
+    const timer = window.setTimeout(() => setResetArmed(false), 4000)
+    return () => window.clearTimeout(timer)
+  }, [resetArmed])
 
   useEffect(() => {
-    nextRef.current = next
-    retryRef.current = retryCase
-  })
+    if (!notice) return
+    const timer = window.setTimeout(() => setNotice(null), 5000)
+    return () => window.clearTimeout(timer)
+  }, [notice])
 
   useEffect(() => {
+    if (screen !== 'run') return
     const element = host.current
     if (!element) return
     let alive = true
     const scene = new DataQueryScene(levelIndex, portrait, {
-      onState: (nextSnapshot) => {
-        if (alive) handleState(nextSnapshot)
+      onState: (next) => {
+        if (alive) handleState(next)
       },
       onNext: () => nextRef.current(),
       onRetry: () => retryRef.current(),
@@ -1928,7 +2334,7 @@ export default function DataQueryGame() {
       type: Phaser.AUTO,
       parent: element,
       width: portrait ? 400 : 960,
-      height: portrait ? 868 : 680,
+      height: portrait ? 760 : 680,
       backgroundColor: '#0b141a',
       scene,
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
@@ -1942,26 +2348,39 @@ export default function DataQueryGame() {
       sceneRef.current = null
       game.destroy(true)
     }
-  }, [levelIndex, round, portrait, reducedMotion, handleState])
+  }, [screen, levelIndex, round, portrait, reducedMotion, handleState])
+
+  function startLevel(index: number) {
+    const safe = Math.max(0, Math.min(TOTAL_LEVELS - 1, index))
+    const unlocked = getDqLevelView(progress, safe + 1).unlocked
+    if (!unlocked && safe !== levelIndex + 1) return
+    resolvedRef.current = ''
+    setLevelIndex(safe)
+    setRound((value) => value + 1)
+    setScreen('run')
+    setNotice(null)
+  }
+
+  function exitToMap() {
+    setScreen('map')
+    setResetArmed(false)
+  }
+
+  function retryLevel() {
+    resolvedRef.current = ''
+    setRound((value) => value + 1)
+  }
 
   useEffect(() => {
-    saveBest(best)
-  }, [best])
-
-  function chooseLevel(index: number) {
-    if (index === levelIndex || running) return
-    setLevelIndex(index)
-    setRound((value) => value + 1)
-    setRunDone(false)
-    const active = document.activeElement
-    if (active instanceof HTMLElement) active.blur()
-  }
-
-  function startOver() {
-    setLevelIndex(0)
-    setRound((value) => value + 1)
-    setRunDone(false)
-  }
+    nextRef.current = () => {
+      if (levelIndex >= TOTAL_LEVELS - 1) {
+        exitToMap()
+        return
+      }
+      startLevel(levelIndex + 1)
+    }
+    retryRef.current = () => retryLevel()
+  })
 
   function onPrimary() {
     if (snapshot.phase === 'planning') {
@@ -1969,8 +2388,7 @@ export default function DataQueryGame() {
     } else if (snapshot.phase === 'failed') {
       sceneRef.current?.retryQuery()
     } else if (snapshot.phase === 'won') {
-      if (runDone) startOver()
-      else nextRef.current()
+      nextRef.current()
     } else if (snapshot.phase === 'lost') {
       retryRef.current()
     }
@@ -1979,6 +2397,7 @@ export default function DataQueryGame() {
   function onSecondary() {
     if (running) return
     if (snapshot.phase === 'planning') sceneRef.current?.clear()
+    else if (snapshot.phase === 'failed') sceneRef.current?.retryQuery()
     else retryRef.current()
   }
 
@@ -1989,22 +2408,79 @@ export default function DataQueryGame() {
     sceneRef.current?.setMuted(value)
   }
 
-  const primaryLabel =
-    snapshot.phase === 'won'
-      ? runDone
-        ? 'Start over'
-        : levelIndex < LEVELS.length - 1
-          ? 'Next case'
-          : 'Finish run'
-      : snapshot.phase === 'failed'
-        ? 'Retry query'
-        : snapshot.phase === 'lost'
-          ? 'Retry case'
-          : snapshot.phase === 'running'
-            ? 'Running…'
-            : 'Run query'
+  function exportProgress() {
+    downloadDqProgress(progress)
+    setNotice({ kind: 'ok', text: 'Progress exported.' })
+  }
 
-  const secondaryLabel = snapshot.phase === 'planning' ? 'Clear' : 'Restart case'
+  function chooseImport(mode: 'merge' | 'replace') {
+    importModeRef.current = mode
+    const input = mode === 'merge' ? mergeInputRef.current : replaceInputRef.current
+    input?.click()
+  }
+
+  async function importFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      const text = await file.text()
+      const incoming = parseDqProgress(text)
+      const next = applyDqImport(progress, incoming, importModeRef.current)
+      saveDqProgress(next)
+      setProgress(next)
+      setNotice({ kind: 'ok', text: 'Progress imported.' })
+    } catch (error) {
+      setNotice({
+        kind: 'error',
+        text: error instanceof Error ? error.message : 'The file could not be read.',
+      })
+    }
+  }
+
+  function resetProgress() {
+    if (!resetArmed) {
+      setResetArmed(true)
+      setNotice({ kind: 'info', text: 'Press reset again to confirm.' })
+      return
+    }
+    const next = resetDqProgress()
+    setProgress(next)
+    setResetArmed(false)
+    setNotice({ kind: 'ok', text: 'Progress reset.' })
+  }
+
+  if (screen === 'map') {
+    return (
+      <>
+        <DataQueryMap
+          progress={progress}
+          onPlay={(levelId) => startLevel(levelId - 1)}
+          onExport={exportProgress}
+          onImport={chooseImport}
+          onReset={resetProgress}
+          resetArmed={resetArmed}
+          notice={notice}
+          muted={muted}
+          onToggleMute={toggleMute}
+        />
+        <input
+          ref={mergeInputRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(event) => void importFile(event)}
+        />
+        <input
+          ref={replaceInputRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(event) => void importFile(event)}
+        />
+      </>
+    )
+  }
 
   const joins = snapshot.pipeline.joins.map((join) => ({
     step: join,
@@ -2018,148 +2494,205 @@ export default function DataQueryGame() {
 
   const announcement =
     snapshot.phase === 'won'
-      ? `Evidence set. ${snapshot.levelStars} of 3 stars. ${snapshot.verdict?.reason ?? ''}`
+      ? `Case cleared. ${snapshot.levelStars} of 3 stars. ${snapshot.verdict?.reason ?? ''}`
       : snapshot.phase === 'failed'
         ? `Query failed. ${snapshot.verdict?.reason ?? ''} ${snapshot.seconds} seconds left.`
         : snapshot.phase === 'lost'
           ? 'Time out. Retry the case.'
           : snapshot.phase === 'running'
             ? 'Running the query. Rows are moving to the tray.'
-            : `${snapshot.slot.title}. ${snapshot.slot.hint} ${snapshot.slot.cards.length} cards available.`
+            : `Case ${level.id}, ${level.title}. ${snapshot.slot.title}. ${snapshot.slot.hint} ${snapshot.slot.cards.length} cards available.`
 
   const trayRows = snapshot.verdict?.rows ?? []
   const timeWidth = Math.max(0, Math.min(100, (snapshot.seconds / level.seconds) * 100))
+  const primaryIcon: IconName =
+    snapshot.phase === 'won'
+      ? levelIndex >= TOTAL_LEVELS - 1
+        ? 'map'
+        : 'next'
+      : snapshot.phase === 'failed' || snapshot.phase === 'lost'
+        ? 'retry'
+        : 'play'
+  const primaryLabel =
+    snapshot.phase === 'won'
+      ? levelIndex >= TOTAL_LEVELS - 1
+        ? 'Finish campaign'
+        : 'Next case'
+      : snapshot.phase === 'failed'
+        ? 'Retry query'
+        : snapshot.phase === 'lost'
+          ? 'Retry case'
+          : 'Run query'
+  const secondaryLabel =
+    snapshot.phase === 'planning'
+      ? 'Clear pipeline'
+      : snapshot.phase === 'failed'
+        ? 'Retry query'
+        : 'Restart case'
 
   return (
-    <main className="dq-shell">
-      <header className="dq-head">
-        <a href="#/" className="dq-back">
-          ← Data Detective
-        </a>
-
-        <div className="dq-brand">
-          <span className="dq-mark" aria-hidden="true">
-            DQ
+    <main className="dq-shell dq-run">
+      <header className="dq-top">
+        <button
+          type="button"
+          className="dq-icon-btn"
+          onClick={exitToMap}
+          aria-label="Back to campaign map"
+        >
+          <Icon name="map" />
+        </button>
+        <div className="dq-run-meta">
+          <b>{String(levelIndex + 1).padStart(2, '0')}</b>
+          <span>/{TOTAL_LEVELS}</span>
+          <span className={`dq-twist twist-${twist}`} aria-hidden="true">
+            <Icon name={TWIST_ICON[twist]} />
           </span>
-          <span>
-            <b>Query Board</b>
-            <small>3 · 60s</small>
-          </span>
+          {boss && (
+            <span className="dq-boss-mark" aria-hidden="true">
+              ✦
+            </span>
+          )}
         </div>
-
-        <nav className="dq-levels" aria-label="Cases">
-          {LEVELS.map((item, index) => {
-            const stars = best[index] ?? 0
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={index === levelIndex ? 'is-active' : ''}
-                aria-pressed={index === levelIndex}
-                disabled={running}
-                onClick={() => chooseLevel(index)}
-              >
-                <span className="dq-level-number">0{index + 1}</span>
-                <b aria-hidden="true">{'★'.repeat(stars)}</b>
-                <span className="visually-hidden">
-                  Case {index + 1}. {stars > 0 ? `${stars} of 3 stars.` : 'Not cleared.'}
-                </span>
-              </button>
-            )
-          })}
-        </nav>
-
-        <div className="dq-hud">
-          <span className={`dq-timer ${snapshot.seconds <= 10 ? 'is-low' : ''}`} role="timer">
-            {snapshot.seconds}s
+        <div className="dq-top-actions">
+          <span className="dq-stat">
+            <Icon name="star" filled />
+            <b aria-hidden="true">
+              {totalStars}/{MAX_STARS}
+            </b>
+            <span className="visually-hidden">
+              {totalStars} of {MAX_STARS} stars
+            </span>
           </span>
           <button
             type="button"
-            className="dq-sound"
-            aria-pressed={!muted}
-            aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
+            className="dq-icon-btn"
             onClick={toggleMute}
+            aria-pressed={muted}
+            aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
           >
-            <span aria-hidden="true">{muted ? '🔇' : '🔊'}</span>
+            <Icon name={muted ? 'mute' : 'sound'} />
           </button>
         </div>
       </header>
+
+      <section
+        className="dq-stage-wrap"
+        aria-label={`Query board, case ${level.id}: ${level.title}`}
+        aria-describedby="dq-help"
+      >
+        <div className="dq-stage" ref={host} />
+      </section>
+
+      <p className="visually-hidden">{level.goal}</p>
+      <p id="dq-help" className="visually-hidden">
+        Drag a table card from the deck into the JOIN slot, then drag a key card. Add filters
+        to WHERE. Press Run query, or press Enter. Number keys 1 to 4 place the matching deck
+        card. Backspace removes the last step, C clears the pipeline, R restarts the case.
+        After a run, the result tray lists evidence rows; duplicates and hidden columns are
+        announced. {level.hint}
+      </p>
+
+      <section className="dq-runbar" aria-label="Query controls">
+        <div
+          className="dq-run-count"
+          role="group"
+          aria-label={`${snapshot.pipeline.joins.length} of ${level.maxJoins} joins`}
+        >
+          <Icon name="join" />
+          <b>
+            {snapshot.pipeline.joins.length}/{level.maxJoins}
+          </b>
+        </div>
+        <div
+          className="dq-run-count"
+          role="group"
+          aria-label={`${snapshot.pipeline.filters.length} of ${level.maxFilters} filters`}
+        >
+          <Icon name="filter" />
+          <b>
+            {snapshot.pipeline.filters.length}/{level.maxFilters}
+          </b>
+        </div>
+        <span
+          className={`dq-timer ${snapshot.seconds <= 10 ? 'is-low' : ''}`}
+          role="timer"
+          aria-label={`${snapshot.seconds} seconds left`}
+        >
+          {snapshot.seconds}s
+        </span>
+        <div className="dq-run-actions">
+          <button
+            type="button"
+            className="dq-icon-btn is-primary"
+            onClick={onPrimary}
+            disabled={running}
+            aria-label={primaryLabel}
+            aria-describedby="dq-help"
+          >
+            <Icon name={primaryIcon} />
+          </button>
+          <button
+            type="button"
+            className="dq-icon-btn"
+            onClick={onSecondary}
+            disabled={running}
+            aria-label={secondaryLabel}
+          >
+            <Icon name={snapshot.phase === 'planning' ? 'clear' : 'retry'} />
+          </button>
+        </div>
+      </section>
 
       <div className="dq-timebar" aria-hidden="true">
         <span className={snapshot.seconds <= 10 ? 'is-low' : ''} style={{ width: `${timeWidth}%` }} />
       </div>
 
-      <section className="dq-stage-wrap">
-        <div className="dq-stage" ref={host} />
-      </section>
-
-      <p className="visually-hidden">{level.goal}</p>
-
-      <p id="dq-help" className="visually-hidden">
-        Drag a table card from the deck into the JOIN slot, then drag a key card. Add filters
-        to WHERE. Press Run query, or press Enter. Number keys 1 to 4 place the matching deck
-        card. Backspace removes the last step, C clears the pipeline, R resets the query. After
-        a run, the result tray lists evidence rows; duplicates and hidden columns are announced.
-      </p>
-
-      <section className="dq-console" aria-label="Query controls">
-        <div className="dq-copy">
-          <span className="dq-eyebrow">
-            {level.caseLabel} · J {snapshot.pipeline.joins.length}/{level.maxJoins} · W{' '}
-            {snapshot.pipeline.filters.length}/{level.maxFilters}
+      {(snapshot.phase === 'won' || snapshot.phase === 'failed' || snapshot.phase === 'lost') && (
+        <div className="dq-result">
+          <span className="dq-result-glyph" aria-hidden="true">
+            {snapshot.phase === 'won' ? '✓' : '✕'}
           </span>
-          <p
-            className={`dq-prompt visually-hidden ${
-              snapshot.phase === 'failed' || snapshot.phase === 'lost' ? 'is-bad' : ''
-            } ${snapshot.phase === 'won' ? 'is-good' : ''}`}
-            aria-live="off"
-          >
-            {snapshot.phase === 'won'
-              ? snapshot.verdict?.reason
-              : snapshot.phase === 'failed' || snapshot.phase === 'lost'
-                ? snapshot.verdict?.reason ?? 'The clock ran out.'
-                : snapshot.phase === 'running'
-                  ? 'Rows are moving through the pipeline…'
-                  : `${snapshot.slot.title} — ${snapshot.slot.hint}`}
-          </p>
-        </div>
-
-        <div className="dq-actions">
+          {snapshot.phase === 'won' && (
+            <>
+              <StarRow stars={snapshot.levelStars} />
+              <span className="dq-result-score">{snapshot.levelScore}</span>
+            </>
+          )}
+          <span className="dq-result-spacer" />
           <button
             type="button"
-            className="dq-primary"
-            onClick={onPrimary}
-            disabled={running}
-            aria-describedby="dq-help"
-            aria-label={primaryLabel}
+            className="dq-icon-btn"
+            onClick={retryLevel}
+            aria-label="Restart case"
           >
-            {snapshot.phase === 'won'
-              ? runDone
-                ? '↻'
-                : levelIndex < LEVELS.length - 1
-                  ? '→'
-                  : '★'
-              : snapshot.phase === 'failed' || snapshot.phase === 'lost'
-                ? '↻'
-                : snapshot.phase === 'running'
-                  ? '…'
-                  : '▶'}
+            <Icon name="retry" />
           </button>
+          {snapshot.phase === 'won' && (
+            <button
+              type="button"
+              className="dq-icon-btn is-primary"
+              onClick={onPrimary}
+              aria-label={primaryLabel}
+            >
+              <Icon name={primaryIcon} />
+            </button>
+          )}
           <button
             type="button"
-            className="dq-secondary"
-            onClick={onSecondary}
-            disabled={running}
-            aria-label={secondaryLabel}
+            className="dq-icon-btn"
+            onClick={exitToMap}
+            aria-label="Back to campaign map"
           >
-            {snapshot.phase === 'planning' ? '⌫' : '↺'}
+            <Icon name="map" />
           </button>
         </div>
-      </section>
+      )}
 
       <details className="dq-keyboard">
         <summary>
-          <span aria-hidden="true">⌨</span>
+          <span aria-hidden="true">
+            <Icon name="keyboard" />
+          </span>
           <span className="visually-hidden">Keyboard console</span>
         </summary>
         <div className="dq-keyboard-body">
@@ -2170,7 +2703,9 @@ export default function DataQueryGame() {
             {joins.map((entry, index) => (
               <span className="dq-chip" key={`join-${index}-${entry.step.table}`}>
                 <b>JOIN</b> {entry.table?.label ?? entry.step.table}
-                <small>{entry.key ? `${entry.key.left} = ${entry.key.right}` : '!'}</small>
+                <small>
+                  {entry.key ? `${entry.key.left} = ${entry.key.right}` : '!'}
+                </small>
                 <button
                   type="button"
                   aria-label={`Remove join ${entry.table?.label ?? entry.step.table}`}
@@ -2182,7 +2717,7 @@ export default function DataQueryGame() {
             ))}
             {filters.map((filter) => (
               <span className="dq-chip" key={`filter-${filter.id}`}>
-                <b>WHERE</b> {filter.table}.{filter.column} = {filter.value}
+                <b>WHERE</b> {filter.table}.{filter.column} {filter.op} {filter.value}
                 <button
                   type="button"
                   aria-label={`Remove filter ${filter.column} ${filter.value}`}
@@ -2210,33 +2745,37 @@ export default function DataQueryGame() {
                 </span>
               </button>
             ))}
-            {snapshot.slot.stage === 'ready' && (
-              <span className="dq-ready">✓</span>
-            )}
+            {snapshot.slot.stage === 'ready' && <span className="dq-ready">✓</span>}
           </div>
 
           <div className="dq-key-actions">
-            <button type="button" disabled={snapshot.phase !== 'planning'} onClick={() => sceneRef.current?.undo()} aria-label="Undo step">
-              ↶
+            <button
+              type="button"
+              disabled={snapshot.phase !== 'planning'}
+              onClick={() => sceneRef.current?.undo()}
+              aria-label="Undo step"
+            >
+              <Icon name="undo" />
             </button>
-            <button type="button" disabled={snapshot.phase !== 'planning'} onClick={() => sceneRef.current?.clear()} aria-label="Clear pipeline">
-              ⌫
+            <button
+              type="button"
+              disabled={snapshot.phase !== 'planning'}
+              onClick={() => sceneRef.current?.clear()}
+              aria-label="Clear pipeline"
+            >
+              <Icon name="clear" />
             </button>
-            <button type="button" disabled={snapshot.phase !== 'planning'} onClick={() => sceneRef.current?.run()} aria-label="Run query">
-              ▶
+            <button
+              type="button"
+              disabled={snapshot.phase !== 'planning'}
+              onClick={() => sceneRef.current?.run()}
+              aria-label="Run query"
+            >
+              <Icon name="play" />
             </button>
           </div>
         </div>
       </details>
-
-      {runDone && (
-        <section className="dq-final" role="status" aria-label={`Run complete. ${totalStars} of 9 stars.`}>
-          <span aria-hidden="true">★</span>
-          <p>
-            <b>{totalStars}/9</b>
-          </p>
-        </section>
-      )}
 
       <p className="visually-hidden" aria-live="polite">
         {announcement}

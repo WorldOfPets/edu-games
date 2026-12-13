@@ -1,0 +1,8 @@
+vitest run: 39 test files passed, 782 tests passed (2026-12-13).
+
+archipelago-arcade.test.ts: 21 tests
+archipelago-progress.test.ts: 13 tests
+
+Covered: 12 levels / 3 chapters / boss, chapter twists, every level's
+three-star solution, storm and double-storm capacity, surge failure reason,
+budget failure, BOM import, validation, merge, replace, localStorage.

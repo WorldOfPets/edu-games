@@ -1,9 +1,14 @@
 /**
- * Archipelago — pure rules for the Phaser prototype.
+ * Archipelago — pure rules for the Phaser arcade.
  *
  * One gateway (LINK), one application tier (CORE) and one database (DATA)
  * live on three islands. Replicas add capacity and survive a zone failure.
  * The scene owns animation; this module owns cost, capacity and SLA.
+ *
+ * Twelve levels form three chapters, one twist each:
+ *   1 CURRENTS  — a late surge raises traffic for the last two seconds.
+ *   2 TYPHOON   — one island loses a replica when the storm lands.
+ *   3 BLACK TIDE— two islands lose a replica at once; the boss adds the surge.
  */
 
 export const LEVEL_SECONDS = 60
@@ -17,6 +22,8 @@ export type ZoneId = 'basalt' | 'coral' | 'mist'
 export type ServiceId = 'edge' | 'app' | 'data'
 export type LinkId = 'edgeApp' | 'appData'
 export type MissingPart = 'place' | 'link' | null
+export type ChapterId = 1 | 2 | 3
+export type TwistId = 'calm' | 'surge' | 'storm' | 'double'
 
 export type ZoneDef = {
   id: ZoneId
@@ -54,6 +61,7 @@ export type LinkDef = {
 
 export type LevelDef = {
   id: number
+  chapter: ChapterId
   title: string
   subtitle: string
   traffic: number
@@ -61,9 +69,22 @@ export type LevelDef = {
   budget: number
   twoStarCost: number
   threeStarCost: number
+  /** First island hit by the storm, if any. */
   stormZone: ZoneId | null
+  /** Second island hit at the same time. Only chapter three uses it. */
+  secondStormZone: ZoneId | null
+  /** Traffic multiplier after STORM_START. 1 means no surge. */
+  surge: number
+  boss: boolean
   seed: number
   brief: string
+}
+
+export type ChapterDef = {
+  id: ChapterId
+  title: string
+  twist: Exclude<TwistId, 'calm'>
+  tagline: string
 }
 
 export type RunResult = {
@@ -72,7 +93,10 @@ export type RunResult = {
   cost: number
   budget: number
   traffic: number
+  surge: number
+  lateTraffic: number
   capacityCalm: number
+  /** Capacity during the late phase: storm and/or surge. */
   capacityStorm: number
   queueAt: ServiceId | null
   downAt: ServiceId | null
@@ -113,46 +137,85 @@ export const LINK_DEFS: readonly LinkDef[] = [
   { id: 'appData', from: 'app', to: 'data', label: 'CORE → DATA' },
 ]
 
-export const LEVELS: readonly LevelDef[] = [
+export const CHAPTERS: readonly ChapterDef[] = [
   {
     id: 1,
-    title: 'Still Water',
-    subtitle: 'Find the high ground',
-    traffic: 76,
-    slaTarget: 0.96,
-    budget: 460,
-    twoStarCost: 340,
-    threeStarCost: 260,
-    stormZone: null,
-    seed: 1041,
-    brief: 'Place LINK, CORE and DATA. Hold 96% within $460.',
+    title: 'CURRENTS',
+    twist: 'surge',
+    tagline: 'Traffic rises late',
   },
   {
     id: 2,
-    title: 'Typhoon',
-    subtitle: 'One island goes dark',
-    traffic: 92,
-    slaTarget: 0.97,
-    budget: 450,
-    twoStarCost: 410,
-    threeStarCost: 380,
-    stormZone: 'basalt',
-    seed: 2210,
-    brief: 'A storm will grey BASALT. Keep 97% within $450.',
+    title: 'TYPHOON',
+    twist: 'storm',
+    tagline: 'One island goes dark',
   },
   {
     id: 3,
-    title: 'Black Tide',
-    subtitle: 'The edge is hit',
-    traffic: 152,
-    slaTarget: 0.985,
-    budget: 600,
-    twoStarCost: 560,
-    threeStarCost: 520,
-    stormZone: 'mist',
-    seed: 3341,
-    brief: 'Traffic spikes. MIST will fail. Hold 98.5% within $600.',
+    title: 'BLACK TIDE',
+    twist: 'double',
+    tagline: 'Two islands go dark',
   },
+]
+
+const level = (
+  id: number,
+  chapter: ChapterId,
+  title: string,
+  subtitle: string,
+  traffic: number,
+  slaTarget: number,
+  budget: number,
+  twoStarCost: number,
+  threeStarCost: number,
+  stormZone: ZoneId | null,
+  secondStormZone: ZoneId | null,
+  surge: number,
+  seed: number,
+  brief: string,
+): LevelDef => ({
+  id,
+  chapter,
+  title,
+  subtitle,
+  traffic,
+  slaTarget,
+  budget,
+  twoStarCost,
+  threeStarCost,
+  stormZone,
+  secondStormZone,
+  surge,
+  boss: id === 12,
+  seed,
+  brief,
+})
+
+export const LEVELS: readonly LevelDef[] = [
+  level(1, 1, 'STILL WATER', 'Find the high ground', 76, 0.96, 460, 340, 260, null, null, 1, 1041,
+    'Place LINK, CORE and DATA on their bonus islands. Hold 96% within $460.'),
+  level(2, 1, 'RIP', 'Current picks up late', 88, 0.9, 470, 410, 350, null, null, 1.1, 2210,
+    'A surge lifts traffic late. Reinforce LINK. Hold 90% within $470.'),
+  level(3, 1, 'CROSSWIND', 'The surge bites harder', 98, 0.92, 520, 450, 380, null, null, 1.2, 3341,
+    'Surge hits harder. Two DATA replicas keep the chain fed. Hold 92%.'),
+  level(4, 1, 'HIGH TIDE', 'Ride the whole current', 120, 0.95, 610, 520, 460, null, null, 1.15, 4451,
+    'Full current. Two replicas per tier. Hold 95% within $610.'),
+  level(5, 2, 'TYPHOON', 'One island goes dark', 96, 0.95, 500, 420, 350, 'basalt', null, 1, 5561,
+    'A typhoon greys BASALT. Reinforce CORE before it lands. Hold 95%.'),
+  level(6, 2, 'LANDFALL', 'The edge takes the hit', 110, 0.96, 560, 530, 500, 'mist', null, 1, 6673,
+    'MIST takes the hit. LINK needs three replicas. Hold 96%.'),
+  level(7, 2, 'BLACK RAIN', 'DATA is in the eye', 128, 0.97, 650, 610, 570, 'coral', null, 1, 7789,
+    'The storm hits DATA. Three database replicas keep 97%.'),
+  level(8, 2, 'EYE', 'CORE holds the centre', 150, 0.975, 700, 620, 540, 'basalt', null, 1, 8893,
+    'Eye wall on BASALT. CORE carries the load. Hold 97.5%.'),
+  level(9, 3, 'TWIN TIDE', 'Two storms, one build', 100, 0.95, 680, 620, 570, 'basalt', 'coral', 1, 9901,
+    'Twin storms grey BASALT and CORAL. Hold 95%.'),
+  level(10, 3, 'SPLIT', 'A and C go dark', 116, 0.96, 680, 630, 580, 'basalt', 'mist', 1, 10103,
+    'Typhoon splits BASALT and MIST. Hold 96%.'),
+  level(11, 3, 'RIPTIDE', 'B and C go dark', 132, 0.97, 720, 660, 610, 'coral', 'mist', 1, 11213,
+    'CORAL and MIST go dark together. Hold 97%.'),
+  level(12, 3, 'NEXUS', 'Boss: storms and surge', 170, 0.98, 800, 740, 690, 'basalt', 'coral', 1.15, 12347,
+    'Boss: twin storms and a surge. Every tier at three replicas.'),
 ]
 
 export function zoneAt(zone: ZoneId): ZoneDef {
@@ -165,6 +228,51 @@ export function serviceAt(service: ServiceId): ServiceDef {
 
 export function levelAt(index: number): LevelDef {
   return LEVELS[Math.min(LEVELS.length - 1, Math.max(0, index))]
+}
+
+export function levelById(id: number): LevelDef | undefined {
+  return LEVELS.find((entry) => entry.id === id)
+}
+
+export function chapterAt(id: ChapterId): ChapterDef {
+  return CHAPTERS[id - 1] ?? CHAPTERS[0]
+}
+
+export function isBossLevel(levelDef: LevelDef): boolean {
+  return levelDef.boss
+}
+
+export function surgeOf(levelDef: LevelDef): number {
+  return Math.max(1, levelDef.surge)
+}
+
+/** Every island hit in the same late phase. */
+export function stormZonesOf(levelDef: LevelDef): ZoneId[] {
+  const zones: ZoneId[] = []
+  if (levelDef.stormZone !== null) zones.push(levelDef.stormZone)
+  if (
+    levelDef.secondStormZone !== null &&
+    levelDef.secondStormZone !== levelDef.stormZone
+  ) {
+    zones.push(levelDef.secondStormZone)
+  }
+  return zones
+}
+
+export function isStormZone(levelDef: LevelDef, zone: ZoneId): boolean {
+  return stormZonesOf(levelDef).includes(zone)
+}
+
+export function lateTrafficOf(levelDef: LevelDef): number {
+  return levelDef.traffic * surgeOf(levelDef)
+}
+
+/** The newest rule a level asks the player to handle. */
+export function twistOf(levelDef: LevelDef): TwistId {
+  if (levelDef.secondStormZone !== null) return 'double'
+  if (levelDef.stormZone !== null) return 'storm'
+  if (surgeOf(levelDef) > 1) return 'surge'
+  return 'calm'
 }
 
 export function createBuild(replicas?: Partial<Record<ServiceId, number>>): Build {
@@ -223,17 +331,17 @@ export function isSiteBonus(service: ServiceId, zone: ZoneId | null): boolean {
 
 /**
  * Capacity of one tier. A storm removes one replica's worth of capacity from
- * the building whose primary island is hit; a second copy keeps it alive.
+ * the building whose island is hit; a second copy keeps it alive.
  */
 export function capacityFor(
   service: ServiceId,
   slot: Slot,
-  stormZone: ZoneId | null,
+  stormZones: readonly ZoneId[],
   stormActive: boolean,
 ): number {
   if (slot.zone === null) return 0
   const copies =
-    stormActive && stormZone !== null && slot.zone === stormZone
+    stormActive && stormZones.includes(slot.zone)
       ? Math.max(0, slot.replicas - 1)
       : slot.replicas
   const bonus = isSiteBonus(service, slot.zone) ? SITE_BONUS : 1
@@ -242,13 +350,13 @@ export function capacityFor(
 
 export function capacitiesFor(
   build: Build,
-  stormZone: ZoneId | null,
+  stormZones: readonly ZoneId[],
   stormActive: boolean,
 ): Record<ServiceId, number> {
   return {
-    edge: capacityFor('edge', build.edge, stormZone, stormActive),
-    app: capacityFor('app', build.app, stormZone, stormActive),
-    data: capacityFor('data', build.data, stormZone, stormActive),
+    edge: capacityFor('edge', build.edge, stormZones, stormActive),
+    app: capacityFor('app', build.app, stormZones, stormActive),
+    data: capacityFor('data', build.data, stormZones, stormActive),
   }
 }
 
@@ -261,64 +369,70 @@ function weakestService(capacities: Record<ServiceId, number>): ServiceId {
 
 export function weakestTier(
   build: Build,
-  stormZone: ZoneId | null,
+  stormZones: readonly ZoneId[],
   stormActive: boolean,
 ): ServiceId {
-  return weakestService(capacitiesFor(build, stormZone, stormActive))
+  return weakestService(capacitiesFor(build, stormZones, stormActive))
 }
 
 export function pathCapacity(
   build: Build,
   links: Links,
-  stormZone: ZoneId | null,
+  stormZones: readonly ZoneId[],
   stormActive: boolean,
 ): number {
   if (!canRun(build, links)) return 0
-  const capacities = capacitiesFor(build, stormZone, stormActive)
+  const capacities = capacitiesFor(build, stormZones, stormActive)
   return Math.min(capacities.edge, capacities.app, capacities.data)
 }
 
-export function starsForCost(level: LevelDef, cost: number): 0 | 1 | 2 | 3 {
-  if (cost <= level.threeStarCost) return 3
-  if (cost <= level.twoStarCost) return 2
-  if (cost <= level.budget) return 1
+export function starsForCost(levelDef: LevelDef, cost: number): 0 | 1 | 2 | 3 {
+  if (cost <= levelDef.threeStarCost) return 3
+  if (cost <= levelDef.twoStarCost) return 2
+  if (cost <= levelDef.budget) return 1
   return 0
 }
 
-export function evaluate(build: Build, links: Links, level: LevelDef): RunResult {
+export function evaluate(build: Build, links: Links, levelDef: LevelDef): RunResult {
   const cost = costOf(build)
   const placed = placementComplete(build)
   const linked = linksReady(links)
   const missing: MissingPart = !placed ? 'place' : !linked ? 'link' : null
   const complete = missing === null
-  const calm = capacitiesFor(build, level.stormZone, false)
-  const storm = capacitiesFor(build, level.stormZone, true)
+  const stormZones = stormZonesOf(levelDef)
+  const calm = capacitiesFor(build, stormZones, false)
+  const late = capacitiesFor(build, stormZones, true)
   const capacityCalm = complete ? Math.min(calm.edge, calm.app, calm.data) : 0
-  const capacityStorm = complete ? Math.min(storm.edge, storm.app, storm.data) : 0
-
-  const calmSeconds = level.stormZone ? STORM_START : RUN_SECONDS
-  const stormSeconds = RUN_SECONDS - calmSeconds
-  const calmRatio = complete ? Math.min(1, capacityCalm / level.traffic) : 0
-  const stormRatio = complete ? Math.min(1, capacityStorm / level.traffic) : 0
+  const capacityStorm = complete ? Math.min(late.edge, late.app, late.data) : 0
+  const surge = surgeOf(levelDef)
+  const lateTraffic = levelDef.traffic * surge
+  const hasLatePhase = stormZones.length > 0 || surge > 1
+  const calmSeconds = hasLatePhase ? STORM_START : RUN_SECONDS
+  const lateSeconds = RUN_SECONDS - calmSeconds
+  const calmRatio = complete ? Math.min(1, capacityCalm / levelDef.traffic) : 0
+  const lateRatio = complete ? Math.min(1, capacityStorm / lateTraffic) : 0
   const sla =
-    (calmRatio * calmSeconds + stormRatio * stormSeconds) / RUN_SECONDS
+    (calmRatio * calmSeconds + lateRatio * lateSeconds) / RUN_SECONDS
 
   const calmBottleneck = weakestService(calm)
-  const stormBottleneck = weakestService(storm)
+  const lateBottleneck = weakestService(late)
   const downId = SERVICE_IDS.find(
-    (id) => storm[id] === 0 && build[id].zone !== null && build[id].zone === level.stormZone,
+    (id) =>
+      late[id] === 0 &&
+      build[id].zone !== null &&
+      stormZones.includes(build[id].zone),
   )
   const queueAt =
     complete && calmRatio < 1
       ? calmBottleneck
-      : complete && stormRatio < 1
-        ? stormBottleneck
+      : complete && lateRatio < 1
+        ? lateBottleneck
         : null
   const bottleneck = complete ? (queueAt ?? calmBottleneck) : null
-  const budgetPass = cost <= level.budget
-  const slaPass = sla + 1e-9 >= level.slaTarget
+  const budgetPass = cost <= levelDef.budget
+  const slaPass = sla + 1e-9 >= levelDef.slaTarget
   const passed = complete && budgetPass && slaPass
-  const stars = passed ? starsForCost(level, cost) : 0
+  const stars = passed ? starsForCost(levelDef, cost) : 0
 
   let reason = 'SLA held.'
   if (missing === 'place') reason = 'Place three services.'
@@ -327,20 +441,25 @@ export function evaluate(build: Build, links: Links, level: LevelDef): RunResult
     const zone = build[downId].zone
     reason = `${SERVICE_BY_ID[downId].label} down on ${zone ? ZONE_BY_ID[zone].name : 'the storm'}.`
   } else if (!slaPass) {
-    reason =
-      queueAt === null
-        ? 'SLA missed.'
-        : `${SERVICE_BY_ID[queueAt].label} is the bottleneck.`
+    if (queueAt === null) {
+      reason = 'SLA missed.'
+    } else if (surge > 1 && stormZones.length === 0) {
+      reason = `${SERVICE_BY_ID[queueAt].label} can't hold the surge.`
+    } else {
+      reason = `${SERVICE_BY_ID[queueAt].label} is the bottleneck.`
+    }
   } else if (!budgetPass) {
-    reason = `$${cost} > $${level.budget} budget.`
+    reason = `$${cost} > $${levelDef.budget} budget.`
   }
 
   return {
     passed,
     sla,
     cost,
-    budget: level.budget,
-    traffic: level.traffic,
+    budget: levelDef.budget,
+    traffic: levelDef.traffic,
+    surge,
+    lateTraffic,
     capacityCalm,
     capacityStorm,
     queueAt,

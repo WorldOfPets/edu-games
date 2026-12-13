@@ -1,0 +1,3 @@
+tsc -b && vite build: PASS (2026-12-13)
+vite 8.4.2, 158 modules transformed.
+Only warning: Phaser chunk over 500 kB (pre-existing).

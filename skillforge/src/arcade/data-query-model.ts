@@ -1,10 +1,12 @@
 /**
- * Pure model for the Data Detective query-board prototype.
+ * Pure model for the Data Detective query-board campaign.
  *
  * The board is a tiny relational engine: a base table flows through joins and
  * filters. Joins on non-unique keys fan rows out; inner joins on cold keys
- * drop rows; filters remove everything that does not match. The model returns
- * a verdict and the per-gate row flow so the Phaser scene can animate it.
+ * drop rows; filters remove everything that does not match. Twelve cases run
+ * in three chapters of four: fan-out, cold keys, then chained joins. The boss
+ * combines all three. The model returns a verdict and the per-gate row flow so
+ * the scene can animate it.
  */
 
 export type CellValue = string | number | null
@@ -35,8 +37,27 @@ export type QueryFilter = {
   note: string
 }
 
+export type ChapterId = 1 | 2 | 3
+
+/** One rule each chapter adds on top of the pipeline. */
+export type QueryTwist = 'fanout' | 'coldkey' | 'chain'
+
+export type QueryChapter = {
+  id: ChapterId
+  twist: QueryTwist
+  title: string
+}
+
+export const CHAPTERS: QueryChapter[] = [
+  { id: 1, twist: 'fanout', title: 'FAN-OUT' },
+  { id: 2, twist: 'coldkey', title: 'COLD KEY' },
+  { id: 3, twist: 'chain', title: 'CHAIN' },
+]
+
 export type QueryLevel = {
   id: number
+  chapter: ChapterId
+  title: string
   caseLabel: string
   goal: string
   shortGoal: string
@@ -259,9 +280,53 @@ const staff: QueryTable = {
   ],
 }
 
+const customers: QueryTable = {
+  id: 'customers',
+  label: 'CUSTOMERS',
+  title: 'Customers',
+  accent: 0x8fb4e8,
+  rows: [
+    { id: 1, name: 'Ирина Волкова', city: 'Казань', tier: 'gold' },
+    { id: 2, name: 'Марк Лебедев', city: 'Самара', tier: 'silver' },
+    { id: 3, name: 'Аня Ким', city: 'Уфа', tier: 'gold' },
+    { id: 4, name: 'Тимур Асланов', city: 'Казань', tier: 'silver' },
+    { id: 5, name: 'Ольга Мирная', city: 'Москва', tier: 'gold' },
+    { id: 6, name: 'Данил Крылов', city: 'Пермь', tier: 'bronze' },
+  ],
+}
+
+const zones: QueryTable = {
+  id: 'zones',
+  label: 'ZONES',
+  title: 'Zones',
+  accent: 0x8fb4e8,
+  rows: [
+    { id: 1, name: 'Казань', region: 'Волга', hub: 'A' },
+    { id: 2, name: 'Самара', region: 'Волга', hub: 'B' },
+    { id: 3, name: 'Уфа', region: 'Урал', hub: 'B' },
+    { id: 4, name: 'Пермь', region: 'Урал', hub: 'C' },
+  ],
+}
+
+const contracts: QueryTable = {
+  id: 'contracts',
+  label: 'CONTRACTS',
+  title: 'Contracts',
+  accent: 0xd8a5e8,
+  rows: [
+    { id: 1, vendor_id: 1, tier: 'A', signed: 2025 },
+    { id: 2, vendor_id: 2, tier: 'C', signed: 2024 },
+    { id: 3, vendor_id: 3, tier: 'B', signed: 2025 },
+    { id: 4, vendor_id: 4, tier: 'C', signed: 2023 },
+    { id: 5, vendor_id: 5, tier: 'A', signed: 2024 },
+  ],
+}
+
 LEVELS.push(
   {
     id: 1,
+    chapter: 1,
+    title: 'KAZAN',
     caseLabel: 'CASE 01',
     goal: 'Four delivered orders — couriers from Kazan.',
     shortGoal: 'Delivered + Kazan',
@@ -338,6 +403,8 @@ LEVELS.push(
   },
   {
     id: 2,
+    chapter: 1,
+    title: 'TWIN',
     caseLabel: 'CASE 02',
     goal: 'Two shipments — same order, one courier.',
     shortGoal: 'Duplicate order 503',
@@ -418,9 +485,268 @@ LEVELS.push(
   },
   {
     id: 3,
+    chapter: 1,
+    title: 'RISK',
     caseLabel: 'CASE 03',
-    goal: 'Four payments — high risk, above 70 000 ₽.',
+    goal: 'Four high-risk payments above 70 000 ₽.',
     shortGoal: 'High risk over 70k',
+    seconds: 60,
+    fromTable: 'payments',
+    tables: [payments, vendors],
+    joinTables: ['vendors'],
+    keys: [
+      {
+        id: 'k-vendor',
+        joinTable: 'vendors',
+        left: 'payments.vendor_id',
+        right: 'vendors.id',
+        note: 'one vendor per payment',
+      },
+      {
+        id: 'k-vendor-payment',
+        joinTable: 'vendors',
+        left: 'payments.id',
+        right: 'vendors.id',
+        note: 'payment number is not a vendor',
+      },
+      {
+        id: 'k-vendor-amount',
+        joinTable: 'vendors',
+        left: 'payments.amount_rub',
+        right: 'vendors.id',
+        note: 'amount is not an id',
+      },
+    ],
+    filters: [
+      {
+        id: 'f-risk',
+        table: 'vendors',
+        column: 'risk',
+        op: '=',
+        value: 'высокий',
+        note: 'high risk vendor',
+      },
+      {
+        id: 'f-amount',
+        table: 'payments',
+        column: 'amount_rub',
+        op: '>',
+        value: 70000,
+        note: 'above 70 000',
+      },
+      {
+        id: 'f-low',
+        table: 'vendors',
+        column: 'risk',
+        op: '=',
+        value: 'низкий',
+        note: 'low risk only',
+      },
+      {
+        id: 'f-wide',
+        table: 'payments',
+        column: 'amount_rub',
+        op: '>',
+        value: 60000,
+        note: 'too wide',
+      },
+    ],
+    maxJoins: 1,
+    maxFilters: 2,
+    target: [3, 4, 5, 11],
+    requiredColumns: ['vendors.name'],
+    requiredValues: { 'vendors.name': ['Быстрый подряд'] },
+    hint: 'One vendor join, two filters. A payment id is not a vendor id.',
+  },
+  {
+    id: 4,
+    chapter: 1,
+    title: 'SCAN',
+    caseLabel: 'CASE 04',
+    goal: 'Three delivered scans on long shipments.',
+    shortGoal: 'Delivered scans over 100 min',
+    seconds: 60,
+    fromTable: 'scans',
+    tables: [scans, shipments],
+    joinTables: ['shipments'],
+    keys: [
+      {
+        id: 'k-shipment',
+        joinTable: 'shipments',
+        left: 'scans.shipment_id',
+        right: 'shipments.id',
+        note: 'one shipment per scan',
+      },
+      {
+        id: 'k-shipment-courier',
+        joinTable: 'shipments',
+        left: 'scans.courier_id',
+        right: 'shipments.courier_id',
+        note: 'courier appears on many shipments',
+      },
+      {
+        id: 'k-shipment-id',
+        joinTable: 'shipments',
+        left: 'scans.id',
+        right: 'shipments.id',
+        note: 'scan number is not a shipment',
+      },
+    ],
+    filters: [
+      {
+        id: 'f-action',
+        table: 'scans',
+        column: 'action',
+        op: '=',
+        value: 'выдано',
+        note: 'handed over',
+      },
+      {
+        id: 'f-duration',
+        table: 'shipments',
+        column: 'duration_min',
+        op: '>',
+        value: 100,
+        note: 'long shipments only',
+      },
+      {
+        id: 'f-transit',
+        table: 'scans',
+        column: 'action',
+        op: '=',
+        value: 'в пути',
+        note: 'still moving',
+      },
+      {
+        id: 'f-delivered',
+        table: 'shipments',
+        column: 'status',
+        op: '=',
+        value: 'доставлен',
+        note: 'delivered only',
+      },
+    ],
+    maxJoins: 1,
+    maxFilters: 2,
+    target: [4, 11, 12],
+    requiredColumns: ['shipments.duration_min', 'shipments.status'],
+    requiredValues: {
+      'shipments.duration_min': ['1215', '280', '230'],
+      'shipments.status': ['доставлен'],
+    },
+    hint: 'Join the shipment once. The courier column fans every scan out.',
+  },
+  {
+    id: 5,
+    chapter: 2,
+    title: 'GOLD',
+    caseLabel: 'CASE 05',
+    goal: 'Five delivered orders from gold customers.',
+    shortGoal: 'Gold + delivered',
+    seconds: 60,
+    fromTable: 'orders',
+    tables: [orders, customers, couriers],
+    joinTables: ['customers', 'couriers'],
+    keys: [
+      {
+        id: 'k-customer',
+        joinTable: 'customers',
+        left: 'orders.customer_id',
+        right: 'customers.id',
+        note: 'one customer per order',
+      },
+      {
+        id: 'k-customer-order',
+        joinTable: 'customers',
+        left: 'orders.id',
+        right: 'customers.id',
+        note: 'order number is not a customer',
+      },
+      {
+        id: 'k-customer-total',
+        joinTable: 'customers',
+        left: 'orders.total_rub',
+        right: 'customers.id',
+        note: 'total is not a customer',
+      },
+      {
+        id: 'k-courier',
+        joinTable: 'couriers',
+        left: 'orders.courier_id',
+        right: 'couriers.id',
+        note: 'one courier per order',
+      },
+      {
+        id: 'k-courier-customer',
+        joinTable: 'couriers',
+        left: 'orders.customer_id',
+        right: 'couriers.id',
+        note: 'customer is not a courier',
+      },
+      {
+        id: 'k-courier-order',
+        joinTable: 'couriers',
+        left: 'orders.id',
+        right: 'couriers.id',
+        note: 'order number is not a courier',
+      },
+    ],
+    filters: [
+      {
+        id: 'f-tier',
+        table: 'customers',
+        column: 'tier',
+        op: '=',
+        value: 'gold',
+        note: 'gold customers',
+      },
+      {
+        id: 'f-delivered',
+        table: 'orders',
+        column: 'status',
+        op: '=',
+        value: 'доставлен',
+        note: 'delivered only',
+      },
+      {
+        id: 'f-silver',
+        table: 'customers',
+        column: 'tier',
+        op: '=',
+        value: 'silver',
+        note: 'silver customers',
+      },
+      {
+        id: 'f-cancelled',
+        table: 'orders',
+        column: 'status',
+        op: '=',
+        value: 'отменён',
+        note: 'cancelled only',
+      },
+    ],
+    maxJoins: 2,
+    maxFilters: 2,
+    target: [1, 3, 5, 6, 8],
+    requiredColumns: ['customers.name', 'couriers.name'],
+    requiredValues: {
+      'customers.name': ['Ирина Волкова', 'Аня Ким', 'Ольга Мирная'],
+      'couriers.name': [
+        'Аскольд Гринёв',
+        'Дина Ершова',
+        'Лейла Мустафина',
+        'Пётр Соколов',
+      ],
+    },
+    hint: 'Two direct joins from orders: customer and courier. Then two filters.',
+  },
+  {
+    id: 6,
+    chapter: 2,
+    title: 'AUDIT',
+    caseLabel: 'CASE 06',
+    goal: 'High-risk payments over 70 000 with the approver named.',
+    shortGoal: 'Risk, amount, approver',
     seconds: 60,
     fromTable: 'payments',
     tables: [payments, vendors, staff],
@@ -511,9 +837,662 @@ LEVELS.push(
       'vendors.name': ['Быстрый подряд'],
       'staff.name': ['Глеб Орлов'],
     },
-    hint: 'Two joins: vendor for risk, approver for the name. Then filter twice.',
+    hint: 'Two direct joins: vendor for risk, approver for the name.',
+  },
+  {
+    id: 7,
+    chapter: 2,
+    title: 'BIKE',
+    caseLabel: 'CASE 07',
+    goal: 'Three handed-over scans on the bike courier route.',
+    shortGoal: 'Bike + handed over',
+    seconds: 60,
+    fromTable: 'shipments',
+    tables: [shipments, couriers, scans],
+    joinTables: ['couriers', 'scans'],
+    keys: [
+      {
+        id: 'k-courier',
+        joinTable: 'couriers',
+        left: 'shipments.courier_id',
+        right: 'couriers.id',
+        note: 'one courier per shipment',
+      },
+      {
+        id: 'k-courier-id',
+        joinTable: 'couriers',
+        left: 'shipments.id',
+        right: 'couriers.id',
+        note: 'shipment number is not a courier',
+      },
+      {
+        id: 'k-courier-order',
+        joinTable: 'couriers',
+        left: 'shipments.order_id',
+        right: 'couriers.id',
+        note: 'order number is not a courier',
+      },
+      {
+        id: 'k-scan',
+        joinTable: 'scans',
+        left: 'shipments.id',
+        right: 'scans.shipment_id',
+        note: 'one scan per shipment',
+      },
+      {
+        id: 'k-scan-courier',
+        joinTable: 'scans',
+        left: 'shipments.courier_id',
+        right: 'scans.courier_id',
+        note: 'courier appears in many scans',
+      },
+      {
+        id: 'k-scan-id',
+        joinTable: 'scans',
+        left: 'shipments.order_id',
+        right: 'scans.id',
+        note: 'order number is not a scan',
+      },
+    ],
+    filters: [
+      {
+        id: 'f-action',
+        table: 'scans',
+        column: 'action',
+        op: '=',
+        value: 'выдано',
+        note: 'handed over',
+      },
+      {
+        id: 'f-transport',
+        table: 'couriers',
+        column: 'transport',
+        op: '=',
+        value: 'велосипед',
+        note: 'bike courier',
+      },
+      {
+        id: 'f-transit',
+        table: 'scans',
+        column: 'action',
+        op: '=',
+        value: 'в пути',
+        note: 'still moving',
+      },
+      {
+        id: 'f-walk',
+        table: 'couriers',
+        column: 'transport',
+        op: '=',
+        value: 'пешком',
+        note: 'walking courier',
+      },
+    ],
+    maxJoins: 2,
+    maxFilters: 2,
+    target: [1, 3, 8],
+    requiredColumns: ['couriers.name', 'scans.action'],
+    requiredValues: {
+      'couriers.name': ['Аскольд Гринёв'],
+      'scans.action': ['выдано'],
+    },
+    hint: 'Join courier and scan. Scan by shipment; scan by courier splits rows.',
+  },
+  {
+    id: 8,
+    chapter: 2,
+    title: 'ECHO',
+    caseLabel: 'CASE 08',
+    goal: 'Three handed-over scans from the bike courier.',
+    shortGoal: 'Scan, shipment, courier',
+    seconds: 60,
+    fromTable: 'scans',
+    tables: [scans, shipments, couriers],
+    joinTables: ['shipments', 'couriers'],
+    keys: [
+      {
+        id: 'k-shipment',
+        joinTable: 'shipments',
+        left: 'scans.shipment_id',
+        right: 'shipments.id',
+        note: 'one shipment per scan',
+      },
+      {
+        id: 'k-shipment-courier',
+        joinTable: 'shipments',
+        left: 'scans.courier_id',
+        right: 'shipments.courier_id',
+        note: 'courier appears on many shipments',
+      },
+      {
+        id: 'k-shipment-id',
+        joinTable: 'shipments',
+        left: 'scans.id',
+        right: 'shipments.id',
+        note: 'scan number is not a shipment',
+      },
+      {
+        id: 'k-scan-courier',
+        joinTable: 'couriers',
+        left: 'scans.courier_id',
+        right: 'couriers.id',
+        note: 'one courier per scan',
+      },
+      {
+        id: 'k-scan-id-courier',
+        joinTable: 'couriers',
+        left: 'scans.id',
+        right: 'couriers.id',
+        note: 'scan number is not a courier',
+      },
+      {
+        id: 'k-scan-shipment-courier',
+        joinTable: 'couriers',
+        left: 'scans.shipment_id',
+        right: 'couriers.id',
+        note: 'shipment number is not a courier',
+      },
+    ],
+    filters: [
+      {
+        id: 'f-action',
+        table: 'scans',
+        column: 'action',
+        op: '=',
+        value: 'выдано',
+        note: 'handed over',
+      },
+      {
+        id: 'f-transport',
+        table: 'couriers',
+        column: 'transport',
+        op: '=',
+        value: 'велосипед',
+        note: 'bike courier',
+      },
+      {
+        id: 'f-delivered',
+        table: 'shipments',
+        column: 'status',
+        op: '=',
+        value: 'доставлен',
+        note: 'delivered only',
+      },
+      {
+        id: 'f-transit',
+        table: 'scans',
+        column: 'action',
+        op: '=',
+        value: 'в пути',
+        note: 'still moving',
+      },
+    ],
+    maxJoins: 2,
+    maxFilters: 2,
+    target: [1, 2, 5],
+    requiredColumns: ['shipments.status', 'couriers.name'],
+    requiredValues: {
+      'shipments.status': ['доставлен'],
+      'couriers.name': ['Аскольд Гринёв'],
+    },
+    hint: 'From scans, join shipment and courier directly. Two filters close it.',
+  },
+  {
+    id: 9,
+    chapter: 3,
+    title: 'URAL',
+    caseLabel: 'CASE 09',
+    goal: 'Two delivered orders routed through the Ural zone.',
+    shortGoal: 'Delivered + Ural',
+    seconds: 75,
+    fromTable: 'orders',
+    tables: [orders, couriers, zones],
+    joinTables: ['couriers', 'zones'],
+    keys: [
+      {
+        id: 'k-courier',
+        joinTable: 'couriers',
+        left: 'orders.courier_id',
+        right: 'couriers.id',
+        note: 'one courier per order',
+      },
+      {
+        id: 'k-courier-customer',
+        joinTable: 'couriers',
+        left: 'orders.customer_id',
+        right: 'couriers.id',
+        note: 'customer is not a courier',
+      },
+      {
+        id: 'k-courier-order',
+        joinTable: 'couriers',
+        left: 'orders.id',
+        right: 'couriers.id',
+        note: 'order number is not a courier',
+      },
+      {
+        id: 'k-zone',
+        joinTable: 'zones',
+        left: 'couriers.zone',
+        right: 'zones.name',
+        note: 'zone lives on the courier table',
+      },
+      {
+        id: 'k-zone-id',
+        joinTable: 'zones',
+        left: 'couriers.id',
+        right: 'zones.id',
+        note: 'courier id is not a zone',
+      },
+      {
+        id: 'k-zone-order',
+        joinTable: 'zones',
+        left: 'orders.id',
+        right: 'zones.id',
+        note: 'order number is not a zone',
+      },
+    ],
+    filters: [
+      {
+        id: 'f-region',
+        table: 'zones',
+        column: 'region',
+        op: '=',
+        value: 'Урал',
+        note: 'Ural region',
+      },
+      {
+        id: 'f-delivered',
+        table: 'orders',
+        column: 'status',
+        op: '=',
+        value: 'доставлен',
+        note: 'delivered only',
+      },
+      {
+        id: 'f-volga',
+        table: 'zones',
+        column: 'region',
+        op: '=',
+        value: 'Волга',
+        note: 'Volga region',
+      },
+      {
+        id: 'f-cancelled',
+        table: 'orders',
+        column: 'status',
+        op: '=',
+        value: 'отменён',
+        note: 'cancelled only',
+      },
+    ],
+    maxJoins: 2,
+    maxFilters: 2,
+    target: [5, 7],
+    requiredColumns: ['zones.region', 'couriers.name'],
+    requiredValues: {
+      'zones.region': ['Урал'],
+      'couriers.name': ['Пётр Соколов'],
+    },
+    hint: 'Courier first, then zone. The zone key reads couriers.zone.',
+  },
+  {
+    id: 10,
+    chapter: 3,
+    title: 'TIER',
+    caseLabel: 'CASE 10',
+    goal: 'High-risk payments over 70 000 on tier C contracts.',
+    shortGoal: 'Risk + tier C + amount',
+    seconds: 75,
+    fromTable: 'payments',
+    tables: [payments, vendors, contracts],
+    joinTables: ['vendors', 'contracts'],
+    keys: [
+      {
+        id: 'k-vendor',
+        joinTable: 'vendors',
+        left: 'payments.vendor_id',
+        right: 'vendors.id',
+        note: 'one vendor per payment',
+      },
+      {
+        id: 'k-vendor-payment',
+        joinTable: 'vendors',
+        left: 'payments.id',
+        right: 'vendors.id',
+        note: 'payment number is not a vendor',
+      },
+      {
+        id: 'k-vendor-amount',
+        joinTable: 'vendors',
+        left: 'payments.amount_rub',
+        right: 'vendors.id',
+        note: 'amount is not an id',
+      },
+      {
+        id: 'k-contract',
+        joinTable: 'contracts',
+        left: 'vendors.id',
+        right: 'contracts.vendor_id',
+        note: 'contract hangs off the vendor',
+      },
+      {
+        id: 'k-contract-payment',
+        joinTable: 'contracts',
+        left: 'payments.vendor_id',
+        right: 'contracts.vendor_id',
+        note: 'skips the vendor name',
+      },
+      {
+        id: 'k-contract-id',
+        joinTable: 'contracts',
+        left: 'payments.id',
+        right: 'contracts.id',
+        note: 'payment number is not a contract',
+      },
+    ],
+    filters: [
+      {
+        id: 'f-risk',
+        table: 'vendors',
+        column: 'risk',
+        op: '=',
+        value: 'высокий',
+        note: 'high risk vendor',
+      },
+      {
+        id: 'f-tier',
+        table: 'contracts',
+        column: 'tier',
+        op: '=',
+        value: 'C',
+        note: 'tier C contract',
+      },
+      {
+        id: 'f-amount',
+        table: 'payments',
+        column: 'amount_rub',
+        op: '>',
+        value: 70000,
+        note: 'above 70 000',
+      },
+      {
+        id: 'f-tier-a',
+        table: 'contracts',
+        column: 'tier',
+        op: '=',
+        value: 'A',
+        note: 'tier A contract',
+      },
+    ],
+    maxJoins: 2,
+    maxFilters: 3,
+    target: [3, 4, 5, 11],
+    requiredColumns: ['vendors.name', 'contracts.tier'],
+    requiredValues: {
+      'vendors.name': ['Быстрый подряд'],
+      'contracts.tier': ['C'],
+    },
+    hint: 'Vendor first, contract second. The contract key reads vendors.id.',
+  },
+  {
+    id: 11,
+    chapter: 3,
+    title: 'RELAY',
+    caseLabel: 'CASE 11',
+    goal: 'Four fast Volga scans handed over to a courier.',
+    shortGoal: 'Scan + zone + speed',
+    seconds: 75,
+    fromTable: 'scans',
+    tables: [scans, shipments, couriers, zones],
+    joinTables: ['shipments', 'couriers', 'zones'],
+    keys: [
+      {
+        id: 'k-shipment',
+        joinTable: 'shipments',
+        left: 'scans.shipment_id',
+        right: 'shipments.id',
+        note: 'one shipment per scan',
+      },
+      {
+        id: 'k-shipment-courier',
+        joinTable: 'shipments',
+        left: 'scans.courier_id',
+        right: 'shipments.courier_id',
+        note: 'courier appears on many shipments',
+      },
+      {
+        id: 'k-shipment-id',
+        joinTable: 'shipments',
+        left: 'scans.id',
+        right: 'shipments.id',
+        note: 'scan number is not a shipment',
+      },
+      {
+        id: 'k-scan-courier',
+        joinTable: 'couriers',
+        left: 'scans.courier_id',
+        right: 'couriers.id',
+        note: 'one courier per scan',
+      },
+      {
+        id: 'k-scan-id-courier',
+        joinTable: 'couriers',
+        left: 'scans.id',
+        right: 'couriers.id',
+        note: 'scan number is not a courier',
+      },
+      {
+        id: 'k-scan-shipment-courier',
+        joinTable: 'couriers',
+        left: 'scans.shipment_id',
+        right: 'couriers.id',
+        note: 'shipment number is not a courier',
+      },
+      {
+        id: 'k-zone',
+        joinTable: 'zones',
+        left: 'couriers.zone',
+        right: 'zones.name',
+        note: 'zone lives on the courier table',
+      },
+      {
+        id: 'k-zone-id',
+        joinTable: 'zones',
+        left: 'couriers.id',
+        right: 'zones.id',
+        note: 'courier id is not a zone',
+      },
+      {
+        id: 'k-zone-scan',
+        joinTable: 'zones',
+        left: 'scans.id',
+        right: 'zones.id',
+        note: 'scan number is not a zone',
+      },
+    ],
+    filters: [
+      {
+        id: 'f-action',
+        table: 'scans',
+        column: 'action',
+        op: '=',
+        value: 'выдано',
+        note: 'handed over',
+      },
+      {
+        id: 'f-duration',
+        table: 'shipments',
+        column: 'duration_min',
+        op: '<',
+        value: 100,
+        note: 'fast shipments only',
+      },
+      {
+        id: 'f-region',
+        table: 'zones',
+        column: 'region',
+        op: '=',
+        value: 'Волга',
+        note: 'Volga region',
+      },
+      {
+        id: 'f-ural',
+        table: 'zones',
+        column: 'region',
+        op: '=',
+        value: 'Урал',
+        note: 'Ural region',
+      },
+    ],
+    maxJoins: 3,
+    maxFilters: 3,
+    target: [1, 2, 5, 6],
+    requiredColumns: ['shipments.duration_min', 'zones.region', 'couriers.name'],
+    requiredValues: {
+      'shipments.duration_min': ['55', '6', '50'],
+      'zones.region': ['Волга'],
+      'couriers.name': ['Аскольд Гринёв', 'Лейла Мустафина'],
+    },
+    hint: 'Shipment, courier, zone. The zone key reads couriers.zone.',
+  },
+  {
+    id: 12,
+    chapter: 3,
+    title: 'BOSS',
+    caseLabel: 'BOSS',
+    goal: 'Four high-risk tier C payments over 70 000 with the approver named.',
+    shortGoal: 'All three twists',
+    seconds: 90,
+    fromTable: 'payments',
+    tables: [payments, vendors, contracts, staff],
+    joinTables: ['vendors', 'contracts', 'staff'],
+    keys: [
+      {
+        id: 'k-vendor',
+        joinTable: 'vendors',
+        left: 'payments.vendor_id',
+        right: 'vendors.id',
+        note: 'one vendor per payment',
+      },
+      {
+        id: 'k-vendor-payment',
+        joinTable: 'vendors',
+        left: 'payments.id',
+        right: 'vendors.id',
+        note: 'payment number is not a vendor',
+      },
+      {
+        id: 'k-vendor-amount',
+        joinTable: 'vendors',
+        left: 'payments.amount_rub',
+        right: 'vendors.id',
+        note: 'amount is not an id',
+      },
+      {
+        id: 'k-contract',
+        joinTable: 'contracts',
+        left: 'vendors.id',
+        right: 'contracts.vendor_id',
+        note: 'contract hangs off the vendor',
+      },
+      {
+        id: 'k-contract-payment',
+        joinTable: 'contracts',
+        left: 'payments.vendor_id',
+        right: 'contracts.vendor_id',
+        note: 'skips the vendor name',
+      },
+      {
+        id: 'k-contract-id',
+        joinTable: 'contracts',
+        left: 'payments.id',
+        right: 'contracts.id',
+        note: 'payment number is not a contract',
+      },
+      {
+        id: 'k-staff',
+        joinTable: 'staff',
+        left: 'payments.approved_by',
+        right: 'staff.id',
+        note: 'one approver per payment',
+      },
+      {
+        id: 'k-staff-payment',
+        joinTable: 'staff',
+        left: 'payments.id',
+        right: 'staff.id',
+        note: 'payment number is not a person',
+      },
+      {
+        id: 'k-staff-amount',
+        joinTable: 'staff',
+        left: 'payments.amount_rub',
+        right: 'staff.id',
+        note: 'amount is not a person',
+      },
+    ],
+    filters: [
+      {
+        id: 'f-risk',
+        table: 'vendors',
+        column: 'risk',
+        op: '=',
+        value: 'высокий',
+        note: 'high risk vendor',
+      },
+      {
+        id: 'f-tier',
+        table: 'contracts',
+        column: 'tier',
+        op: '=',
+        value: 'C',
+        note: 'tier C contract',
+      },
+      {
+        id: 'f-amount',
+        table: 'payments',
+        column: 'amount_rub',
+        op: '>',
+        value: 70000,
+        note: 'above 70 000',
+      },
+      {
+        id: 'f-low',
+        table: 'vendors',
+        column: 'risk',
+        op: '=',
+        value: 'низкий',
+        note: 'low risk only',
+      },
+    ],
+    maxJoins: 3,
+    maxFilters: 3,
+    target: [3, 4, 5, 11],
+    requiredColumns: ['vendors.name', 'contracts.tier', 'staff.name'],
+    requiredValues: {
+      'vendors.name': ['Быстрый подряд'],
+      'contracts.tier': ['C'],
+      'staff.name': ['Глеб Орлов'],
+    },
+    hint: 'Chain vendor, contract, approver. Three filters finish the case.',
   },
 )
+
+export const TOTAL_LEVELS = LEVELS.length
+export const MAX_STARS = TOTAL_LEVELS * 3
+
+export function levelById(id: number): QueryLevel | undefined {
+  return LEVELS.find((level) => level.id === id)
+}
+
+export function isBossLevel(level: QueryLevel): boolean {
+  return level.id === TOTAL_LEVELS
+}
+
+export function chapterTwist(chapter: ChapterId): QueryTwist {
+  return CHAPTERS.find((entry) => entry.id === chapter)?.twist ?? 'fanout'
+}
 
 /* --------------------------------------------------------------- pipeline */
 
@@ -891,7 +1870,7 @@ export function scoreLevel(input: { timeLeftMs: number; attempts: number }): num
 }
 
 export function starsFor(score: number): number {
-  if (score >= 650) return 3
+  if (score >= 600) return 3
   if (score >= 480) return 2
   return 1
 }

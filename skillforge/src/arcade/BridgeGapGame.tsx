@@ -1,110 +1,92 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ChangeEvent, ReactNode } from 'react'
 import Phaser from 'phaser'
+import {
+  CHAPTERS,
+  LEVELS,
+  MIN_TILES,
+  PENALTY_MS,
+  REASON_COPY,
+  TARGET,
+  TOTAL_LEVELS,
+  chapterById,
+  evaluate,
+  formatClock,
+  isBossLevel,
+  scoreForLevel,
+  scoreNoun,
+  starsFor,
+  tileNoun,
+} from './bridge-gap-arcade'
+import type {
+  ChapterId,
+  Glyph,
+  Level,
+  Mood,
+  Phase,
+  Tile,
+  TileRole,
+  Verdict,
+} from './bridge-gap-arcade'
+import {
+  MAX_STARS,
+  downloadBridgeProgress,
+  getBridgeChapterStars,
+  getBridgeLevelView,
+  getBridgeNextLevel,
+  getBridgeTotalBestScore,
+  getBridgeTotalStars,
+  loadBridgeProgress,
+  mergeBridgeProgress,
+  parseBridgeProgress,
+  recordBridgeResult,
+  replaceBridgeProgress,
+  resetBridgeProgress,
+  saveBridgeProgress,
+} from './bridge-gap-progress'
+import type { BridgeProgress } from './bridge-gap-progress'
 import './bridge-gap.css'
 
-type Phase = 'pick' | 'explaining' | 'clear' | 'failed' | 'complete'
+type SceneCallbacks = {
+  onStats: (stats: BridgeStats) => void
+  onExit: () => void
+  reducedMotion: boolean
+}
 
-type Mood = 'thought' | 'neutral' | 'happy' | 'confused' | 'annoyed'
+type SceneData = {
+  level?: number
+}
 
-type Reason =
-  | 'clear'
-  | 'missingCore'
-  | 'missingSupport'
-  | 'missingAsk'
-  | 'jargon'
-  | 'noise'
-
-type TileRole = 'core' | 'support' | 'ask' | 'detail' | 'jargon' | 'noise'
-
-type Glyph =
-  | 'gauge'
-  | 'fuse'
-  | 'clock'
-  | 'calendar'
-  | 'chart'
-  | 'coin'
-  | 'receipt'
-  | 'car'
-  | 'hourglass'
-  | 'gate'
-  | 'cloud'
-  | 'rocket'
-  | 'lock'
-  | 'phone'
-  | 'sms'
-  | 'key'
-  | 'shield'
-  | 'question'
-  | 'warning'
-  | 'switch'
-  | 'stamp'
-  | 'check'
-
-type Tile = {
+type TileStat = {
   id: string
   label: string
-  glyph: Glyph
   role: TileRole
-}
-
-type Audience = {
-  name: string
-  role: string
-  tag: string
-  gender: 'm' | 'f'
-  outfit: number
-  outfitDark: number
-  skin: number
-  hair: number
-  hairStyle: 'short' | 'gray' | 'bun'
-  glasses: boolean
-  pearls: boolean
-  tie: boolean
-}
-
-type Level = {
-  id: number
-  audience: Audience
-  goal: string
-  tiles: Tile[]
-  retell: Record<Reason, string>
-  concern: Glyph[]
-  action: string
-  prop: 'switch' | 'stamp' | 'phone'
-}
-
-type Verdict = {
-  reason: Reason
-  score: number
-  success: boolean
+  selected: boolean
 }
 
 type BridgeStats = {
   level: number
+  levelId: number
+  chapter: ChapterId
   phase: Phase
-  tiles: Array<{ label: string; selected: boolean }>
+  tiles: TileStat[]
   selectedCount: number
   understanding: number
   attempts: number
   stars: number
-  runStars: number
+  score: number
+  maxTiles: number
   lastLine: string
   goal: string
   audience: string
   role: string
   tag: string
   gender: 'm' | 'f'
+  secondName: string
+  secondRole: string
+  secondTag: string
   notice: string
-}
-
-type SceneCallbacks = {
-  onStats: (stats: BridgeStats) => void
-  reducedMotion: boolean
-}
-
-type SceneData = {
-  level?: number
-  runStars?: number
+  boss: boolean
 }
 
 type TileView = {
@@ -116,17 +98,14 @@ type TileView = {
   badge: Phaser.GameObjects.Text
   zone: Phaser.GameObjects.Zone
   baseY: number
+  height: number
+  glyphRadius: number
   hovered: boolean
 }
 
 const W = 640
 const H = 720
-const LEVEL_SECONDS = 60
-const MIN_TILES = 3
-const MAX_TILES = 5
-const TARGET = 80
-const PENALTY_MS = 5000
-
+const BUBBLE_W = 320
 const C = {
   bg: 0x0c1720,
   paper: 0xf4f0e7,
@@ -163,184 +142,8 @@ const FONT_SANS = "'IBM Plex Sans', 'Segoe UI', Arial, sans-serif"
 const FONT_SERIF = "Georgia, 'Times New Roman', serif"
 const FONT_MONO = "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace"
 
-const LEVELS: Level[] = [
-  {
-    id: 1,
-    audience: {
-      name: 'Тимур',
-      role: 'ведущий инженер платформы',
-      tag: 'ИНЖЕНЕР',
-      gender: 'm',
-      outfit: 0x0e6f6b,
-      outfitDark: 0x0a4f4c,
-      skin: 0xd9a77c,
-      hair: 0x2a211b,
-      hairStyle: 'short',
-      glasses: false,
-      pearls: false,
-      tie: false,
-    },
-    goal: 'Тимур включает лимит до пятницы.',
-    tiles: [
-      { id: 'limit', label: '10k в минуту', glyph: 'gauge', role: 'core' },
-      { id: 'fuse', label: 'Предохранитель', glyph: 'shield', role: 'support' },
-      { id: 'friday', label: 'К пятнице', glyph: 'clock', role: 'ask' },
-      { id: 'grace', label: '30 дней', glyph: 'calendar', role: 'detail' },
-      { id: 'p99', label: 'p99', glyph: 'chart', role: 'jargon' },
-      { id: 'price', label: 'Цена', glyph: 'coin', role: 'noise' },
-    ],
-    retell: {
-      clear: 'Потолок на ключ, как предохранитель. К пятнице обновлю SDK.',
-      missingCore: 'Я не понял главного. Что именно меняется с API?',
-      missingSupport: 'Лимит на ключ. То есть вы режете мне трафик перед релизом?',
-      missingAsk: 'Механизм понял. Но что от меня требуется до пятницы?',
-      jargon: '429 и p99… Это рефакторинг? Тогда релиз не трогаю.',
-      noise: 'Цена? Это к финансам. А про лимит я так и не понял.',
-    },
-    concern: ['clock', 'warning'],
-    action: 'Лимит включён.',
-    prop: 'switch',
-  },
-  {
-    id: 2,
-    audience: {
-      name: 'Аркадий',
-      role: 'финансовый директор',
-      tag: 'ФИНАНСЫ',
-      gender: 'm',
-      outfit: 0x2d5d89,
-      outfitDark: 0x22466a,
-      skin: 0xe0b48e,
-      hair: 0x8d8b84,
-      hairStyle: 'gray',
-      glasses: true,
-      pearls: false,
-      tie: true,
-    },
-    goal: 'Аркадий даёт две недели на сжатие счёта.',
-    tiles: [
-      { id: 'bill', label: 'Счёт +18%', glyph: 'receipt', role: 'core' },
-      { id: 'taxi', label: 'Пик = такси', glyph: 'car', role: 'support' },
-      { id: 'weeks', label: '2 недели', glyph: 'hourglass', role: 'ask' },
-      { id: 'cap', label: 'Порог 10%', glyph: 'gate', role: 'detail' },
-      { id: 'cdn', label: 'CDN', glyph: 'cloud', role: 'jargon' },
-      { id: 'deploy', label: 'Деплой', glyph: 'rocket', role: 'noise' },
-    ],
-    retell: {
-      clear: 'Счёт вырос, но заказы быстрее. Две недели на сжатие, замер через 14 дней.',
-      missingCore: 'Я не увидел главного. Что случилось со счётом?',
-      missingSupport: 'Счёт растёт. Значит, режем бюджет на облако на треть?',
-      missingAsk: 'Причина ясна. Что именно вы просите и на какой срок?',
-      jargon: 'CDN, деплой… Это заявка в инфраструктуру. Бюджета не будет.',
-      noise: 'Деплой? Это не про деньги. Вернитесь с цифрами.',
-    },
-    concern: ['chart', 'coin'],
-    action: 'Две недели утверждены.',
-    prop: 'stamp',
-  },
-  {
-    id: 3,
-    audience: {
-      name: 'Нина Павловна',
-      role: 'председатель совета дома',
-      tag: 'КЛИЕНТ',
-      gender: 'f',
-      outfit: 0x7b4a5e,
-      outfitDark: 0x5f3849,
-      skin: 0xe8c2a8,
-      hair: 0xc9c5ba,
-      hairStyle: 'bun',
-      glasses: true,
-      pearls: true,
-      tie: false,
-    },
-    goal: 'Нина подтверждает номер сегодня.',
-    tiles: [
-      { id: 'lock', label: 'Второй замок', glyph: 'lock', role: 'core' },
-      { id: 'sms', label: 'Код в SMS', glyph: 'sms', role: 'support' },
-      { id: 'today', label: 'Сегодня', glyph: 'calendar', role: 'ask' },
-      { id: 'own', label: 'Свой телефон', glyph: 'phone', role: 'detail' },
-      { id: 'totp', label: 'TOTP', glyph: 'key', role: 'jargon' },
-      { id: 'tariff', label: 'Тариф', glyph: 'receipt', role: 'noise' },
-    ],
-    retell: {
-      clear: 'Второй замок: код только в сообщении. Подтвержу номер сегодня.',
-      missingCore: 'Я не поняла главного. Что именно вы предлагаете?',
-      missingSupport: 'Код из сообщения? А по телефону его спрашивать будут?',
-      missingAsk: 'Защита понятна. А что мне сделать сегодня?',
-      jargon: 'TOTP и резервные коды… Мне ставить ещё одно приложение?',
-      noise: 'Тариф? Сколько это будет стоить нашей квартире?',
-    },
-    concern: ['phone', 'question'],
-    action: 'Номер подтверждён.',
-    prop: 'phone',
-  },
-]
-
-const REASON_COPY: Record<Reason, string> = {
-  clear: 'Поняли правильно.',
-  missingCore: 'Нет главного. Они не поняли суть.',
-  jargon: 'Жаргон сломал пересказ.',
-  missingSupport: 'Не хватает опоры. Идея пугает.',
-  missingAsk: 'Нет просьбы. Они не знают, что делать.',
-  noise: 'Лишнее отвлекло от главного.',
-}
-
-function evaluate(level: Level, selectedIds: string[]): Verdict {
-  const picked = level.tiles.filter((tile) => selectedIds.includes(tile.id))
-  const roles = new Set(picked.map((tile) => tile.role))
-  const core = roles.has('core')
-  const support = roles.has('support')
-  const ask = roles.has('ask')
-  const details = picked.filter((tile) => tile.role === 'detail').length
-  const jargon = picked.filter((tile) => tile.role === 'jargon').length
-  const noise = picked.filter((tile) => tile.role === 'noise').length
-
-  let score = 0
-  if (core) score += 45
-  if (support) score += 20
-  if (ask) score += 20
-  score += Math.min(details, 2) * 7
-  score -= jargon * 28
-  score -= noise * 12
-  score = Phaser.Math.Clamp(score, 0, 100)
-
-  let reason: Reason = 'clear'
-  if (!core) reason = 'missingCore'
-  else if (jargon > 0) reason = 'jargon'
-  else if (!support) reason = 'missingSupport'
-  else if (!ask) reason = 'missingAsk'
-  else if (noise > 0) reason = 'noise'
-  else if (score < TARGET) reason = 'missingSupport'
-
-  return {
-    reason,
-    score,
-    success: reason === 'clear' && ask && score >= TARGET,
-  }
-}
-
-function formatClock(ms: number): string {
-  const seconds = Math.max(0, Math.ceil(ms / 1000))
-  return `0:${String(seconds).padStart(2, '0')}`
-}
-
-function starsFor(attempts: number): number {
-  if (attempts <= 1) return 3
-  if (attempts === 2) return 2
-  return 1
-}
-
-function tileNoun(count: number): string {
-  const mod10 = count % 10
-  const mod100 = count % 100
-  if (mod10 === 1 && mod100 !== 11) return 'плитка'
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'плитки'
-  return 'плиток'
-}
-
-function clamp01(value: number): number {
-  return Phaser.Math.Clamp(value, 0, 1)
+function chapterRoman(chapter: ChapterId): string {
+  return chapter === 1 ? 'Ⅰ' : chapter === 2 ? 'Ⅱ' : 'Ⅲ'
 }
 
 /**
@@ -611,18 +414,19 @@ function drawGlyph(
 class BridgeScene extends Phaser.Scene {
   private readonly callbacks: SceneCallbacks
   private readonly reducedMotion: boolean
+  private readonly startLevelIndex: number
 
   private levelIndex = 0
   private level: Level = LEVELS[0]
-  private runStars = 0
 
   private phase: Phase = 'pick'
-  private timeLeftMs = LEVEL_SECONDS * 1000
-  private lastSecond = LEVEL_SECONDS
+  private timeLeftMs = LEVELS[0].seconds * 1000
+  private lastSecond = LEVELS[0].seconds
   private selected = new Set<string>()
   private understanding = 0
   private attempts = 0
   private stars = 0
+  private levelScore = 0
   private notice = ''
   private lastLine = ''
   private verdict: Verdict | null = null
@@ -634,7 +438,7 @@ class BridgeScene extends Phaser.Scene {
   private selectedText!: Phaser.GameObjects.Text
 
   private presenter!: Phaser.GameObjects.Container
-  private audience!: Phaser.GameObjects.Container
+  private audienceContainer!: Phaser.GameObjects.Container
   private faceGfx!: Phaser.GameObjects.Graphics
   private bubble!: Phaser.GameObjects.Container
   private bubbleBg!: Phaser.GameObjects.Graphics
@@ -651,7 +455,6 @@ class BridgeScene extends Phaser.Scene {
 
   private tiles: TileView[] = []
   private overlay: Phaser.GameObjects.Container | null = null
-  private nextEvent?: Phaser.Time.TimerEvent
   private flowCalls: Phaser.Time.TimerEvent[] = []
   private timerPulse?: Phaser.Tweens.Tween
 
@@ -659,35 +462,40 @@ class BridgeScene extends Phaser.Scene {
   private audio: AudioContext | null = null
   private alive = true
 
-  constructor(callbacks: SceneCallbacks) {
+  constructor(callbacks: SceneCallbacks, startLevel = 0) {
     super('bridge-gap')
     this.callbacks = callbacks
     this.reducedMotion = callbacks.reducedMotion
+    this.startLevelIndex = Phaser.Math.Clamp(Math.round(startLevel), 0, LEVELS.length - 1)
+    this.levelIndex = this.startLevelIndex
   }
 
   init(data?: object) {
     const payload = (data ?? {}) as SceneData
-    this.levelIndex = Phaser.Math.Clamp(Math.round(payload.level ?? 0), 0, LEVELS.length - 1)
-    this.runStars = Math.max(0, payload.runStars ?? 0)
+    this.levelIndex = Phaser.Math.Clamp(
+      Math.round(payload.level ?? this.startLevelIndex),
+      0,
+      LEVELS.length - 1,
+    )
   }
 
   create() {
     this.alive = true
     this.level = LEVELS[this.levelIndex]
     this.phase = 'pick'
-    this.timeLeftMs = LEVEL_SECONDS * 1000
-    this.lastSecond = LEVEL_SECONDS
+    this.timeLeftMs = this.level.seconds * 1000
+    this.lastSecond = this.level.seconds
     this.selected = new Set()
     this.understanding = 0
     this.attempts = 0
     this.stars = 0
+    this.levelScore = 0
     this.notice = ''
     this.lastLine = ''
     this.verdict = null
     this.actionValue = 0.92
     this.actionDone = false
     this.overlay = null
-    this.nextEvent = undefined
     this.flowCalls = []
     this.thinkingTweens = []
     this.timerPulse = undefined
@@ -732,7 +540,7 @@ class BridgeScene extends Phaser.Scene {
     this.muted = muted
   }
 
-  explain() {
+  requestExplain() {
     if (!this.alive) return
     if (this.phase !== 'pick') return
     if (this.selected.size < MIN_TILES) {
@@ -741,7 +549,7 @@ class BridgeScene extends Phaser.Scene {
       this.playDeny()
       return
     }
-    if (this.selected.size > MAX_TILES) return
+    if (this.selected.size > this.level.maxTiles) return
 
     const picked = this.level.tiles
       .filter((tile) => this.selected.has(tile.id))
@@ -775,42 +583,65 @@ class BridgeScene extends Phaser.Scene {
 
   advance() {
     if (!this.alive) return
-    this.clearNextEvent()
     if (this.phase === 'failed') {
       this.retryLevel()
       return
     }
-    if (this.phase === 'complete') {
-      this.restartRun()
-      return
-    }
     if (this.phase !== 'clear') return
-    if (this.levelIndex < LEVELS.length - 1) {
-      this.scene.restart({
-        level: this.levelIndex + 1,
-        runStars: this.runStars,
-      })
+    if (isBossLevel(this.level)) {
+      this.callbacks.onExit()
       return
     }
-    this.showComplete()
-  }
-
-  restartRun() {
-    if (!this.alive) return
-    this.scene.restart({ level: 0, runStars: 0 })
-  }
-
-  private retryLevel() {
-    if (!this.alive) return
     this.scene.restart({
-      level: this.levelIndex,
-      runStars: this.runStars,
+      level: this.levelIndex + 1,
     })
   }
 
-  private clearNextEvent() {
-    this.nextEvent?.remove(false)
-    this.nextEvent = undefined
+  retryLevel() {
+    if (!this.alive) return
+    this.scene.restart({
+      level: this.levelIndex,
+    })
+  }
+
+  toggleTile(id: string) {
+    if (!this.alive || this.phase !== 'pick') return
+    const view = this.tiles.find((entry) => entry.tile.id === id)
+    if (!view) return
+    if (this.selected.has(id)) {
+      this.selected.delete(id)
+      this.notice = ''
+      this.playTile(false)
+    } else if (this.selected.size >= this.level.maxTiles) {
+      this.notice = `${this.level.maxTiles} MAX`
+      this.updateStatus()
+      this.playDeny()
+      return
+    } else {
+      this.selected.add(id)
+      this.notice = ''
+      this.playTile(true)
+    }
+    this.tiles.forEach((entry) => this.drawTile(entry))
+    const lift = this.selected.has(id) ? 2 : 0
+    if (!this.reducedMotion) {
+      this.tweens.killTweensOf(view.container)
+      this.tweens.add({
+        targets: view.container,
+        y: view.baseY - lift,
+        duration: 120,
+        ease: 'Cubic.easeOut',
+      })
+      this.tweens.add({
+        targets: view.container,
+        scale: 1.015,
+        duration: 90,
+        yoyo: true,
+        ease: 'Sine.easeOut',
+      })
+    }
+    this.updateStatus()
+    this.report()
   }
 
   private later(ms: number, callback: () => void) {
@@ -835,7 +666,6 @@ class BridgeScene extends Phaser.Scene {
   private onShutdown() {
     this.alive = false
     this.detachInput()
-    this.clearNextEvent()
     this.flowCalls.forEach((event) => event.remove(false))
     this.flowCalls = []
     this.thinkingTweens.forEach((tween) => tween.stop())
@@ -849,13 +679,16 @@ class BridgeScene extends Phaser.Scene {
   private onDestroy() {
     this.alive = false
     this.detachInput()
-    this.audio?.close()
+    void this.audio?.close()
     this.audio = null
   }
 
   private onPointerDown(_pointer: Phaser.Input.Pointer) {
     if (!this.alive) return
-    if (this.phase === 'clear' || this.phase === 'failed' || this.phase === 'complete') {
+    if (
+      (this.phase === 'clear' || this.phase === 'failed') &&
+      this.overlay
+    ) {
       this.advance()
     }
   }
@@ -875,12 +708,12 @@ class BridgeScene extends Phaser.Scene {
       if (tag === 'BUTTON' || activeTag === 'BUTTON') return
       event.preventDefault()
       if (event.repeat) return
-      if (this.phase === 'pick') this.explain()
+      if (this.phase === 'pick') this.requestExplain()
       else if (this.phase !== 'explaining') this.advance()
       return
     }
 
-    if (/^[1-6]$/.test(event.key) && !event.repeat && this.phase === 'pick') {
+    if (/^[1-8]$/.test(event.key) && !event.repeat && this.phase === 'pick') {
       const index = Number(event.key) - 1
       const view = this.tiles[index]
       if (view) {
@@ -891,38 +724,43 @@ class BridgeScene extends Phaser.Scene {
     }
 
     if ((event.key === 'r' || event.key === 'R') && !event.repeat) {
-      if (this.phase === 'complete') this.restartRun()
-      else if (this.phase === 'clear') this.advance()
-      else if (this.phase !== 'explaining') this.retryLevel()
+      if (this.phase !== 'explaining') this.retryLevel()
+      return
+    }
+
+    if ((event.key === 'm' || event.key === 'M' || event.key === 'Escape') && !event.repeat) {
+      event.preventDefault()
+      this.callbacks.onExit()
     }
   }
 
   private drawChrome() {
     const g = this.add.graphics()
-    const segWidth = (600 - 12) / 3
+    const gap = 4
+    const segWidth = (600 - gap * 11) / 12
     LEVELS.forEach((_, index) => {
       const completed = index < this.levelIndex
       const current = index === this.levelIndex
       g.fillStyle(completed ? C.teal : current ? C.accent : C.darkLine, current ? 1 : 0.75)
-      g.fillRoundedRect(20 + index * (segWidth + 6), 6, segWidth, 4, 2)
+      g.fillRoundedRect(20 + index * (segWidth + gap), 6, segWidth, 4, 2)
     })
 
     this.add.text(
       24,
-      20,
-      `ПЕРЕСКАЗ · ${String(this.levelIndex + 1).padStart(2, '0')} / 03`,
+      18,
+      `ПЕРЕСКАЗ · ${chapterRoman(this.level.chapter)} · ${String(this.level.id).padStart(2, '0')} / ${TOTAL_LEVELS}`,
       {
         fontFamily: FONT_MONO,
         fontSize: '10px',
         color: HEX.muted,
       },
     )
-    this.add.text(24, 38, this.level.audience.name, {
+    this.add.text(24, 36, this.level.audience.name, {
       fontFamily: FONT_SERIF,
-      fontSize: '28px',
+      fontSize: '27px',
       color: HEX.cream,
     })
-    this.add.text(24, 72, this.level.audience.role, {
+    this.add.text(24, 69, this.level.audience.role, {
       fontFamily: FONT_SANS,
       fontSize: '11px',
       color: HEX.muted,
@@ -961,23 +799,22 @@ class BridgeScene extends Phaser.Scene {
       g.lineBetween(40, y, 600, y)
     }
 
-    // A single, bold framed print. No other wall decoration.
     g.fillStyle(C.paper2, 1)
-    g.fillRoundedRect(212, 126, 88, 72, 4)
+    g.fillRoundedRect(524, 118, 88, 72, 4)
     g.lineStyle(2, 0xffffff, 0.9)
-    g.strokeRoundedRect(218, 132, 76, 60, 2)
+    g.strokeRoundedRect(530, 124, 76, 60, 2)
     g.fillStyle(C.teal, 0.85)
-    g.fillCircle(246, 158, 18)
+    g.fillCircle(558, 150, 18)
     g.fillStyle(C.accent, 0.85)
     g.beginPath()
-    g.arc(270, 172, 16, Math.PI, Math.PI * 2, false)
-    g.lineTo(270, 172)
+    g.arc(582, 164, 16, Math.PI, Math.PI * 2, false)
+    g.lineTo(582, 164)
     g.closePath()
     g.fillPath()
     g.lineStyle(2, C.gold, 0.9)
-    g.lineBetween(226, 184, 284, 148)
+    g.lineBetween(538, 176, 596, 140)
     g.fillStyle(C.paper, 1)
-    g.fillCircle(246, 158, 7)
+    g.fillCircle(558, 150, 7)
   }
 
   private drawDesk() {
@@ -997,7 +834,6 @@ class BridgeScene extends Phaser.Scene {
     g.lineStyle(1, 0xffffff, 0.45)
     g.lineBetween(42, 344, 598, 344)
 
-    // Coffee, plant, papers: three small anchors that make the desk a place.
     g.fillStyle(C.card, 1)
     g.fillRoundedRect(76, 306, 24, 22, 4)
     g.lineStyle(2, C.card, 1)
@@ -1194,7 +1030,7 @@ class BridgeScene extends Phaser.Scene {
     this.faceGfx = this.add.graphics()
     container.add(g)
     container.add(this.faceGfx)
-    this.audience = container
+    this.audienceContainer = container
     this.paintMood('thought')
 
     if (!this.reducedMotion) {
@@ -1298,10 +1134,10 @@ class BridgeScene extends Phaser.Scene {
   private react(mood: Mood) {
     this.paintMood(mood)
     if (this.reducedMotion) return
-    this.tweens.killTweensOf(this.audience)
+    this.tweens.killTweensOf(this.audienceContainer)
     if (mood === 'happy') {
       this.tweens.add({
-        targets: this.audience,
+        targets: this.audienceContainer,
         y: 332,
         scaleX: 1.02,
         scaleY: 1.02,
@@ -1311,27 +1147,27 @@ class BridgeScene extends Phaser.Scene {
       })
     } else if (mood === 'annoyed') {
       this.tweens.add({
-        targets: this.audience,
+        targets: this.audienceContainer,
         angle: 2,
         duration: 90,
         yoyo: true,
         repeat: 2,
         ease: 'Sine.easeInOut',
-        onComplete: () => this.audience.setAngle(0),
+        onComplete: () => this.audienceContainer.setAngle(0),
       })
     } else if (mood === 'confused') {
       this.tweens.add({
-        targets: this.audience,
+        targets: this.audienceContainer,
         angle: -2,
         duration: 110,
         yoyo: true,
         repeat: 1,
         ease: 'Sine.easeInOut',
-        onComplete: () => this.audience.setAngle(0),
+        onComplete: () => this.audienceContainer.setAngle(0),
       })
     } else {
       this.tweens.add({
-        targets: this.audience,
+        targets: this.audienceContainer,
         y: 338,
         duration: 150,
         yoyo: true,
@@ -1355,32 +1191,53 @@ class BridgeScene extends Phaser.Scene {
   }
 
   private buildConcern() {
-    const container = this.add.container(352, 104)
+    const container = this.add.container(320, 132)
     const g = this.add.graphics()
-    g.fillStyle(C.card, 1)
-    g.fillRoundedRect(0, 0, 192, 58, 16)
-    g.lineStyle(1.4, C.line, 1)
-    g.strokeRoundedRect(0, 0, 192, 58, 16)
-    g.fillStyle(C.line, 0.9)
-    g.fillCircle(166, 66, 4)
-    g.fillCircle(177, 76, 3)
-    g.fillCircle(185, 84, 2)
-
-    this.level.concern.forEach((glyph, index) => {
-      const cx = 30 + index * 44
-      g.fillStyle(C.paper2, 1)
-      g.fillCircle(cx, 29, 17)
-      g.lineStyle(1, C.line, 1)
-      g.strokeCircle(cx, 29, 17)
-      drawGlyph(g, glyph, cx, 29, 22, C.ink, 0.9)
-    })
-    g.fillStyle(0xf8e6df, 1)
-    g.fillCircle(154, 29, 17)
-    g.lineStyle(1, C.accent, 0.5)
-    g.strokeCircle(154, 29, 17)
-    drawGlyph(g, 'question', 154, 29, 22, C.accentDark, 0.95)
-
     container.add(g)
+    const two = Boolean(this.level.second)
+
+    const drawCard = (
+      x: number,
+      width: number,
+      title: string,
+      glyphs: Glyph[],
+    ) => {
+      g.fillStyle(C.card, 1)
+      g.fillRoundedRect(x, -34, width, 68, 15)
+      g.lineStyle(1.4, C.line, 1)
+      g.strokeRoundedRect(x, -34, width, 68, 15)
+      container.add(
+        this.add.text(x + 12, -27, title, {
+          fontFamily: FONT_MONO,
+          fontSize: '9px',
+          color: HEX.dim,
+        }),
+      )
+
+      const chips: Glyph[] = [...glyphs, 'question']
+      const step = 38
+      const start = x + width / 2 - ((chips.length - 1) * step) / 2
+      chips.forEach((glyph, index) => {
+        const cx = start + index * step
+        const isQuestion = glyph === 'question'
+        g.fillStyle(isQuestion ? 0xf8e6df : C.paper2, 1)
+        g.fillCircle(cx, 11, 15)
+        g.lineStyle(1, isQuestion ? C.accent : C.line, isQuestion ? 0.55 : 1)
+        g.strokeCircle(cx, 11, 15)
+        drawGlyph(g, glyph, cx, 11, 19, isQuestion ? C.accentDark : C.ink, 0.95)
+      })
+      g.fillStyle(C.line, 0.9)
+      g.fillCircle(x + width - 14, 38, 3)
+      g.fillCircle(x + width - 5, 46, 2)
+    }
+
+    if (two && this.level.second) {
+      drawCard(-200, 196, this.level.audience.tag, this.level.concern)
+      drawCard(4, 196, this.level.second.tag, this.level.second.concern)
+    } else {
+      drawCard(-98, 196, this.level.audience.tag, this.level.concern)
+    }
+
     this.concern = container
     if (!this.reducedMotion) {
       container.setAlpha(0)
@@ -1412,13 +1269,13 @@ class BridgeScene extends Phaser.Scene {
   }
 
   private buildBubble() {
-    this.bubble = this.add.container(300, 106).setVisible(false)
+    this.bubble = this.add.container(280, 106).setVisible(false)
     this.bubbleBg = this.add.graphics()
-    this.bubbleText = this.add.text(17, 16, '', {
+    this.bubbleText = this.add.text(18, 16, '', {
       fontFamily: FONT_SANS,
-      fontSize: '19px',
+      fontSize: '20px',
       color: HEX.ink,
-      wordWrap: { width: 268, useAdvancedWrap: true },
+      wordWrap: { width: BUBBLE_W - 34, useAdvancedWrap: true },
       lineSpacing: 3,
     })
     this.thinkingDots = this.add.container(0, 0).setVisible(false)
@@ -1483,8 +1340,10 @@ class BridgeScene extends Phaser.Scene {
     this.thinkingDots.setVisible(false)
     this.bubbleText.setVisible(true)
     this.bubbleText.setText(this.level.retell[verdict.reason])
-    this.bubbleText.setColor(verdict.success ? HEX.green : verdict.score >= 60 ? HEX.ink : HEX.red)
-    const height = Phaser.Math.Clamp(this.bubbleText.height + 26, 76, 120)
+    this.bubbleText.setColor(
+      verdict.success ? HEX.green : verdict.score >= 60 ? HEX.ink : HEX.red,
+    )
+    const height = Phaser.Math.Clamp(this.bubbleText.height + 26, 76, 132)
     const tone = verdict.success ? 'clear' : verdict.score >= TARGET ? 'neutral' : 'wrong'
     this.drawBubbleBg(height, tone)
     this.bubble.setY(214 - height)
@@ -1496,14 +1355,15 @@ class BridgeScene extends Phaser.Scene {
     const fill = tone === 'clear' ? 0xe8f1ea : tone === 'wrong' ? 0xf9e8e1 : C.card
     const stroke = tone === 'clear' ? C.green : tone === 'wrong' ? C.accent : C.line
     const g = this.bubbleBg
+    const tailX = 238
     g.clear()
     g.fillStyle(fill, 1)
-    g.fillRoundedRect(0, 0, 300, height, 16)
-    g.fillTriangle(184, height - 1, 206, height - 1, 192, height + 14)
+    g.fillRoundedRect(0, 0, BUBBLE_W, height, 16)
+    g.fillTriangle(tailX, height - 1, tailX + 22, height - 1, tailX + 11, height + 14)
     g.lineStyle(1.4, stroke, 0.9)
-    g.strokeRoundedRect(0, 0, 300, height, 16)
-    g.lineBetween(184, height - 1, 192, height + 14)
-    g.lineBetween(192, height + 14, 206, height - 1)
+    g.strokeRoundedRect(0, 0, BUBBLE_W, height, 16)
+    g.lineBetween(tailX, height - 1, tailX + 11, height + 14)
+    g.lineBetween(tailX + 11, height + 14, tailX + 22, height - 1)
   }
 
   private applyVerdict() {
@@ -1525,7 +1385,7 @@ class BridgeScene extends Phaser.Scene {
       this.timerPulse?.stop()
       this.timerPulse = undefined
       this.stars = starsFor(this.attempts)
-      this.runStars += this.stars
+      this.levelScore = scoreForLevel(verdict, this.timeLeftMs, this.attempts)
       this.timeLeftMs = Math.max(this.timeLeftMs, 0)
       this.notice = ''
       this.lastSecond = Math.ceil(this.timeLeftMs / 1000)
@@ -1535,11 +1395,7 @@ class BridgeScene extends Phaser.Scene {
       this.playClear()
       this.playPropAction()
       this.burstSuccess()
-      this.later(750, () => this.showClearOverlay())
-      this.nextEvent = this.time.delayedCall(2200, () => {
-        this.nextEvent = undefined
-        if (this.alive) this.advance()
-      })
+      this.later(650, () => this.showClearOverlay())
       return
     }
 
@@ -1558,7 +1414,7 @@ class BridgeScene extends Phaser.Scene {
       return
     }
 
-    this.later(760, () => {
+    this.later(780, () => {
       this.phase = 'pick'
       this.setTilesEnabled(true)
       this.updateStatus()
@@ -1616,7 +1472,7 @@ class BridgeScene extends Phaser.Scene {
       const x = left + index * (segment + gap)
       g.fillStyle(0x2a3a41, 1)
       g.fillRoundedRect(x, top, segment, 8, 2)
-      const fill = clamp01((value - index * 10) / 10)
+      const fill = Phaser.Math.Clamp((value - index * 10) / 10, 0, 1)
       if (fill > 0) {
         g.fillStyle(color, 1)
         g.fillRoundedRect(x, top, Math.max(2, segment * fill), 8, 2)
@@ -1626,7 +1482,9 @@ class BridgeScene extends Phaser.Scene {
     g.lineStyle(1, C.cream, 0.45)
     g.lineBetween(markerX, top - 3, markerX, top + 11)
     this.meterValueText.setText(String(Math.round(value)))
-    this.meterValueText.setColor(value >= TARGET ? '#8fd0c2' : value >= 45 ? '#e8b86a' : '#f0a184')
+    this.meterValueText.setColor(
+      value >= TARGET ? '#8fd0c2' : value >= 45 ? '#e8b86a' : '#f0a184',
+    )
   }
 
   private updateTimer() {
@@ -1648,26 +1506,24 @@ class BridgeScene extends Phaser.Scene {
   private updateHud() {
     this.updateTimer()
     this.drawMeter(this.understanding)
-    this.selectedText.setText(`${this.selected.size} / ${MAX_TILES}`)
+    this.selectedText.setText(`${this.selected.size} / ${this.level.maxTiles}`)
   }
 
   private updateStatus() {
-    this.selectedText.setText(`${this.selected.size} / ${MAX_TILES}`)
+    this.selectedText.setText(`${this.selected.size} / ${this.level.maxTiles}`)
     let text = ''
     if (this.notice) {
       text = this.notice
     } else if (this.phase === 'pick') {
-      if (this.selected.size === 0) text = '3–5'
+      if (this.selected.size === 0) text = `${MIN_TILES}–${this.level.maxTiles}`
       else if (this.selected.size < MIN_TILES) text = `+${MIN_TILES - this.selected.size}`
       else text = '▶'
     } else if (this.phase === 'explaining') {
-      text = 'LISTEN'
+      text = '…'
     } else if (this.phase === 'clear') {
       text = '✓'
-    } else if (this.phase === 'failed') {
-      text = 'TIME'
     } else {
-      text = 'CLEAR'
+      text = 'TIME'
     }
     this.statusText.setText(text)
     this.statusText.setColor(this.notice && this.phase === 'pick' ? '#f0a184' : HEX.cream)
@@ -1872,13 +1728,20 @@ class BridgeScene extends Phaser.Scene {
   }
 
   private buildTiles() {
-    this.add.text(22, 382, 'ПЛИТКИ · 3–5', {
+    const count = this.level.tiles.length
+    const rows = Math.ceil(count / 2)
+    const compact = rows >= 4
+    const tileHeight = compact ? 58 : 76
+    const step = compact ? 66 : 88
+    const firstY = compact ? 436 : 446
+
+    this.add.text(22, 382, `ПЛИТКИ · ${MIN_TILES}–${this.level.maxTiles}`, {
       fontFamily: FONT_MONO,
       fontSize: '10px',
       color: HEX.muted,
     })
     this.selectedText = this.add
-      .text(618, 382, `0 / ${MAX_TILES}`, {
+      .text(618, 382, `0 / ${this.level.maxTiles}`, {
         fontFamily: FONT_MONO,
         fontSize: '10px',
         color: HEX.muted,
@@ -1886,23 +1749,25 @@ class BridgeScene extends Phaser.Scene {
       .setOrigin(1, 0)
 
     this.level.tiles.forEach((tile, index) => {
-      const column = index % 2
       const row = Math.floor(index / 2)
-      const cx = 168 + column * 304
-      const baseY = 443 + row * 90
+      const column = index % 2
+      const lastOdd = index === count - 1 && count % 2 === 1
+      const cx = lastOdd ? 320 : 168 + column * 304
+      const baseY = firstY + row * step
       const container = this.add.container(cx, baseY)
       const bg = this.add.graphics()
+      const glyphRadius = compact ? 19 : 24
       const glyph = this.add.graphics().setPosition(-112, 0)
       const label = this.add
-        .text(-76, 0, tile.label, {
+        .text(-78, 0, tile.label, {
           fontFamily: FONT_SANS,
-          fontSize: '22px',
+          fontSize: compact ? '19px' : '21px',
           color: HEX.ink,
           wordWrap: { width: 188, useAdvancedWrap: true },
         })
         .setOrigin(0, 0.5)
       const badge = this.add
-        .text(130, -25, String(index + 1), {
+        .text(130, -tileHeight / 2 + 9, String(index + 1), {
           fontFamily: FONT_MONO,
           fontSize: '10px',
           color: HEX.dim,
@@ -1911,7 +1776,7 @@ class BridgeScene extends Phaser.Scene {
         .setOrigin(1, 0.5)
       container.add([bg, glyph, label, badge])
       const zone = this.add
-        .zone(cx, baseY, 292, 82)
+        .zone(cx, baseY, 292, tileHeight + 8)
         .setInteractive({ useHandCursor: true })
       zone.on('pointerdown', () => this.toggleTile(tile.id))
       zone.on('pointerover', () => this.hoverTile(tile.id, true))
@@ -1926,41 +1791,58 @@ class BridgeScene extends Phaser.Scene {
         badge,
         zone,
         baseY,
+        height: tileHeight,
+        glyphRadius,
         hovered: false,
       }
       this.tiles.push(view)
       this.drawTile(view)
     })
 
-    this.statusText = this.add.text(22, 680, '', {
+    this.statusText = this.add.text(22, 692, '', {
       fontFamily: FONT_SANS,
-      fontSize: '17px',
+      fontSize: '16px',
       color: HEX.cream,
     })
   }
 
   private drawTile(view: TileView) {
     const selected = this.selected.has(view.tile.id)
-    const dimmed = this.phase === 'pick' && this.selected.size >= MAX_TILES && !selected
+    const dimmed =
+      this.phase === 'pick' &&
+      this.selected.size >= this.level.maxTiles &&
+      !selected
     const g = view.bg
     const width = 292
-    const height = 82
+    const height = view.height
     g.clear()
     g.fillStyle(selected ? 0xfff4e9 : C.card, 1)
     g.fillRoundedRect(-width / 2, -height / 2, width, height, 12)
-    g.lineStyle(selected ? 2.4 : 1.2, selected ? C.accent : view.hovered ? C.gold : C.line, 1)
+    g.lineStyle(
+      selected ? 2.4 : 1.2,
+      selected ? C.accent : view.hovered ? C.gold : C.line,
+      1,
+    )
     g.strokeRoundedRect(-width / 2, -height / 2, width, height, 12)
     if (selected) {
       g.fillStyle(C.accent, 1)
-      g.fillRoundedRect(-width / 2 + 8, -height / 2 + 15, 4, height - 30, 2)
+      g.fillRoundedRect(-width / 2 + 8, -height / 2 + 14, 4, height - 28, 2)
     }
     g.fillStyle(selected ? C.accent : C.paper2, 1)
-    g.fillCircle(-112, 0, 25)
+    g.fillCircle(-112, 0, view.glyphRadius)
     g.lineStyle(1, selected ? C.accentDark : C.line, 0.9)
-    g.strokeCircle(-112, 0, 25)
+    g.strokeCircle(-112, 0, view.glyphRadius)
 
     view.glyph.clear()
-    drawGlyph(view.glyph, view.tile.glyph, 0, 0, 30, selected ? C.cream : C.ink, 0.95)
+    drawGlyph(
+      view.glyph,
+      view.tile.glyph,
+      0,
+      0,
+      view.glyphRadius + 6,
+      selected ? C.cream : C.ink,
+      0.95,
+    )
     view.label.setColor(selected ? HEX.accentDark : HEX.ink)
     view.badge.setText(String(this.level.tiles.indexOf(view.tile) + 1))
     view.badge.setColor(selected ? '#fffaf1' : HEX.dim)
@@ -1972,7 +1854,7 @@ class BridgeScene extends Phaser.Scene {
     if (!this.alive || this.phase !== 'pick') return
     const view = this.tiles.find((entry) => entry.tile.id === id)
     if (!view) return
-    const dimmed = this.selected.size >= MAX_TILES && !this.selected.has(id)
+    const dimmed = this.selected.size >= this.level.maxTiles && !this.selected.has(id)
     if (dimmed) return
     view.hovered = hovered
     this.drawTile(view)
@@ -1987,46 +1869,6 @@ class BridgeScene extends Phaser.Scene {
     })
   }
 
-  private toggleTile(id: string) {
-    if (!this.alive || this.phase !== 'pick') return
-    const view = this.tiles.find((entry) => entry.tile.id === id)
-    if (!view) return
-    if (this.selected.has(id)) {
-      this.selected.delete(id)
-      this.notice = ''
-      this.playTile(false)
-    } else if (this.selected.size >= MAX_TILES) {
-      this.notice = `${MAX_TILES} MAX`
-      this.updateStatus()
-      this.playDeny()
-      return
-    } else {
-      this.selected.add(id)
-      this.notice = ''
-      this.playTile(true)
-    }
-    this.tiles.forEach((entry) => this.drawTile(entry))
-    const lift = this.selected.has(id) ? 2 : 0
-    if (!this.reducedMotion) {
-      this.tweens.killTweensOf(view.container)
-      this.tweens.add({
-        targets: view.container,
-        y: view.baseY - lift,
-        duration: 120,
-        ease: 'Cubic.easeOut',
-      })
-      this.tweens.add({
-        targets: view.container,
-        scale: 1.015,
-        duration: 90,
-        yoyo: true,
-        ease: 'Sine.easeOut',
-      })
-    }
-    this.updateStatus()
-    this.report()
-  }
-
   private setTilesEnabled(enabled: boolean) {
     if (!this.alive) return
     this.tiles.forEach((view) => {
@@ -2038,22 +1880,12 @@ class BridgeScene extends Phaser.Scene {
 
   private showClearOverlay() {
     if (this.phase !== 'clear') return
-    this.showOverlay('clear')
-  }
-
-  private showComplete() {
-    this.phase = 'complete'
-    this.notice = ''
-    this.updateStatus()
-    this.report()
-    this.playComplete()
-    this.showOverlay('complete')
+    this.showOverlay(isBossLevel(this.level) ? 'final' : 'clear')
   }
 
   private fail() {
-    if (this.phase === 'failed' || this.phase === 'clear' || this.phase === 'complete') return
+    if (this.phase === 'failed' || this.phase === 'clear') return
     this.phase = 'failed'
-    this.clearNextEvent()
     this.flowCalls.forEach((event) => event.remove(false))
     this.flowCalls = []
     this.timerPulse?.stop()
@@ -2066,99 +1898,92 @@ class BridgeScene extends Phaser.Scene {
     this.showOverlay('failed')
   }
 
-  private showOverlay(kind: 'clear' | 'failed' | 'complete') {
+  private showOverlay(kind: 'clear' | 'failed' | 'final') {
     this.overlay?.destroy(true)
     const container = this.add.container(0, 0).setDepth(50)
-    const scrim = this.add
-      .rectangle(0, 0, W, H, 0x08131a, 0.62)
-      .setOrigin(0, 0)
+    const scrim = this.add.rectangle(0, 0, W, H, 0x08131a, 0.62).setOrigin(0, 0)
     container.add(scrim)
 
     const cx = W / 2
     const cy = 360
-    const width = 392
-    const height = 262
+    const width = 400
+    const height = 282
     const plate = this.add.graphics()
     plate.fillStyle(C.paper, 1)
     plate.fillRoundedRect(cx - width / 2, cy - height / 2, width, height, 20)
-    plate.lineStyle(1.5, kind === 'failed' ? C.accent : kind === 'complete' ? C.gold : C.teal, 0.8)
+    plate.lineStyle(
+      1.5,
+      kind === 'failed' ? C.accent : kind === 'final' ? C.gold : C.teal,
+      0.8,
+    )
     plate.strokeRoundedRect(cx - width / 2, cy - height / 2, width, height, 20)
     container.add(plate)
 
     const eyebrow =
-      kind === 'complete'
-        ? 'RUN'
-        : `CASE ${String(this.levelIndex + 1).padStart(2, '0')}`
+      kind === 'final' ? 'ФИНАЛ' : kind === 'failed' ? 'ВРЕМЯ' : `СЛУШАТЕЛЬ · ${chapterRoman(this.level.chapter)}`
     container.add(
       this.add
-        .text(cx, cy - 97, eyebrow, {
+        .text(cx, cy - 104, eyebrow, {
           fontFamily: FONT_MONO,
-          fontSize: '11px',
+          fontSize: '10px',
           color: kind === 'failed' ? '#9a351e' : '#4b675d',
         })
         .setOrigin(0.5),
     )
 
-    const title = kind === 'failed' ? '✕' : '✓'
+    const title = kind === 'failed' ? '✕' : kind === 'final' ? '★' : '✓'
     container.add(
       this.add
-        .text(cx, cy - 64, title, {
+        .text(cx, cy - 72, title, {
           fontFamily: FONT_SERIF,
-          fontSize: '34px',
+          fontSize: '36px',
           color: HEX.ink,
         })
         .setOrigin(0.5),
     )
 
     const subtitle =
-      kind === 'complete'
-        ? `${this.runStars}/9 ★`
-        : kind === 'failed'
-          ? 'TIME'
-          : '✓'
-    const subtitleText = this.add
-      .text(cx, cy - 20, subtitle, {
-        fontFamily: FONT_SANS,
-        fontSize: '17px',
-        color: kind === 'failed' ? HEX.red : kind === 'complete' ? '#6b5418' : '#24513d',
-        align: 'center',
-        wordWrap: { width: 330, useAdvancedWrap: true },
-      })
-      .setOrigin(0.5)
-    container.add(subtitleText)
+      kind === 'failed'
+        ? 'TIME'
+        : kind === 'final'
+          ? `${this.level.action} · ${this.levelScore} ${scoreNoun(this.levelScore)}`
+          : this.level.action
+    container.add(
+      this.add
+        .text(cx, cy - 24, subtitle, {
+          fontFamily: FONT_SANS,
+          fontSize: '16px',
+          color: kind === 'failed' ? HEX.red : '#24513d',
+          align: 'center',
+          wordWrap: { width: 340, useAdvancedWrap: true },
+        })
+        .setOrigin(0.5),
+    )
 
     const starsGfx = this.add.graphics()
-    if (kind === 'complete') {
-      for (let index = 0; index < 9; index += 1) {
-        const col = index % 3
-        const row = Math.floor(index / 3)
-        this.drawStar(starsGfx, cx - 54 + col * 54, cy + 24 + row * 28, 10, index < this.runStars)
-      }
-    } else if (kind === 'clear') {
-      for (let index = 0; index < 3; index += 1) {
-        this.drawStar(starsGfx, cx - 42 + index * 42, cy + 34, 13, index < this.stars)
-      }
+    if (kind === 'failed') {
+      container.add(
+        this.add
+          .text(cx, cy + 24, '0 / 3', {
+            fontFamily: FONT_MONO,
+            fontSize: '11px',
+            color: '#8a6a58',
+          })
+          .setOrigin(0.5),
+      )
     } else {
-      const loss = this.add
-        .text(cx, cy + 34, '0 / 3', {
-          fontFamily: FONT_MONO,
-          fontSize: '11px',
-          color: '#8a6a58',
-        })
-        .setOrigin(0.5)
-      container.add(loss)
+      for (let index = 0; index < 3; index += 1) {
+        this.drawStar(starsGfx, cx - 42 + index * 42, cy + 26, 13, index < this.stars)
+      }
     }
     container.add(starsGfx)
 
-    const hint =
-      kind === 'failed'
-        ? '↻'
-        : '▶'
+    const hint = kind === 'failed' ? '↻' : kind === 'final' ? '▦' : '▶'
     container.add(
       this.add
-        .text(cx, cy + 100, hint, {
+        .text(cx, cy + 96, hint, {
           fontFamily: FONT_MONO,
-          fontSize: '11px',
+          fontSize: '16px',
           color: '#6f7d75',
         })
         .setOrigin(0.5),
@@ -2231,23 +2056,32 @@ class BridgeScene extends Phaser.Scene {
   private report() {
     this.callbacks.onStats({
       level: this.levelIndex,
+      levelId: this.level.id,
+      chapter: this.level.chapter,
       phase: this.phase,
       tiles: this.level.tiles.map((tile) => ({
+        id: tile.id,
         label: tile.label,
+        role: tile.role,
         selected: this.selected.has(tile.id),
       })),
       selectedCount: this.selected.size,
       understanding: Math.round(this.understanding),
       attempts: this.attempts,
       stars: this.stars,
-      runStars: this.runStars,
+      score: this.levelScore,
+      maxTiles: this.level.maxTiles,
       lastLine: this.lastLine,
       goal: this.level.goal,
       audience: this.level.audience.name,
       role: this.level.audience.role,
       tag: this.level.audience.tag,
       gender: this.level.audience.gender,
+      secondName: this.level.second?.name ?? '',
+      secondRole: this.level.second?.role ?? '',
+      secondTag: this.level.second?.tag ?? '',
       notice: this.notice,
+      boss: Boolean(this.level.boss),
     })
   }
 
@@ -2328,62 +2162,495 @@ class BridgeScene extends Phaser.Scene {
   private playTimeout() {
     this.tone(190, 0.45, 'sine', 0.038, 62)
   }
-
-  private playComplete() {
-    const notes = [392, 523, 659, 784, 1046]
-    notes.forEach((note, index) => {
-      this.toneLater(index * 95, () => this.tone(note, 0.24, 'triangle', 0.028))
-    })
-  }
-}
-
-const INITIAL_STATS: BridgeStats = {
-  level: 0,
-  phase: 'pick',
-  tiles: LEVELS[0].tiles.map((tile) => ({ label: tile.label, selected: false })),
-  selectedCount: 0,
-  understanding: 0,
-  attempts: 0,
-  stars: 0,
-  runStars: 0,
-  lastLine: '',
-  goal: LEVELS[0].goal,
-  audience: LEVELS[0].audience.name,
-  role: LEVELS[0].audience.role,
-  tag: LEVELS[0].audience.tag,
-  gender: LEVELS[0].audience.gender,
-  notice: '',
 }
 
 type BridgeApi = {
   explain: () => void
   advance: () => void
-  restartRun: () => void
+  retry: () => void
+  toggleTile: (id: string) => void
   setMuted: (muted: boolean) => void
+}
+
+function initialStats(levelIndex: number): BridgeStats {
+  const level = LEVELS[levelIndex] ?? LEVELS[0]
+  return {
+    level: levelIndex,
+    levelId: level.id,
+    chapter: level.chapter,
+    phase: 'pick',
+    tiles: level.tiles.map((tile) => ({
+      id: tile.id,
+      label: tile.label,
+      role: tile.role,
+      selected: false,
+    })),
+    selectedCount: 0,
+    understanding: 0,
+    attempts: 0,
+    stars: 0,
+    score: 0,
+    maxTiles: level.maxTiles,
+    lastLine: '',
+    goal: level.goal,
+    audience: level.audience.name,
+    role: level.audience.role,
+    tag: level.audience.tag,
+    gender: level.audience.gender,
+    secondName: level.second?.name ?? '',
+    secondRole: level.second?.role ?? '',
+    secondTag: level.second?.tag ?? '',
+    notice: '',
+    boss: Boolean(level.boss),
+  }
+}
+
+type IconName =
+  | 'back'
+  | 'star'
+  | 'sound'
+  | 'mute'
+  | 'export'
+  | 'merge'
+  | 'replace'
+  | 'reset'
+  | 'lock'
+  | 'play'
+  | 'next'
+  | 'retry'
+  | 'map'
+  | 'check'
+  | 'close'
+  | 'clock'
+  | 'eye'
+  | 'reply'
+  | 'users'
+
+function Icon({
+  name,
+  filled = false,
+}: {
+  name: IconName
+  filled?: boolean
+}) {
+  const paths: Record<IconName, ReactNode> = {
+    back: <path d="M15 5l-7 7 7 7" />,
+    star: (
+      <path
+        d="M12 3.5l2.62 5.31 5.86.85-4.24 4.13 1 5.84L12 16.87l-5.24 2.76 1-5.84-4.24-4.13 5.86-.85L12 3.5z"
+        fill={filled ? 'currentColor' : 'none'}
+      />
+    ),
+    sound: (
+      <>
+        <path d="M4 9v6h4l5 4V5L8 9H4z" />
+        <path d="M16 8.5a5 5 0 0 1 0 7" />
+        <path d="M18.5 6a8 8 0 0 1 0 12" />
+      </>
+    ),
+    mute: (
+      <>
+        <path d="M4 9v6h4l5 4V5L8 9H4z" />
+        <path d="M16 9l5 6M21 9l-5 6" />
+      </>
+    ),
+    export: (
+      <>
+        <path d="M12 3v12" />
+        <path d="M8 11l4 4 4-4" />
+        <path d="M4 17v3h16v-3" />
+      </>
+    ),
+    merge: (
+      <>
+        <path d="M4 6h5l4 6 4 6h3" />
+        <path d="M4 18h5l3-4" />
+        <path d="M17 15l3 3-3 3" />
+      </>
+    ),
+    replace: (
+      <>
+        <path d="M4 8h13l-3-3M20 16H7l3 3" />
+      </>
+    ),
+    reset: (
+      <>
+        <path d="M4 12a8 8 0 1 0 2.4-5.7" />
+        <path d="M4 4v5h5" />
+      </>
+    ),
+    lock: (
+      <>
+        <rect x="5" y="10" width="14" height="10" rx="2" />
+        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+      </>
+    ),
+    play: <path d="M8 5l11 7-11 7V5z" fill="currentColor" />,
+    next: <path d="M5 12h13M13 7l5 5-5 5" />,
+    retry: (
+      <>
+        <path d="M20 12a8 8 0 1 1-2.4-5.7" />
+        <path d="M20 4v5h-5" />
+      </>
+    ),
+    map: (
+      <>
+        <rect x="4" y="4" width="6" height="6" rx="1" />
+        <rect x="14" y="4" width="6" height="6" rx="1" />
+        <rect x="4" y="14" width="6" height="6" rx="1" />
+        <rect x="14" y="14" width="6" height="6" rx="1" />
+      </>
+    ),
+    check: <path d="M5 12l4 4L19 6" />,
+    close: <path d="M6 6l12 12M18 6L6 18" />,
+    clock: (
+      <>
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 8v4l3 2" />
+      </>
+    ),
+    eye: (
+      <>
+        <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" />
+        <circle cx="12" cy="12" r="3" />
+      </>
+    ),
+    reply: (
+      <>
+        <path d="M9 7L4 12l5 5" />
+        <path d="M4 12h9a6 6 0 0 1 6 6v1" />
+      </>
+    ),
+    users: (
+      <>
+        <circle cx="9" cy="9" r="3" />
+        <circle cx="17" cy="10" r="2.5" />
+        <path d="M3 20a6 6 0 0 1 12 0" />
+        <path d="M15 20a5 5 0 0 1 6-4.8" />
+      </>
+    ),
+  }
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {paths[name]}
+    </svg>
+  )
+}
+
+const TWIST_ICON: Record<'concern' | 'answer' | 'council', IconName> = {
+  concern: 'eye',
+  answer: 'reply',
+  council: 'users',
+}
+
+function StarRow({ stars, small = false }: { stars: number; small?: boolean }) {
+  return (
+    <span className={small ? 'bridge-stars is-small' : 'bridge-stars'} aria-hidden="true">
+      {[1, 2, 3].map((value) => (
+        <Icon key={value} name="star" filled={value <= stars} />
+      ))}
+    </span>
+  )
+}
+
+function MapNode({
+  level,
+  progress,
+  current,
+  onPlay,
+}: {
+  level: Level
+  progress: BridgeProgress
+  current: boolean
+  onPlay: () => void
+}) {
+  const view = getBridgeLevelView(progress, level.id)
+  const boss = isBossLevel(level)
+  const printed = String(level.id).padStart(2, '0')
+  const scoreText = view.unlocked ? String(view.completed ? view.bestScore : 0) : ''
+  const status = view.unlocked
+    ? view.completed
+      ? `${view.stars} из 3 звёзд`
+      : 'доступен'
+    : 'закрыт'
+  const description = `${printed}${scoreText ? ` ${scoreText}` : ''}${boss ? ' босс' : ''}. Уровень ${level.id}${
+    boss ? ', босс' : ''
+  }. ${status}.`
+
+  return (
+    <button
+      type="button"
+      className={`bridge-node ${view.completed ? 'is-done' : ''} ${
+        !view.unlocked ? 'is-locked' : ''
+      } ${current ? 'is-current' : ''} ${boss ? 'is-boss' : ''}`}
+      onClick={onPlay}
+      disabled={!view.unlocked}
+      aria-current={current ? 'step' : undefined}
+      aria-label={description}
+    >
+      <span className="bridge-node-id">{printed}</span>
+      {view.unlocked ? (
+        <>
+          <StarRow stars={view.stars} small />{' '}
+          <span className="bridge-node-score">{view.completed ? view.bestScore : 0}</span>
+        </>
+      ) : (
+        <span className="bridge-node-lock">
+          <Icon name="lock" />
+        </span>
+      )}
+      {current && <span className="bridge-current" aria-hidden="true" />}
+    </button>
+  )
+}
+
+function CampaignMap({
+  progress,
+  onPlay,
+  onExport,
+  onImport,
+  onReset,
+  resetArmed,
+  notice,
+  muted,
+  onToggleMute,
+}: {
+  progress: BridgeProgress
+  onPlay: (levelId: number) => void
+  onExport: () => void
+  onImport: (mode: 'merge' | 'replace') => void
+  onReset: () => void
+  resetArmed: boolean
+  notice: { kind: 'ok' | 'error' | 'info'; text: string } | null
+  muted: boolean
+  onToggleMute: () => void
+}) {
+  const nextLevel = getBridgeNextLevel(progress)
+  const totalStars = getBridgeTotalStars(progress)
+  const totalBest = getBridgeTotalBestScore(progress)
+
+  return (
+    <main className="bridge-shell">
+      <header className="bridge-top">
+        <a href="#/" className="bridge-icon-btn" aria-label="В меню SkillForge">
+          <Icon name="back" />
+        </a>
+        <div className="bridge-brand">
+          <span className="bridge-brand-mark" aria-hidden="true">
+            ⇄
+          </span>
+          <span>BRIDGE THE GAP</span>
+        </div>
+        <div className="bridge-top-actions">
+          <span
+            className="bridge-stat"
+            role="img"
+            aria-label={`${totalStars}/${MAX_STARS} звёзд, сумма лучших очков ${totalBest}`}
+          >
+            <Icon name="star" filled />
+            <b>
+              {totalStars}/{MAX_STARS}
+            </b>
+          </span>
+          <button
+            type="button"
+            className="bridge-icon-btn"
+            onClick={onToggleMute}
+            aria-pressed={muted}
+            aria-label={muted ? 'Включить звук' : 'Выключить звук'}
+          >
+            <Icon name={muted ? 'mute' : 'sound'} />
+          </button>
+        </div>
+      </header>
+
+      <h1 className="visually-hidden">Bridge the Gap — карта кампании</h1>
+
+      <section className="bridge-map" aria-label="Карта уровней Bridge the Gap">
+        <div className="bridge-map-bar">
+          <div className="bridge-map-tools" role="group" aria-label="Прогресс">
+            <button type="button" className="bridge-icon-btn" onClick={onExport} aria-label="Экспорт прогресса">
+              <Icon name="export" />
+            </button>
+            <button
+              type="button"
+              className="bridge-icon-btn"
+              onClick={() => onImport('merge')}
+              aria-label="Импорт: объединить"
+            >
+              <Icon name="merge" />
+            </button>
+            <button
+              type="button"
+              className="bridge-icon-btn"
+              onClick={() => onImport('replace')}
+              aria-label="Импорт: заменить"
+            >
+              <Icon name="replace" />
+            </button>
+            <button
+              type="button"
+              className={`bridge-icon-btn ${resetArmed ? 'is-armed' : ''}`}
+              onClick={onReset}
+              aria-label={resetArmed ? 'Подтвердить сброс прогресса' : 'Сбросить прогресс'}
+            >
+              <Icon name="reset" />
+            </button>
+          </div>
+          <span className="bridge-map-best" aria-hidden="true">
+            ∑ {totalBest}
+          </span>
+        </div>
+
+        {notice && (
+          <p className={`bridge-notice is-${notice.kind}`} role="status">
+            {notice.text}
+          </p>
+        )}
+
+        {CHAPTERS.map((chapter) => {
+          const levels = LEVELS.filter((level) => level.chapter === chapter.id)
+          return (
+            <section
+              className="bridge-chapter"
+              key={chapter.id}
+              aria-labelledby={`bridge-chapter-${chapter.id}`}
+            >
+              <div className="bridge-chapter-head">
+                <h2 className="bridge-chapter-title" id={`bridge-chapter-${chapter.id}`}>
+                  <span className="bridge-chapter-num" aria-hidden="true">
+                    {chapterRoman(chapter.id)}
+                  </span>
+                  <span>{chapter.name}</span>
+                </h2>
+                <span
+                  className={`bridge-twist twist-${chapter.twist}`}
+                  role="img"
+                  aria-label={chapter.twistLabel}
+                  title={chapter.twistLabel}
+                >
+                  <Icon name={TWIST_ICON[chapter.twist]} />
+                </span>
+                <span
+                  className="bridge-chapter-stars"
+                  role="img"
+                  aria-label={`${getBridgeChapterStars(progress, chapter.id)}/12 звёзд`}
+                >
+                  <Icon name="star" filled />
+                  <b>{getBridgeChapterStars(progress, chapter.id)}/12</b>
+                </span>
+              </div>
+              <div className="bridge-nodes">
+                {levels.map((level) => (
+                  <MapNode
+                    key={level.id}
+                    level={level}
+                    progress={progress}
+                    current={level.id === nextLevel}
+                    onPlay={() => onPlay(level.id)}
+                  />
+                ))}
+              </div>
+            </section>
+          )
+        })}
+        <p className="visually-hidden">
+          Уровень открывается после звезды на предыдущем. Клавиши на уровне: 1–8 — плитки,
+          Space — объяснить, R — заново, M — карта.
+        </p>
+      </section>
+    </main>
+  )
 }
 
 export default function BridgeGapGame() {
   const host = useRef<HTMLDivElement>(null)
   const apiRef = useRef<BridgeApi | null>(null)
   const mutedRef = useRef(false)
-  const [stats, setStats] = useState<BridgeStats>(INITIAL_STATS)
+  const resolvedRef = useRef(false)
+  const mergeInputRef = useRef<HTMLInputElement>(null)
+  const replaceInputRef = useRef<HTMLInputElement>(null)
+  const importModeRef = useRef<'merge' | 'replace'>('merge')
+
+  const [progress, setProgress] = useState<BridgeProgress>(() => loadBridgeProgress())
+  const progressRef = useRef<BridgeProgress>(progress)
+  const [screen, setScreen] = useState<'map' | 'run'>('map')
+  const [levelIndex, setLevelIndex] = useState(0)
+  const [round, setRound] = useState(0)
+  const [stats, setStats] = useState<BridgeStats>(() => initialStats(0))
   const [muted, setMuted] = useState(false)
+  const [resetArmed, setResetArmed] = useState(false)
+  const [notice, setNotice] = useState<{
+    kind: 'ok' | 'error' | 'info'
+    text: string
+  } | null>(null)
+
+  const chapter = chapterById(stats.chapter)
 
   useEffect(() => {
-    if (!host.current) return
+    if (!resetArmed) return
+    const timer = window.setTimeout(() => setResetArmed(false), 4000)
+    return () => window.clearTimeout(timer)
+  }, [resetArmed])
+
+  useEffect(() => {
+    if (!notice) return
+    const timer = window.setTimeout(() => setNotice(null), 5000)
+    return () => window.clearTimeout(timer)
+  }, [notice])
+
+  useEffect(() => {
+    if (screen !== 'run' || !host.current) return
     let cancelled = false
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const scene = new BridgeScene({
-      onStats: (next) => {
-        if (!cancelled) setStats(next)
+    const scene = new BridgeScene(
+      {
+        onStats: (next) => {
+          if (cancelled) return
+          setStats(next)
+          if (next.phase === 'pick') {
+            resolvedRef.current = false
+            return
+          }
+          if (next.phase !== 'clear' || resolvedRef.current) return
+          resolvedRef.current = true
+          const updated = recordBridgeResult(
+            progressRef.current,
+            next.levelId,
+            next.stars,
+            next.score,
+          )
+          if (updated !== progressRef.current) {
+            progressRef.current = updated
+            saveBridgeProgress(updated)
+            setProgress(updated)
+          }
+        },
+        onExit: () => {
+          if (!cancelled) setScreen('map')
+        },
+        reducedMotion,
       },
-      reducedMotion,
-    })
+      levelIndex,
+    )
     scene.setMuted(mutedRef.current)
     apiRef.current = {
-      explain: () => scene.explain(),
+      explain: () => scene.requestExplain(),
       advance: () => scene.advance(),
-      restartRun: () => scene.restartRun(),
+      retry: () => scene.retryLevel(),
+      toggleTile: (id) => scene.toggleTile(id),
       setMuted: (value) => scene.setMuted(value),
     }
     const game = new Phaser.Game({
@@ -2393,7 +2660,7 @@ export default function BridgeGapGame() {
       height: H,
       backgroundColor: '#0c1720',
       scene,
-      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+      scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.NO_CENTER },
       render: { antialias: true },
     })
     return () => {
@@ -2401,7 +2668,30 @@ export default function BridgeGapGame() {
       game.destroy(true)
       apiRef.current = null
     }
-  }, [])
+  }, [screen, levelIndex, round])
+
+  useEffect(() => {
+    progressRef.current = progress
+  }, [progress])
+
+  function startLevel(levelId: number) {
+    const safeIndex = Math.max(0, Math.min(LEVELS.length - 1, levelId - 1))
+    resolvedRef.current = false
+    setLevelIndex(safeIndex)
+    setStats(initialStats(safeIndex))
+    setRound((value) => value + 1)
+    setScreen('run')
+    setNotice(null)
+  }
+
+  function exitToMap() {
+    setScreen('map')
+    setResetArmed(false)
+  }
+
+  function retryLevel() {
+    apiRef.current?.retry()
+  }
 
   function toggleMute() {
     const next = !mutedRef.current
@@ -2411,66 +2701,181 @@ export default function BridgeGapGame() {
   }
 
   function primaryAction() {
-    if (stats.phase === 'clear' || stats.phase === 'failed' || stats.phase === 'complete') {
+    if (stats.phase === 'clear' || stats.phase === 'failed') {
       apiRef.current?.advance()
       return
     }
     apiRef.current?.explain()
   }
 
+  function exportProgress() {
+    downloadBridgeProgress(progress)
+    setNotice({ kind: 'ok', text: 'Экспорт готов.' })
+  }
+
+  function chooseImport(mode: 'merge' | 'replace') {
+    importModeRef.current = mode
+    const input = mode === 'merge' ? mergeInputRef.current : replaceInputRef.current
+    input?.click()
+  }
+
+  async function importFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      const text = await file.text()
+      const incoming = parseBridgeProgress(text)
+      const next =
+        importModeRef.current === 'merge'
+          ? mergeBridgeProgress(progress, incoming)
+          : replaceBridgeProgress(incoming)
+      saveBridgeProgress(next)
+      setProgress(next)
+      setNotice({ kind: 'ok', text: 'Импорт готов.' })
+    } catch (error) {
+      setNotice({
+        kind: 'error',
+        text: error instanceof Error ? error.message : 'Файл не прочитан.',
+      })
+    }
+  }
+
+  function resetProgress() {
+    if (!resetArmed) {
+      setResetArmed(true)
+      setNotice({ kind: 'info', text: 'Нажмите сброс ещё раз.' })
+      return
+    }
+    const next = resetBridgeProgress()
+    setProgress(next)
+    setResetArmed(false)
+    setNotice({ kind: 'ok', text: 'Прогресс сброшен.' })
+  }
+
+  if (screen === 'map') {
+    return (
+      <>
+        <CampaignMap
+          progress={progress}
+          onPlay={startLevel}
+          onExport={exportProgress}
+          onImport={chooseImport}
+          onReset={resetProgress}
+          resetArmed={resetArmed}
+          notice={notice}
+          muted={muted}
+          onToggleMute={toggleMute}
+        />
+        <input
+          ref={mergeInputRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(event) => void importFile(event)}
+        />
+        <input
+          ref={replaceInputRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(event) => void importFile(event)}
+        />
+      </>
+    )
+  }
+
   const busy = stats.phase === 'explaining'
   const canExplain = stats.phase === 'pick' && stats.selectedCount >= MIN_TILES
-  const primaryDisabled =
-    stats.phase === 'explaining' ||
-    (stats.phase === 'pick' && !canExplain)
+  const primaryDisabled = stats.phase === 'explaining' || (stats.phase === 'pick' && !canExplain)
   const primaryLabel =
     stats.phase === 'clear'
-      ? 'Дальше'
+      ? stats.boss
+        ? 'К карте'
+        : 'Дальше'
       : stats.phase === 'failed'
         ? 'Ещё раз'
-        : stats.phase === 'complete'
-          ? 'Заново'
-          : busy
-            ? 'Слушает'
-            : 'Объяснить'
+        : busy
+          ? 'Слушает'
+          : 'Объяснить'
+  const primaryIcon: IconName =
+    stats.phase === 'clear' ? (stats.boss ? 'map' : 'next') : stats.phase === 'failed' ? 'retry' : busy ? 'clock' : 'play'
   const primaryHint =
     stats.phase === 'pick'
-      ? `${stats.selectedCount}/${MAX_TILES}`
+      ? `${stats.selectedCount}/${stats.maxTiles}`
       : stats.phase === 'clear'
-        ? '→'
+        ? `${stats.stars}★`
         : stats.phase === 'failed'
           ? '↻'
-          : stats.phase === 'complete'
-            ? `${stats.runStars}/9`
-            : '…'
+          : '…'
 
   const announcement =
     stats.phase === 'clear'
-      ? `${stats.audience} ${stats.gender === 'f' ? 'поняла' : 'понял'}. ${stats.stars} из 3 звёзд.`
+      ? `${stats.audience}${stats.secondName ? ` и ${stats.secondName}` : ''} ${
+          stats.gender === 'f' ? 'поняла' : 'понял'
+        }. ${stats.lastLine} ${stats.stars} из 3 звёзд, ${stats.score} ${scoreNoun(stats.score)}.`
       : stats.phase === 'failed'
-        ? 'Время вышло. Нажми R, чтобы попробовать снова.'
-        : stats.phase === 'complete'
-          ? `Все три собеседника поняли. ${stats.runStars} из 9 звёзд.`
-          : stats.phase === 'explaining'
-            ? `${stats.audience} пересказывает.`
-            : `Выбрано ${stats.selectedCount} ${tileNoun(stats.selectedCount)}. ${
-                stats.notice ? `${stats.notice} ` : ''
-              }${stats.lastLine ? `Пересказ: ${stats.lastLine} ` : ''}Понимание ${
-                stats.understanding
-              } из 100.`
+        ? 'Время вышло. Нажмите R, чтобы попробовать снова.'
+        : stats.phase === 'explaining'
+          ? `${stats.audience} пересказывает.`
+          : `Выбрано ${stats.selectedCount} ${tileNoun(stats.selectedCount)}. ${
+              stats.notice ? `${stats.notice} ` : ''
+            }${stats.lastLine ? `Пересказ: ${stats.lastLine} ` : ''}Понимание ${
+              stats.understanding
+            } из 100.`
 
   const tileList = stats.tiles
     .map((tile, index) => `${index + 1}. ${tile.label} — ${tile.selected ? 'выбрана' : 'нет'}`)
     .join('. ')
+  const totalStars = getBridgeTotalStars(progress)
 
   return (
     <main className="bridge-shell">
-      <header className="bridge-head">
-        <a href="#/" className="bridge-back">
-          ← Bridge the Gap
-        </a>
-        <span>3 · 60s</span>
+      <header className="bridge-top bridge-run-top">
+        <button
+          type="button"
+          className="bridge-icon-btn"
+          onClick={exitToMap}
+          aria-label="К карте уровней"
+        >
+          <Icon name="map" />
+        </button>
+        <div className="bridge-brand">
+          <span className="bridge-brand-mark" aria-hidden="true">
+            ⇄
+          </span>
+          <span>BRIDGE</span>
+        </div>
+        <span className="bridge-run-meta" aria-hidden="true">
+          {chapterRoman(chapter.id)} · {String(stats.levelId).padStart(2, '0')}/{TOTAL_LEVELS}
+        </span>
+        <div className="bridge-top-actions">
+          <span
+            className="bridge-stat"
+            role="img"
+            aria-label={`${totalStars}/${MAX_STARS} звёзд`}
+          >
+            <Icon name="star" filled />
+            <b>
+              {totalStars}/{MAX_STARS}
+            </b>
+          </span>
+          <button
+            type="button"
+            className="bridge-icon-btn"
+            onClick={toggleMute}
+            aria-pressed={muted}
+            aria-label={muted ? 'Включить звук' : 'Выключить звук'}
+          >
+            <Icon name={muted ? 'mute' : 'sound'} />
+          </button>
+        </div>
       </header>
+
+      <h1 className="visually-hidden">
+        Bridge the Gap — уровень {stats.levelId}: {stats.goal}
+        {stats.secondName ? ` Второй слушатель: ${stats.secondName}.` : ''}
+      </h1>
 
       <section
         className="bridge-stage"
@@ -2480,17 +2885,32 @@ export default function BridgeGapGame() {
       >
         <div id="bridge-help" className="visually-hidden">
           <p>
-            {stats.goal} Собеседник перескажет выбранные плитки. Выберите от трёх до пяти плиток
-            клавишами 1–6. Нажмите Space или кнопку «Объяснить». R — попробовать уровень
-            заново. Плитки: {tileList}.
+            {stats.goal} Собеседник перескажет выбранные плитки. Выберите от {MIN_TILES} до{' '}
+            {stats.maxTiles} плиток клавишами 1–8. Нажмите Space или кнопку «Объяснить».
+            R — попробовать уровень заново, M — карта. Плитки: {tileList}.
           </p>
+          {stats.secondName && (
+            <p>
+              Второй слушатель: {stats.secondName}, {stats.secondRole}. Нужны обе просьбы.
+            </p>
+          )}
         </div>
       </section>
 
       <div className="bridge-console">
         <div className="bridge-goal">
-          <span className="bridge-goal-kicker">ЦЕЛЬ · {stats.tag}</span>
-          <p className="visually-hidden">{stats.goal}</p>
+          <span className="bridge-goal-kicker">
+            {chapter.name} ·{' '}
+            {stats.secondName
+              ? `${stats.audience} + ${stats.secondName}`
+              : chapter.twistLabel}
+          </span>
+          <p>{stats.goal}</p>
+          {(stats.notice || stats.phase === 'failed') && (
+            <p className="bridge-reason" role="status">
+              {stats.notice || 'Время вышло.'}
+            </p>
+          )}
         </div>
 
         <button
@@ -2498,45 +2918,52 @@ export default function BridgeGapGame() {
           className="bridge-cta"
           onClick={primaryAction}
           disabled={primaryDisabled}
-          aria-label={primaryLabel}
+          aria-label={`${primaryLabel} ${primaryHint}`}
         >
-          <span aria-hidden="true">
-            {stats.phase === 'clear'
-              ? '→'
-              : stats.phase === 'failed' || stats.phase === 'complete'
-                ? '↻'
-                : busy
-                  ? '…'
-                  : '▶'}
-          </span>
-          <small aria-hidden="true">
-            {stats.phase === 'pick' ? `${stats.selectedCount}/${MAX_TILES}` : primaryHint}
-          </small>
+          <Icon name={primaryIcon} />
+          <small aria-hidden="true">{primaryHint}</small>
         </button>
 
         <div className="bridge-tools">
           <button
             type="button"
             className="bridge-tool"
-            onClick={toggleMute}
-            aria-pressed={!muted}
-            aria-label={muted ? 'Включить звук' : 'Выключить звук'}
+            onClick={retryLevel}
+            aria-label="Начать уровень заново"
           >
-            {muted ? '🔇' : '🔊'}
-          </button>
-          <button
-            type="button"
-            className="bridge-tool"
-            onClick={() => apiRef.current?.restartRun()}
-            aria-label="С начала"
-          >
-            ↻
+            <Icon name="retry" />
           </button>
         </div>
       </div>
 
+      <div
+        className="bridge-dock"
+        role="group"
+        aria-label={`Плитки. Выберите от ${MIN_TILES} до ${stats.maxTiles}`}
+      >
+        {stats.tiles.map((tile, index) => {
+          const selected = tile.selected
+          const unavailable =
+            stats.phase !== 'pick' ||
+            (!selected && stats.selectedCount >= stats.maxTiles)
+          return (
+            <button
+              key={tile.id}
+              type="button"
+              className={`bridge-tile ${selected ? 'is-selected' : ''}`}
+              onClick={() => apiRef.current?.toggleTile(tile.id)}
+              disabled={unavailable}
+              aria-pressed={selected}
+              aria-label={`${index + 1}. ${tile.label}${selected ? ', выбрана' : ''}`}
+            >
+              <span aria-hidden="true">{index + 1}</span>
+            </button>
+          )
+        })}
+      </div>
+
       <p className="bridge-keys visually-hidden">
-        1–6 плитки · Space объяснить · R заново · максимум 5
+        1–8 плитки · Space объяснить · R заново · M карта · максимум {stats.maxTiles}
       </p>
       <p className="visually-hidden" aria-live="polite" aria-atomic="true">
         {announcement}

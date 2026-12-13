@@ -1,0 +1,12 @@
+{
+  "tool": "axe-core",
+  "version": "4.14.1",
+  "standard": "WCAG 2.2 AA (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa)",
+  "screens": ["campaign map", "level 1 run", "level 12 boss"],
+  "viewports": [
+    { "width": 390, "height": 844, "violations": 0 },
+    { "width": 768, "height": 1024, "violations": 0 },
+    { "width": 1440, "height": 900, "violations": 0 }
+  ],
+  "keyboard": "Level 1 built and run with 1/C 2/A 3/B L L then Space; overlay advanced with keyboard."
+}
