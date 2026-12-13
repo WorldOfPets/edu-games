@@ -1,15 +1,18 @@
 /**
- * Zero Day — crisis map prototype.
+ * Zero Day: Crisis Map — full arcade shell.
  *
- * React owns the shell, level flow and sound toggle. The Phaser scene owns the
- * map, clock and interactions. Rules live in `zero-day-map.ts` so they can be
- * tested without Phaser. This file is intentionally not routed yet.
+ * React owns the incident map, campaign progress, JSON import/export and the
+ * sound toggle. The Phaser scene owns the network map, clock and interactions.
+ * Rules live in `zero-day-map.ts`, progress in `zero-day-map-progress.ts`, so
+ * both can be tested without Phaser.
  */
 import { useEffect, useRef, useState } from 'react'
 import Phaser from 'phaser'
 import './zero-day-map.css'
 import {
   ACTIONS,
+  CHAPTERS,
+  EDGES,
   FAILURE_TEXT,
   LEVELS,
   NODE_BY_ID,
@@ -23,6 +26,7 @@ import {
   atRisk,
   canPerform,
   createRun,
+  insiderTicksLeft,
   isNodeVisible,
   levelFor,
   minutesLeft,
@@ -30,6 +34,7 @@ import {
   nextTick,
   performAction,
   placeRole,
+  supplyActive,
   waitForPulse,
   type ActionKind,
   type Failure,
@@ -41,6 +46,28 @@ import {
   type Step,
   type WinReason,
 } from './zero-day-map'
+import {
+  ZDM_EXPORT_FILE,
+  ZDM_MAX_STARS,
+  applyImport,
+  boardUnlocked,
+  chapterCompleted,
+  chapterStars,
+  completedCount,
+  getLevelProgress,
+  isLevelUnlocked,
+  loadProgress,
+  nextLevel,
+  parseProgress,
+  recordResult,
+  resetProgress,
+  saveProgress,
+  serializeProgress,
+  totalScore,
+  totalStars,
+  type ZdmImportMode,
+  type ZdmProgress,
+} from './zero-day-map-progress'
 
 type SoundName =
   | 'tap'
@@ -54,6 +81,7 @@ type SoundName =
   | 'lose'
   | 'block'
   | 'calm'
+  | 'insider'
 
 type Snapshot = {
   levelIndex: number
@@ -70,11 +98,16 @@ type Snapshot = {
   red: number
   active: number
   stars: 0 | 1 | 2 | 3
+  score: number
   selected: NodeId | null
-  backupRevealed: boolean
+  revealed: NodeId[]
   secureMissing: boolean
   notice: string
   roles: Record<RoleId, NodeId | null>
+  supply: boolean
+  insiderFlipped: boolean
+  insiderLeft: number | null
+  boss: boolean
 }
 
 const C = {
@@ -104,6 +137,8 @@ const MAP_LABEL: Record<NodeId, string> = {
   wifi: 'WI-FI',
   print: 'ПЕЧАТЬ',
   backup: 'РЕЗЕРВ',
+  vendor: 'ПОСТАВКА',
+  insider: 'КРОТ',
 }
 
 const ROLE_MARK: Record<RoleId, string> = {
@@ -178,11 +213,18 @@ function emptySnapshot(levelIndex: number): Snapshot {
     red: level.seeds.length,
     active: level.seeds.length,
     stars: 0,
+    score: 0,
     selected: null,
-    backupRevealed: !(level.hidden ?? []).includes('backup'),
+    revealed: [],
     secureMissing: (level.secure ?? []).length > 0,
     notice: '',
     roles,
+    supply: Boolean(level.vendor),
+    insiderFlipped: false,
+    insiderLeft: level.insider
+      ? Math.max(0, level.insider.flipAtTick - 1)
+      : null,
+    boss: Boolean(level.boss),
   }
 }
 
@@ -232,6 +274,7 @@ type NodeView = {
   badgeIcon: Phaser.GameObjects.Graphics
   roleBadge: Phaser.GameObjects.Graphics
   roleText: Phaser.GameObjects.Text
+  tag: Phaser.GameObjects.Text
   zone: Phaser.GameObjects.Zone
 }
 
@@ -438,6 +481,28 @@ function drawNodeIcon(g: Phaser.GameObjects.Graphics, id: NodeId, color: number)
       g.strokePath()
       g.lineBetween(-8, 0, 8, 0)
       break
+    case 'vendor':
+      g.beginPath()
+      g.moveTo(0, -10)
+      g.lineTo(10, -5)
+      g.lineTo(10, 5)
+      g.lineTo(0, 10)
+      g.lineTo(-10, 5)
+      g.lineTo(-10, -5)
+      g.closePath()
+      g.strokePath()
+      g.lineBetween(0, -10, 0, 0)
+      g.lineBetween(-10, -5, 0, 0)
+      g.lineBetween(10, -5, 0, 0)
+      g.lineBetween(0, 0, 0, 10)
+      break
+    case 'insider':
+      g.strokeCircle(0, -5, 4)
+      g.beginPath()
+      g.arc(0, 9, 7.5, Math.PI * 1.1, Math.PI * 1.9, false)
+      g.strokePath()
+      g.fillCircle(6.5, -6, 1.4)
+      break
   }
 }
 
@@ -569,6 +634,10 @@ class SoundKit {
         this.tone(190, 0.2, 'triangle', 0.045)
         this.tone(95, 0.35, 'sine', 0.04, 0.16)
         break
+      case 'insider':
+        this.tone(140, 0.18, 'sawtooth', 0.03, 0, 96)
+        this.tone(140, 0.18, 'sawtooth', 0.03, 0.22, 96)
+        break
     }
   }
 
@@ -621,6 +690,7 @@ class ZeroDayMapScene extends Phaser.Scene {
   private selected: NodeId | null = null
   private armedRole: RoleId | null = null
   private notice = ''
+  private announce = ''
   private dragRole: RoleId | null = null
   private dragMoved = false
   private dragStartX = 0
@@ -632,6 +702,7 @@ class ZeroDayMapScene extends Phaser.Scene {
   private clockGfx!: Phaser.GameObjects.Graphics
   private minutesText!: Phaser.GameObjects.Text
   private pulseText!: Phaser.GameObjects.Text
+  private twistText!: Phaser.GameObjects.Text
   private tickText!: Phaser.GameObjects.Text
   private dockLabel!: Phaser.GameObjects.Text
   private toast!: Phaser.GameObjects.Text
@@ -696,6 +767,7 @@ class ZeroDayMapScene extends Phaser.Scene {
   begin(): void {
     if (this.started) return
     this.started = true
+    this.announce = ''
     const infected = allInfected(this.run)
       .map((id) => NODE_BY_ID[id].label)
       .join(', ')
@@ -902,6 +974,15 @@ class ZeroDayMapScene extends Phaser.Scene {
       )
       .setOrigin(1, 0)
       .setDepth(5)
+    this.twistText = this.add
+      .text(
+        L.mapRight,
+        L.dockTop + (small ? 8 : 10),
+        '',
+        textStyle(small ? 7.5 : big ? 8.5 : 8, cssColor(C.teal)),
+      )
+      .setOrigin(1, 0)
+      .setDepth(41)
     this.tickText = this.add
       .text(
         clockX - radius - (big ? 16 : 12),
@@ -921,7 +1002,7 @@ class ZeroDayMapScene extends Phaser.Scene {
   private addNodes(): void {
     const L = this.L
     const tile = L.tile
-    const labelSize = L.w < 560 ? 6.5 : L.w < 900 ? 8 : 9
+    const labelSize = L.w < 560 ? 7.5 : L.w < 900 ? 8 : 9
     for (const meta of NODES) {
       const pos = L.nodePos[meta.id]
       const container = this.add.container(pos.x, pos.y).setDepth(10)
@@ -944,7 +1025,11 @@ class ZeroDayMapScene extends Phaser.Scene {
       zone.on('pointerover', () => this.hoverNode(meta.id, true))
       zone.on('pointerout', () => this.hoverNode(meta.id, false))
       zone.on('pointerdown', () => this.onNodePointer(meta.id))
-      container.add([ring, tileGfx, icon, label, badge, badgeIcon, roleBadge, roleText, zone])
+      const tag = this.add
+        .text(tile / 2 - 2, -tile / 2 + 1, '', textStyle(7, cssColor(C.amber), 'mono', 'bold'))
+        .setOrigin(1, 0)
+        .setResolution(2)
+      container.add([ring, tileGfx, icon, label, badge, badgeIcon, roleBadge, roleText, tag, zone])
       this.views[meta.id] = {
         id: meta.id,
         container,
@@ -956,6 +1041,7 @@ class ZeroDayMapScene extends Phaser.Scene {
         badgeIcon,
         roleBadge,
         roleText,
+        tag,
         zone,
       }
     }
@@ -995,7 +1081,7 @@ class ZeroDayMapScene extends Phaser.Scene {
           0,
           -3,
           ROLE_DOCK_LABEL[role],
-          textStyle(small ? 6.5 : big ? 8 : 7, cssColor(C.paper), 'mono', 'bold'),
+          textStyle(small ? 7.5 : big ? 8 : 7, cssColor(C.paper), 'mono', 'bold'),
         )
         .setOrigin(0.5)
         .setResolution(2)
@@ -1004,7 +1090,7 @@ class ZeroDayMapScene extends Phaser.Scene {
           0,
           small ? 8 : big ? 10 : 9,
           ROLE_VERB[role],
-          textStyle(small ? 5.5 : big ? 7 : 6.5, cssColor(C.muted, 0.85)),
+          textStyle(small ? 6.5 : big ? 7 : 6.5, cssColor(C.muted, 0.85)),
         )
         .setOrigin(0.5)
         .setResolution(2)
@@ -1053,18 +1139,7 @@ class ZeroDayMapScene extends Phaser.Scene {
     const risk = new Set(atRisk(this.run))
     const scanned = new Set(this.run.scanPreview)
 
-    for (const [aId, bId] of [
-      ['mail', 'vpn'],
-      ['mail', 'buh'],
-      ['buh', 'fin'],
-      ['buh', 'dc'],
-      ['vpn', 'wifi'],
-      ['dc', 'fin'],
-      ['dc', 'wifi'],
-      ['fin', 'backup'],
-      ['wifi', 'print'],
-      ['print', 'fin'],
-    ] as [NodeId, NodeId][]) {
+    for (const [aId, bId] of EDGES) {
       if (!isNodeVisible(this.run, aId) || !isNodeVisible(this.run, bId)) continue
       const a = this.run.nodes[aId]
       const b = this.run.nodes[bId]
@@ -1198,6 +1273,7 @@ class ZeroDayMapScene extends Phaser.Scene {
     view.badgeIcon.clear()
     view.roleBadge.clear()
     view.roleText.setVisible(false)
+    view.tag.setVisible(false)
 
     if (node.shield) {
       dashedCircle(ring, tile / 2 + 8, C.teal, 0.75, 1.2, 14)
@@ -1257,7 +1333,7 @@ class ZeroDayMapScene extends Phaser.Scene {
             ? cssColor(C.amber, 0.9)
             : cssColor(C.muted),
     )
-    view.label.setFontSize(L.w < 560 ? 6.5 : L.w < 900 ? 8 : 9)
+    view.label.setFontSize(L.w < 560 ? 7.5 : L.w < 900 ? 8 : 9)
 
     const sb = Math.max(8, tile * 0.16)
     const sx = -tile / 2 + sb + 1
@@ -1308,6 +1384,14 @@ class ZeroDayMapScene extends Phaser.Scene {
       view.roleText.setColor(cssColor(C.bg))
       view.roleText.setVisible(true)
     }
+
+    const supply = id === 'vendor' && supplyActive(this.run)
+    const moleTicks = id === 'insider' ? insiderTicksLeft(this.run) : null
+    if (supply || moleTicks !== null) {
+      view.tag.setText(supply ? '+1' : String(moleTicks).padStart(2, '0'))
+      view.tag.setColor(cssColor(node.infected ? C.redSoft : C.amber))
+      view.tag.setVisible(true)
+    }
   }
 
   private paintHud(): void {
@@ -1345,17 +1429,29 @@ class ZeroDayMapScene extends Phaser.Scene {
     const active = activeInfected(this.run).length
     const secure = missingSecure(this.run)
     if (active === 0 && secure.length === 0) {
-      this.pulseText.setText('ПРОВЕРКА')
+      this.pulseText.setText('СЕТЬ ✓')
       this.pulseText.setColor(cssColor(C.teal))
     } else if (active === 0 && secure.length > 0) {
-      this.pulseText.setText(isNodeVisible(this.run, 'backup') ? 'РЕЗЕРВ НЕ ЗАЩИЩЁН' : 'РЕЗЕРВ СКРЫТ')
+      const parts = secure.map((id) =>
+        isNodeVisible(this.run, id) ? `${NODE_BY_ID[id].short} ✕` : `${NODE_BY_ID[id].short} ?`,
+      )
+      this.pulseText.setText(parts.join(' · '))
       this.pulseText.setColor(cssColor(C.amber))
     } else {
       const wait = waitForPulse(this.run)
       this.pulseText.setText(wait <= 1 ? `ИМПУЛЬС ${wait}` : `ИМПУЛЬС ${wait} МИН`)
       this.pulseText.setColor(cssColor(wait <= 1 ? C.red : C.amber))
     }
-    this.pulseText.setFontSize(small ? 6.5 : big ? 9 : 8)
+    this.pulseText.setFontSize(small ? 7.5 : big ? 9 : 8)
+
+    const supply = supplyActive(this.run)
+    const mole = insiderTicksLeft(this.run)
+    const twist: string[] = []
+    if (supply) twist.push('SUP +1')
+    if (mole !== null) twist.push(`MOLE ${String(mole).padStart(2, '0')}`)
+    this.twistText.setText(twist.join(' · '))
+    this.twistText.setColor(cssColor(mole !== null && mole <= 1 ? C.red : C.teal))
+    this.twistText.setFontSize(small ? 7.5 : big ? 8.5 : 8)
   }
 
   private paintDock(): void {
@@ -1539,6 +1635,7 @@ class ZeroDayMapScene extends Phaser.Scene {
   private onNodePointer(id: NodeId): void {
     if (!this.started || this.busy || this.run.status !== 'playing') return
     if (!isNodeVisible(this.run, id)) return
+    this.announce = ''
     if (this.armedRole) {
       this.placeRoleAt(this.armedRole, id)
       return
@@ -1696,6 +1793,7 @@ class ZeroDayMapScene extends Phaser.Scene {
   private placeRoleAt(role: RoleId, id: NodeId): void {
     const step = placeRole(this.run, role, id)
     if (step.state === this.run) return
+    this.announce = ''
     this.run = step.state
     this.armedRole = null
     this.selected = id
@@ -1712,6 +1810,7 @@ class ZeroDayMapScene extends Phaser.Scene {
     if (step.state.status === 'playing' && step.events[0]?.kind === 'blocked') {
       const event = step.events[0]
       this.notice = '✕'
+      this.announce = event.reason
       this.showToast(this.notice)
       this.sfx('block')
       if (event.role) this.flashDock(event.role)
@@ -1774,6 +1873,7 @@ class ZeroDayMapScene extends Phaser.Scene {
     if (step.state === this.run) {
       const event = step.events[0]
       this.notice = event?.kind === 'blocked' ? '✕' : 'LOCK'
+      this.announce = event?.kind === 'blocked' ? event.reason : ''
       this.showToast(this.notice)
       this.sfx('block')
       this.report()
@@ -1784,6 +1884,7 @@ class ZeroDayMapScene extends Phaser.Scene {
 
   moveSelection(direction: 1 | -1): void {
     if (!this.started || this.busy || this.run.status !== 'playing') return
+    this.announce = ''
     const visible = NODES.filter((node) => isNodeVisible(this.run, node.id)).map((node) => node.id)
     if (visible.length === 0) return
     const current = this.selected ? visible.indexOf(this.selected) : -1
@@ -1798,6 +1899,7 @@ class ZeroDayMapScene extends Phaser.Scene {
 
   clearSelection(): void {
     if (!this.selected) return
+    this.announce = ''
     this.selected = null
     this.armedRole = null
     this.clearRing()
@@ -1808,6 +1910,7 @@ class ZeroDayMapScene extends Phaser.Scene {
   private commit(step: Step, action?: ActionKind): void {
     this.run = step.state
     this.busy = true
+    this.announce = ''
     this.notice = this.describe(step.events, action)
     this.showToast(this.notice)
     if (this.run.status !== 'playing') this.selected = null
@@ -1847,7 +1950,7 @@ class ZeroDayMapScene extends Phaser.Scene {
           actionText = `RESTORE ${label}`
           break
         case 'scan':
-          actionText = actionEvent.revealed
+          actionText = actionEvent.revealed?.length
             ? 'SCAN ✓'
             : `SCAN ${actionEvent.targets?.[0] ? NODE_BY_ID[actionEvent.targets[0]].label : '—'}`
           break
@@ -1870,6 +1973,13 @@ class ZeroDayMapScene extends Phaser.Scene {
         pulse.infected.length > 0
           ? `PULSE ${pulse.tick} · ${pulse.infected.length}`
           : `PULSE ${pulse.tick}`
+      if (pulse.supply) pulseText += ' · SUP +1'
+    }
+
+    const insider = events.find((event) => event.kind === 'insider')
+    if (insider && insider.kind === 'insider') {
+      const target = insider.target ? NODE_BY_ID[insider.target].label : '—'
+      return `MOLE → ${target}`
     }
 
     if (actionText && pulseText) return `${actionText} · ${pulseText}`
@@ -1912,6 +2022,20 @@ class ZeroDayMapScene extends Phaser.Scene {
           this.fxWin()
         })
         offset += 260
+      } else if (event.kind === 'insider') {
+        this.time.delayedCall(at, () => {
+          this.sfx('insider')
+          const mole = this.L.nodePos.insider
+          if (mole) this.ripple(mole.x, mole.y, C.amber, 8, this.L.tile * 2, 420)
+          if (event.target) {
+            const target = this.L.nodePos[event.target]
+            if (target) {
+              this.ripple(target.x, target.y, C.red, 10, this.L.tile * 1.8, 360)
+              if (!this.reduced) this.particles(target.x, target.y, C.red, 8, 1)
+            }
+          }
+        })
+        offset += 320
       } else if (event.kind === 'lose') {
         this.time.delayedCall(at, () => {
           this.sfx('lose')
@@ -2181,11 +2305,16 @@ class ZeroDayMapScene extends Phaser.Scene {
       red: allInfected(this.run).length,
       active,
       stars: this.run.stars,
+      score: this.run.score,
       selected: this.selected,
-      backupRevealed: this.run.backupRevealed,
+      revealed: [...this.run.revealed],
       secureMissing: missingSecure(this.run).length > 0,
-      notice: this.notice,
+      notice: this.announce || this.notice,
       roles: roleNodeMap(this.run),
+      supply: supplyActive(this.run),
+      insiderFlipped: this.run.insiderFlipped,
+      insiderLeft: insiderTicksLeft(this.run),
+      boss: Boolean(this.level.boss),
     })
   }
 }
@@ -2254,36 +2383,290 @@ function RestartIcon() {
   )
 }
 
-export default function ZeroDayMap({ startLevel = 0 }: { startLevel?: number }) {
+function MapIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z" />
+      <path d="M9 4v14M15 6v14" />
+    </svg>
+  )
+}
+
+function BackIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M19 12H5" />
+      <path d="M11 6l-6 6 6 6" />
+    </svg>
+  )
+}
+
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M8 5l11 7-11 7V5z" />
+    </svg>
+  )
+}
+
+function NextIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 12h15" />
+      <path d="M13 6l6 6-6 6" />
+    </svg>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 12.5l5 5L20 6.5" />
+    </svg>
+  )
+}
+
+function CloseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  )
+}
+
+function ExportIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 16V4" />
+      <path d="M8 8l4-4 4 4" />
+      <path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" />
+    </svg>
+  )
+}
+
+function ImportIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 4v12" />
+      <path d="M8 12l4 4 4-4" />
+      <path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" />
+    </svg>
+  )
+}
+
+function ResetIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 12a8 8 0 1 1 2.34 5.66" />
+      <path d="M4 20v-6h6" />
+    </svg>
+  )
+}
+
+function HelpIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.8" />
+      <path d="M12 17h.01" />
+    </svg>
+  )
+}
+
+function LockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect x="5.5" y="10.5" width="13" height="9" rx="2" />
+      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
+    </svg>
+  )
+}
+
+function StarGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 3.5l2.62 5.31 5.86.85-4.24 4.13 1 5.84L12 16.87l-5.24 2.76 1-5.84-4.24-4.13 5.86-.85L12 3.5z" />
+    </svg>
+  )
+}
+
+function MiniStars({ count }: { count: number }) {
+  return (
+    <span className="zdm-mini-stars" aria-hidden="true">
+      {[1, 2, 3].map((value) => (
+        <svg key={value} viewBox="0 0 24 24" className={value <= count ? 'is-filled' : ''}>
+          <path d="M12 3.5l2.62 5.31 5.86.85-4.24 4.13 1 5.84L12 16.87l-5.24 2.76 1-5.84-4.24-4.13 5.86-.85L12 3.5z" />
+        </svg>
+      ))}
+    </span>
+  )
+}
+
+function TwistGlyph({ twist }: { twist: 'backup' | 'supply' | 'insider' }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      {twist === 'backup' ? (
+        <>
+          <ellipse cx="12" cy="7" rx="7" ry="3" />
+          <path d="M5 7v10c0 1.7 3.1 3 7 3s7-1.3 7-3V7" />
+          <path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" />
+        </>
+      ) : twist === 'supply' ? (
+        <>
+          <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+          <path d="M12 12l8-4.5M12 12L4 7.5M12 12v9" />
+        </>
+      ) : (
+        <>
+          <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+function IncidentGlyph({ id }: { id: number }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      {id === 1 && (
+        <>
+          <rect x="3.5" y="6" width="17" height="12" rx="2" />
+          <path d="M4 7.5l8 5.5 8-5.5" />
+        </>
+      )}
+      {id === 2 && (
+        <>
+          <circle cx="8" cy="12" r="4" />
+          <path d="M12 12h8M17 12v3M20 12v2" />
+        </>
+      )}
+      {id === 3 && (
+        <>
+          <ellipse cx="12" cy="6" rx="7" ry="3" />
+          <path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6" />
+          <path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" />
+        </>
+      )}
+      {id === 4 && (
+        <>
+          <circle cx="12" cy="12" r="3" />
+          <circle cx="5" cy="6" r="1.6" />
+          <circle cx="19" cy="6" r="1.6" />
+          <circle cx="5" cy="18" r="1.6" />
+          <circle cx="19" cy="18" r="1.6" />
+          <path d="M6.2 7.2l3.4 3M17.8 7.2l-3.4 3M6.2 16.8l3.4-3M17.8 16.8l-3.4-3" />
+        </>
+      )}
+      {id === 5 && (
+        <>
+          <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+          <path d="M12 12l8-4.5M12 12L4 7.5M12 12v9" />
+        </>
+      )}
+      {id === 6 && (
+        <>
+          <path d="M3 16V8h10v8H3z" />
+          <path d="M13 11h4l4 4v1h-8" />
+          <circle cx="7" cy="18" r="1.6" />
+          <circle cx="17" cy="18" r="1.6" />
+        </>
+      )}
+      {id === 7 && (
+        <>
+          <path d="M4 12a8 8 0 0 1 13.6-5.7" />
+          <path d="M20 4v5h-5" />
+          <path d="M20 12a8 8 0 0 1-13.6 5.7" />
+          <path d="M4 20v-5h5" />
+        </>
+      )}
+      {id === 8 && (
+        <>
+          <path d="M9 8H7a4 4 0 0 0 0 8h2" />
+          <path d="M15 8h2a4 4 0 0 1 0 8h-2" />
+          <path d="M8 12h8" />
+        </>
+      )}
+      {id === 9 && (
+        <>
+          <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      )}
+      {id === 10 && (
+        <>
+          <circle cx="9" cy="9" r="4" />
+          <circle cx="15" cy="15" r="4" />
+          <path d="M12 12l0 0" />
+        </>
+      )}
+      {id === 11 && (
+        <>
+          <path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17" />
+          <circle cx="14" cy="12" r="1.4" />
+          <path d="M4 21h16" />
+        </>
+      )}
+      {id === 12 && (
+        <>
+          <rect x="3" y="5" width="18" height="12" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+          <path d="M7 9h4M7 12h6M15 9h2M15 12h2" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+
+type Screen = 'map' | 'play' | 'board'
+type FileNotice = { text: string; tone: 'ok' | 'error' }
+
+const pad2 = (value: number) => String(value).padStart(2, '0')
+
+export default function ZeroDayMap() {
   const hostRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<ZeroDayMapScene | null>(null)
   const soundRef = useRef<SoundKit | null>(null)
   const overlayPrimaryRef = useRef<HTMLButtonElement>(null)
+  const mapFocusRef = useRef<HTMLButtonElement>(null)
+  const dialogFocusRef = useRef<HTMLButtonElement>(null)
+  const importInputRef = useRef<HTMLInputElement>(null)
+  const importButtonRef = useRef<HTMLButtonElement>(null)
   const retryRef = useRef(false)
+  const recordedRef = useRef(new Set<string>())
 
-  const initialLevel = clamp(Math.trunc(startLevel), 0, LEVELS.length - 1)
   const reducedMotion = useReducedMotion()
-  const [levelIndex, setLevelIndex] = useState(initialLevel)
+  const [progress, setProgress] = useState<ZdmProgress>(() => loadProgress())
+  const [screen, setScreen] = useState<Screen>('map')
+  const [levelIndex, setLevelIndex] = useState(0)
   const [attempt, setAttempt] = useState(0)
   const runKey = `${levelIndex}:${attempt}`
   const [snapshotState, setSnapshotState] = useState<{ key: string; value: Snapshot }>(() => ({
-    key: `${initialLevel}:0`,
-    value: emptySnapshot(initialLevel),
+    key: '0:0',
+    value: emptySnapshot(0),
   }))
   const snapshot =
     snapshotState.key === runKey ? snapshotState.value : emptySnapshot(levelIndex)
-  const [best, setBest] = useState<number[]>([0, 0, 0])
   const [muted, setMuted] = useState(false)
   const [resultState, setResultState] = useState<{ key: string; ready: boolean }>({
     key: '',
     ready: false,
   })
   const resultReady = resultState.key === runKey && resultState.ready
+  const [pending, setPending] = useState<ZdmProgress | null>(null)
+  const [resetAsk, setResetAsk] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
+  const [fileNotice, setFileNotice] = useState<FileNotice | null>(null)
 
   const level = LEVELS[levelIndex]
-  const showBrief = !snapshot.started && snapshot.status === 'playing'
-  const showResult = resultReady && (snapshot.status === 'won' || snapshot.status === 'lost')
+  const showBrief = screen === 'play' && !snapshot.started && snapshot.status === 'playing'
+  const showResult =
+    screen === 'play' && resultReady && (snapshot.status === 'won' || snapshot.status === 'lost')
+  const currentId = nextLevel(progress)
+  const allComplete = boardUnlocked(progress)
+  const focusId = allComplete ? LEVELS.length : currentId
 
   useEffect(() => {
     if (!soundRef.current) soundRef.current = new SoundKit()
@@ -2294,6 +2677,7 @@ export default function ZeroDayMap({ startLevel = 0 }: { startLevel?: number }) 
   }, [])
 
   useEffect(() => {
+    if (screen !== 'play') return
     const host = hostRef.current
     if (!host) return
     let alive = true
@@ -2303,14 +2687,6 @@ export default function ZeroDayMap({ startLevel = 0 }: { startLevel?: number }) 
       (next) => {
         if (!alive) return
         setSnapshotState({ key: runKey, value: next })
-        if (next.status === 'won' && next.stars > 0) {
-          setBest((current) => {
-            if (current[levelIndex] >= next.stars) return current
-            const updated = [...current]
-            updated[levelIndex] = next.stars
-            return updated
-          })
-        }
       },
       (name) => soundRef.current?.play(name),
       reducedMotion,
@@ -2339,26 +2715,76 @@ export default function ZeroDayMap({ startLevel = 0 }: { startLevel?: number }) 
       sceneRef.current = null
       game.destroy(true)
     }
-  }, [levelIndex, attempt, reducedMotion, runKey])
+  }, [screen, levelIndex, attempt, reducedMotion, runKey])
 
   useEffect(() => {
-    if (snapshot.status !== 'won' && snapshot.status !== 'lost') return
+    if (screen !== 'play' || snapshot.status === 'playing') return
+    if (recordedRef.current.has(runKey)) return
+    recordedRef.current.add(runKey)
+    setProgress((current) => {
+      const next = recordResult(current, levelIndex + 1, {
+        won: snapshot.status === 'won',
+        stars: snapshot.stars,
+        score: snapshot.score,
+      })
+      saveProgress(next)
+      return next
+    })
+  }, [screen, snapshot.status, snapshot.stars, snapshot.score, levelIndex, runKey])
+
+  useEffect(() => {
+    if (screen !== 'play' || snapshot.status === 'playing') return
     const timer = window.setTimeout(
       () => setResultState({ key: runKey, ready: true }),
       reducedMotion ? 0 : 700,
     )
     return () => window.clearTimeout(timer)
-  }, [snapshot.status, runKey, reducedMotion])
+  }, [screen, snapshot.status, runKey, reducedMotion])
 
   useEffect(() => {
-    if (showBrief || showResult) {
-      overlayPrimaryRef.current?.focus({ preventScroll: true })
-    }
+    if (showBrief || showResult) overlayPrimaryRef.current?.focus({ preventScroll: true })
   }, [showBrief, showResult])
+
+  useEffect(() => {
+    if (screen === 'map') mapFocusRef.current?.focus({ preventScroll: true })
+  }, [screen])
+
+  useEffect(() => {
+    if (helpOpen || pending || resetAsk) {
+      dialogFocusRef.current?.focus({ preventScroll: true })
+    }
+  }, [helpOpen, pending, resetAsk])
+
+  const modalReturnRef = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    if (helpOpen || pending || resetAsk) return
+    modalReturnRef.current?.focus({ preventScroll: true })
+    modalReturnRef.current = null
+  }, [helpOpen, pending, resetAsk])
+
+  useEffect(() => {
+    if (!helpOpen && !pending && !resetAsk) return
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      if (helpOpen) setHelpOpen(false)
+      else if (pending) setPending(null)
+      else setResetAsk(false)
+    }
+    window.addEventListener('keydown', onEscape)
+    return () => window.removeEventListener('keydown', onEscape)
+  }, [helpOpen, pending, resetAsk])
+
+  useEffect(() => {
+    if (!fileNotice) return
+    const timer = window.setTimeout(() => setFileNotice(null), 3800)
+    return () => window.clearTimeout(timer)
+  }, [fileNotice])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return
+      if (helpOpen || pending || resetAsk) return
       const target = event.target as HTMLElement | null
       if (
         target &&
@@ -2404,7 +2830,7 @@ export default function ZeroDayMap({ startLevel = 0 }: { startLevel?: number }) 
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [snapshot.started, snapshot.status, snapshot.busy])
+  }, [snapshot.started, snapshot.status, snapshot.busy, helpOpen, pending, resetAsk])
 
   const start = () => {
     soundRef.current?.unlock()
@@ -2422,67 +2848,185 @@ export default function ZeroDayMap({ startLevel = 0 }: { startLevel?: number }) 
   const retry = () => {
     retryRef.current = true
     setAttempt((value) => value + 1)
+    setResultState({ key: '', ready: false })
     window.setTimeout(() => stageRef.current?.focus({ preventScroll: true }), 60)
   }
 
-  const restartCampaign = () => {
-    if (levelIndex === 0) {
-      retry()
-      return
-    }
-    setLevelIndex(0)
+  const openLevel = (index: number) => {
+    if (!isLevelUnlocked(progress, index + 1)) return
+    soundRef.current?.unlock()
+    setLevelIndex(index)
+    setAttempt(0)
+    setResultState({ key: '', ready: false })
+    setSnapshotState({ key: `${index}:0`, value: emptySnapshot(index) })
+    retryRef.current = false
+    setScreen('play')
   }
 
-  const nextLevel = () => {
-    if (levelIndex >= LEVELS.length - 1) {
-      setLevelIndex(0)
+  const showMap = () => {
+    setScreen('map')
+    setHelpOpen(false)
+    setResultState({ key: '', ready: false })
+  }
+
+  const showBoard = () => {
+    if (!allComplete) return
+    setScreen('board')
+    setResultState({ key: '', ready: false })
+  }
+
+  const advance = () => {
+    if (levelIndex + 1 >= LEVELS.length) {
+      showBoard()
       return
     }
-    setLevelIndex((value) => value + 1)
+    openLevel(levelIndex + 1)
+  }
+
+  const toggleHelp = () => {
+    if (!helpOpen) {
+      modalReturnRef.current = (document.activeElement as HTMLElement | null) ?? null
+    }
+    setHelpOpen((value) => !value)
+  }
+
+  const exportProgress = () => {
+    const text = serializeProgress(progress, true)
+    const blob = new Blob([text], { type: 'application/json;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = ZDM_EXPORT_FILE
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 0)
+    setFileNotice({ text: 'JSON ✓', tone: 'ok' })
+  }
+
+  const onImportFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget
+    const file = input.files?.[0]
+    input.value = ''
+    if (!file) return
+    if (file.size > 1_000_000) {
+      setFileNotice({ text: 'Файл больше 1 МБ.', tone: 'error' })
+      return
+    }
+    try {
+      const text = await file.text()
+      modalReturnRef.current = importButtonRef.current
+      setPending(parseProgress(text))
+      setFileNotice(null)
+    } catch (error) {
+      setFileNotice({
+        text: error instanceof Error ? error.message : 'Файл не прочитан.',
+        tone: 'error',
+      })
+    }
+  }
+
+  const applyPending = (mode: ZdmImportMode) => {
+    if (!pending) return
+    const next = applyImport(progress, pending, mode)
+    setProgress(next)
+    saveProgress(next)
+    setPending(null)
+    setFileNotice({ text: mode === 'merge' ? 'СЛИТО ✓' : 'ЗАМЕНЕНО ✓', tone: 'ok' })
+    showMap()
+  }
+
+  const doReset = () => {
+    const next = resetProgress()
+    setProgress(next)
+    setPending(null)
+    setResetAsk(false)
+    setFileNotice({ text: 'СБРОС ✓', tone: 'ok' })
+    showMap()
   }
 
   const tickLabel = snapshot.active === 0 ? 'Проверить сеть' : 'Следующий тик'
-  const tickCost =
-    snapshot.active === 0
-      ? '0'
-      : `+${Math.max(1, snapshot.wait)}`
+  const tickCost = snapshot.active === 0 ? '0' : `+${Math.max(1, snapshot.wait)}`
   const resultFailure = snapshot.failure ? FAILURE_TEXT[snapshot.failure] : FAILURE_TEXT.time
   const resultWin = WIN_TEXT[snapshot.winReason ?? 'contained']
   const canTick =
-    snapshot.started &&
-    snapshot.status === 'playing' &&
-    !snapshot.busy
+    snapshot.started && snapshot.status === 'playing' && !snapshot.busy
+  const levelTwists = [
+    ...((level.hidden ?? []).includes('backup')
+      ? [{ id: 'backup' as const, label: 'СКРЫТЫЙ РЕЗЕРВ' }]
+      : []),
+    ...(level.vendor ? [{ id: 'supply' as const, label: 'ПОСТАВКА' }] : []),
+    ...(level.insider ? [{ id: 'insider' as const, label: 'КРОТ' }] : []),
+  ]
+  const bossWin = level.boss || levelIndex === LEVELS.length - 1
 
   return (
     <main className="zdm-shell" data-motion={reducedMotion ? 'reduced' : 'full'}>
       <header className="zdm-head">
         <div className="zdm-brand">
           <a className="zdm-back" href="#/games/zero-day" aria-label="Назад к Zero Day">
-            <span aria-hidden="true">←</span>
+            <BackIcon />
           </a>
           <span className="zdm-wordmark">ZERO DAY</span>
+          <span className="zdm-sub">CRISIS MAP</span>
         </div>
         <div className="zdm-head-right">
-          <div className="zdm-levels" role="group" aria-label="Уровни">
-            {LEVELS.map((item, index) => {
-              const state =
-                index === levelIndex
-                  ? 'current'
-                  : best[index] > 0
-                    ? 'done'
-                    : index < levelIndex
-                      ? 'seen'
-                      : 'next'
-              return (
-                <span
-                  key={item.id}
-                  className={`zdm-level-dot is-${state}`}
-                  aria-current={index === levelIndex ? 'step' : undefined}
-                >
-                  <span className="zdm-sr">{`Уровень ${item.id}: ${item.name}`}</span>
-                </span>
-              )
-            })}
+          <div className="zdm-tally" role="group" aria-label="Прогресс кампании">
+            <span
+              className="zdm-tally-cell"
+              role="img"
+              aria-label={`${totalStars(progress)} из ${ZDM_MAX_STARS} звёзд`}
+            >
+              <StarGlyph />
+              <b>{totalStars(progress)}</b>
+              <small aria-hidden="true">/{ZDM_MAX_STARS}</small>
+            </span>
+            <span
+              className="zdm-tally-cell"
+              role="img"
+              aria-label={`Сумма лучших счетов ${totalScore(progress)}`}
+            >
+              <b>{totalScore(progress)}</b>
+              <small aria-hidden="true">PTS</small>
+            </span>
+          </div>
+          <div className="zdm-tools" role="group" aria-label="Прогресс">
+            <button
+              type="button"
+              className="zdm-icon-btn"
+              onClick={exportProgress}
+              aria-label="Экспорт прогресса"
+            >
+              <ExportIcon />
+            </button>
+            <button
+              ref={importButtonRef}
+              type="button"
+              className="zdm-icon-btn"
+              onClick={() => importInputRef.current?.click()}
+              aria-label="Импорт прогресса"
+            >
+              <ImportIcon />
+            </button>
+            <button
+              type="button"
+              className="zdm-icon-btn"
+              onClick={() => {
+                modalReturnRef.current =
+                  (document.activeElement as HTMLElement | null) ?? null
+                setResetAsk(true)
+              }}
+              aria-label="Сбросить прогресс"
+            >
+              <ResetIcon />
+            </button>
+            <input
+              ref={importInputRef}
+              className="zdm-file"
+              type="file"
+              accept=".json,application/json"
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={onImportFile}
+            />
           </div>
           <button
             type="button"
@@ -2496,157 +3040,555 @@ export default function ZeroDayMap({ startLevel = 0 }: { startLevel?: number }) 
         </div>
       </header>
 
-      <div className="zdm-main">
-        <section className="zdm-stage-wrap" aria-label="Кризисная карта">
-          <div
-            ref={stageRef}
-            className="zdm-stage"
-            tabIndex={0}
-            role="application"
-            aria-label="Карта офисной сети из восьми узлов"
-            aria-describedby="zdm-instructions"
-            onPointerDown={() => stageRef.current?.focus({ preventScroll: true })}
-          >
-            <div ref={hostRef} className="zdm-canvas" />
-            {(showBrief || showResult) && (
-              <div className="zdm-overlay">
-                <div
-                  className="zdm-card"
-                  role="dialog"
-                  aria-modal="false"
-                  aria-labelledby="zdm-card-title"
-                >
-                  {showBrief ? (
-                    <>
-                      <p className="zdm-kicker">CASE 0{levelIndex + 1}</p>
-                      <h1 id="zdm-card-title">{level.name}</h1>
-                      <p id="zdm-brief" className="zdm-brief visually-hidden">{level.brief}</p>
-                      <p id="zdm-hint" className="zdm-hint visually-hidden">{level.hint}</p>
-                      <div className="zdm-card-actions">
-                        <button
-                          ref={overlayPrimaryRef}
-                          type="button"
-                          className="zdm-primary"
-                          onClick={start}
-                          aria-label="Играть"
-                          aria-describedby="zdm-brief zdm-hint"
-                        >
-                          ▶
-                        </button>
-                        <span className="zdm-card-meta">
-                          {level.seeds.length} ⚠ · {level.budget} MIN
-                        </span>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <p className="zdm-kicker">
-                        {snapshot.status === 'won'
-                          ? `CASE 0${levelIndex + 1} ✓`
-                          : `CASE 0${levelIndex + 1} ✕`}
-                      </p>
-                      <h1 id="zdm-card-title">
-                        {snapshot.status === 'won' ? '✓' : '✕'}
-                        <span className="visually-hidden">
-                          {snapshot.status === 'won' ? resultWin.title : resultFailure.title}
-                        </span>
-                      </h1>
-                      <p className="zdm-brief visually-hidden">
-                        {snapshot.status === 'won' ? resultWin.line : resultFailure.line}
-                      </p>
-                      {snapshot.status === 'won' && <Stars count={snapshot.stars} />}
-                      <p className="zdm-result-line">
-                        {snapshot.status === 'won'
-                          ? `${snapshot.minutesLeft} MIN · ${snapshot.red} ⚠`
-                          : `${snapshot.minutesLeft} MIN · ${snapshot.backupRevealed ? '✓' : '—'}`}
-                      </p>
-                      <div className="zdm-card-actions">
-                        {snapshot.status === 'won' ? (
-                          <>
+      {fileNotice && (
+        <p
+          className={`zdm-file-notice is-${fileNotice.tone}`}
+          role={fileNotice.tone === 'error' ? 'alert' : 'status'}
+        >
+          {fileNotice.text}
+        </p>
+      )}
+
+      {screen === 'map' && (
+        <div className="zdm-main zdm-main-map">
+          <section className="zdm-campaign" aria-label="Карта инцидентов">
+            <div className="zdm-campaign-bar">
+              <span
+                className="zdm-campaign-count"
+                role="img"
+                aria-label={`Пройдено ${completedCount(progress)} из ${LEVELS.length}`}
+              >
+                <b>{completedCount(progress)}</b>
+                <span aria-hidden="true">/{LEVELS.length}</span>
+              </span>
+              <div className="zdm-campaign-progress" aria-hidden="true">
+                {LEVELS.map((item) => {
+                  const lp = getLevelProgress(progress, item.id)
+                  const cls =
+                    lp.status === 'completed'
+                      ? 'is-done'
+                      : item.id === currentId
+                        ? 'is-current'
+                        : isLevelUnlocked(progress, item.id)
+                          ? 'is-open'
+                          : ''
+                  return <i key={item.id} className={cls} />
+                })}
+              </div>
+              <button
+                type="button"
+                className="zdm-icon-btn"
+                onClick={showBoard}
+                disabled={!allComplete}
+                aria-label="Итоговая доска"
+              >
+                <MapIcon />
+              </button>
+            </div>
+
+            <ol className="zdm-chapters">
+              {CHAPTERS.map((entry) => {
+                const levels = LEVELS.filter((item) => item.chapter === entry.id)
+                return (
+                  <li className="zdm-chapter" key={entry.id}>
+                    <div className="zdm-chapter-head">
+                      <span className="zdm-chapter-id" aria-hidden="true">
+                        0{entry.id}
+                      </span>
+                      <span className="zdm-chapter-name">{entry.name}</span>
+                      <span className="zdm-chapter-twist" aria-hidden="true">
+                        <TwistGlyph twist={entry.twist} />
+                        {entry.twistLabel}
+                      </span>
+                      <span
+                        className="zdm-chapter-stars"
+                        role="img"
+                        aria-label={`${chapterStars(progress, entry.id)} из 12 звёзд, пройдено ${chapterCompleted(progress, entry.id)} из 4`}
+                      >
+                        <StarGlyph />
+                        <b>{chapterStars(progress, entry.id)}</b>
+                        <small aria-hidden="true">/12</small>
+                      </span>
+                    </div>
+                    <ol className="zdm-nodes">
+                      {levels.map((item) => {
+                        const lp = getLevelProgress(progress, item.id)
+                        const unlocked = isLevelUnlocked(progress, item.id)
+                        const isCurrent = item.id === focusId && !allComplete
+                        return (
+                          <li className="zdm-node-item" key={item.id}>
+                            <button
+                              type="button"
+                              ref={item.id === focusId ? mapFocusRef : undefined}
+                              className={`zdm-node is-${lp.status}${isCurrent ? ' is-current' : ''}`}
+                              disabled={!unlocked}
+                              aria-current={isCurrent ? 'step' : undefined}
+                              aria-label={
+                                lp.status === 'completed'
+                                  ? `Инцидент ${pad2(item.id)}, ${item.name}. ${lp.stars} из 3 звёзд. Лучший счёт ${lp.bestScore}.`
+                                  : unlocked
+                                    ? `Инцидент ${pad2(item.id)}, ${item.name}. Доступен.`
+                                    : `Инцидент ${pad2(item.id)}, ${item.name}. Закрыт.`
+                              }
+                              onClick={() => openLevel(item.id - 1)}
+                            >
+                              <span className="zdm-node-glyph" aria-hidden="true">
+                                <IncidentGlyph id={item.id} />
+                              </span>
+                              <span className="zdm-node-no" data-no={pad2(item.id)} aria-hidden="true" />
+                              <span className="zdm-node-status" aria-hidden="true">
+                                {unlocked ? <MiniStars count={lp.stars} /> : <LockIcon />}
+                              </span>
+                              <span
+                                className={`zdm-node-score${lp.bestScore > 0 ? '' : ' is-empty'}`}
+                                data-score={lp.bestScore > 0 ? String(lp.bestScore) : ''}
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </li>
+                        )
+                      })}
+                    </ol>
+                  </li>
+                )
+              })}
+            </ol>
+          </section>
+        </div>
+      )}
+
+      {screen === 'play' && (
+        <>
+          <div className="zdm-main">
+            <section className="zdm-stage-wrap" aria-label="Кризисная карта">
+              <div
+                ref={stageRef}
+                className="zdm-stage"
+                tabIndex={0}
+                role="application"
+                aria-label="Карта офисной сети"
+                aria-describedby="zdm-instructions"
+                onPointerDown={() => stageRef.current?.focus({ preventScroll: true })}
+              >
+                <div ref={hostRef} className="zdm-canvas" />
+                {(showBrief || showResult) && (
+                  <div className="zdm-overlay">
+                    <div
+                      className="zdm-card"
+                      role="dialog"
+                      aria-modal="false"
+                      aria-labelledby="zdm-card-title"
+                    >
+                      {showBrief ? (
+                        <>
+                          <p className="zdm-kicker">
+                            CASE {pad2(level.id)} / {LEVELS.length}
+                          </p>
+                          <h1 id="zdm-card-title">{level.name}</h1>
+                          {levelTwists.length > 0 && (
+                            <div className="zdm-twists">
+                              {levelTwists.map((twist) => (
+                                <span className="zdm-twist" key={twist.id}>
+                                  <TwistGlyph twist={twist.id} />
+                                  <span>{twist.label}</span>
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          <p id="zdm-brief" className="zdm-brief visually-hidden">
+                            {level.brief}
+                          </p>
+                          <p id="zdm-hint" className="zdm-hint visually-hidden">
+                            {level.hint}
+                          </p>
+                          <ul className="zdm-facts" aria-label="Условия инцидента">
+                            <li aria-label={`Очагов ${level.seeds.length}`}>
+                              <span aria-hidden="true">⚠</span> {level.seeds.length}
+                            </li>
+                            <li aria-label={`Бюджет ${level.budget} минут`}>
+                              <span aria-hidden="true">⏱</span> {level.budget}
+                            </li>
+                            <li aria-label={`Порог трёх звёзд 85`}>
+                              <span aria-hidden="true">★</span> 85
+                            </li>
+                          </ul>
+                          <div className="zdm-card-actions">
                             <button
                               ref={overlayPrimaryRef}
                               type="button"
                               className="zdm-primary"
-                              onClick={nextLevel}
-                              aria-label={levelIndex >= LEVELS.length - 1 ? 'С начала' : 'Дальше'}
+                              onClick={start}
+                              aria-label="Играть"
+                              aria-describedby="zdm-brief zdm-hint"
                             >
-                              {levelIndex >= LEVELS.length - 1 ? '↻' : '→'}
+                              <PlayIcon />
                             </button>
                             <button
                               type="button"
                               className="zdm-secondary"
-                              onClick={retry}
-                              aria-label="Ещё раз"
+                              onClick={showMap}
+                              aria-label="К карте"
                             >
-                              ↻
+                              <MapIcon />
                             </button>
-                          </>
-                        ) : (
-                          <>
-                            <button
-                              ref={overlayPrimaryRef}
-                              type="button"
-                              className="zdm-primary"
-                              onClick={retry}
-                              aria-label="Ещё раз"
-                            >
-                              ↻
-                            </button>
-                            {levelIndex > 0 && (
-                              <button
-                                type="button"
-                                className="zdm-secondary"
-                                onClick={restartCampaign}
-                                aria-label="С начала"
-                              >
-                                ↺
-                              </button>
+                            <span className="zdm-card-meta" aria-hidden="true">
+                              {level.seeds.length} ⚠ · {level.budget} MIN
+                            </span>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <p className="zdm-kicker">
+                            CASE {pad2(level.id)} {snapshot.status === 'won' ? '✓' : '✕'}
+                          </p>
+                          <h1 id="zdm-card-title">
+                            <span aria-hidden="true">
+                              {snapshot.status === 'won' ? '✓' : '✕'}
+                            </span>
+                            <span className="visually-hidden">
+                              {snapshot.status === 'won' ? resultWin.title : resultFailure.title}
+                            </span>
+                          </h1>
+                          <p className="zdm-brief visually-hidden">
+                            {snapshot.status === 'won' ? resultWin.line : resultFailure.line}
+                          </p>
+                          {snapshot.status === 'won' && <Stars count={snapshot.stars} />}
+                          <p className="zdm-result-line">
+                            {snapshot.status === 'won'
+                              ? `${snapshot.score} PTS · ${snapshot.minutesLeft} MIN · ${snapshot.red} ⚠`
+                              : `${snapshot.minutesLeft} MIN · ${snapshot.red} ⚠`}
+                          </p>
+                          <div className="zdm-card-actions">
+                            {snapshot.status === 'won' ? (
+                              <>
+                                <button
+                                  ref={overlayPrimaryRef}
+                                  type="button"
+                                  className="zdm-primary"
+                                  onClick={advance}
+                                  aria-label={bossWin ? 'Итоговая доска' : 'Дальше'}
+                                >
+                                  {bossWin ? <MapIcon /> : <NextIcon />}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="zdm-secondary"
+                                  onClick={retry}
+                                  aria-label="Ещё раз"
+                                >
+                                  <RestartIcon />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="zdm-secondary"
+                                  onClick={showMap}
+                                  aria-label="К карте"
+                                >
+                                  <MapIcon />
+                                </button>
+                              </>
+                            ) : (
+                              <>
+                                <button
+                                  ref={overlayPrimaryRef}
+                                  type="button"
+                                  className="zdm-primary"
+                                  onClick={retry}
+                                  aria-label="Ещё раз"
+                                >
+                                  <RestartIcon />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="zdm-secondary"
+                                  onClick={showMap}
+                                  aria-label="К карте"
+                                >
+                                  <MapIcon />
+                                </button>
+                              </>
                             )}
-                          </>
-                        )}
-                      </div>
-                    </>
-                  )}
-                </div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
+
+              <p id="zdm-instructions" className="zdm-sr">
+                Карта офисной сети из десяти узлов. Заражённые узлы отмечены красным. Выберите
+                узел стрелками, изолируйте клавишей I, ставьте патч P, восстанавливайте R,
+                вызывайте действие роли E, запускайте следующий тик N. Роли: 1 SOC, 2 инженер,
+                3 юрист, 4 коммуникации. Крот и поставка отмечены на узлах. Пробел и Enter
+                активируют элементы управления.
+              </p>
+              <p className="zdm-live" role="status" aria-live="polite" aria-atomic="true">
+                {snapshot.notice}
+              </p>
+            </section>
           </div>
 
-          <p id="zdm-instructions" className="zdm-sr">
-            Карта офисной сети из восьми узлов. Заражённые узлы отмечены красным. Выберите узел
-            стрелками, изолируйте клавишей I, ставьте патч P, восстанавливайте R, вызывайте
-            действие роли E, запускайте следующий тик N. Роли: 1 SOC, 2 инженер, 3 юрист,
-            4 коммуникации. Пробел и Enter активируют элементы управления.
-          </p>
-          <p className="zdm-live" role="status" aria-live="polite" aria-atomic="true">
-            {snapshot.notice}
-          </p>
-        </section>
-      </div>
+          <footer className="zdm-foot">
+            <div className="zdm-keys" aria-hidden="true">
+              <span className="zdm-keys-desktop">
+                <span className="zdm-key">1–4</span> ROLE
+                <span className="zdm-sep">·</span>
+                <span className="zdm-key">I</span> ⊘
+                <span className="zdm-sep">·</span>
+                <span className="zdm-key">P</span> ▲
+                <span className="zdm-sep">·</span>
+                <span className="zdm-key">R</span> ↻
+                <span className="zdm-sep">·</span>
+                <span className="zdm-key">N</span> ⏭
+              </span>
+              <span className="zdm-keys-mobile">ROLE 1–4 · N ⏭</span>
+            </div>
+            <div className="zdm-actions">
+              <button
+                type="button"
+                className="zdm-restart"
+                onClick={retry}
+                disabled={showBrief || showResult}
+                aria-label="Начать уровень заново"
+              >
+                <RestartIcon />
+              </button>
+              <button
+                type="button"
+                className="zdm-icon-btn"
+                onClick={toggleHelp}
+                aria-label="Управление"
+              >
+                <HelpIcon />
+              </button>
+              <button
+                type="button"
+                className="zdm-icon-btn"
+                onClick={showMap}
+                aria-label="К карте"
+              >
+                <MapIcon />
+              </button>
+              <button
+                type="button"
+                className="zdm-tick"
+                onClick={() => sceneRef.current?.advanceTick()}
+                disabled={!canTick}
+                aria-label={`${tickLabel} ${tickCost}`}
+              >
+                <PulseIcon />
+                <span className="zdm-tick-cost" aria-hidden="true">
+                  {tickCost}
+                </span>
+              </button>
+            </div>
+          </footer>
+        </>
+      )}
 
-      <footer className="zdm-foot">
-        <div className="zdm-actions">
-          <button
-            type="button"
-            className="zdm-restart"
-            onClick={retry}
-            disabled={showBrief || showResult}
-            aria-label="Начать уровень заново"
-          >
-            <RestartIcon />
-          </button>
-          <button
-            type="button"
-            className="zdm-tick"
-            onClick={() => sceneRef.current?.advanceTick()}
-            disabled={!canTick}
-            aria-label={tickLabel}
-          >
-            <PulseIcon />
-            <span className="zdm-tick-cost" aria-hidden="true">{tickCost}</span>
-          </button>
+      {screen === 'board' && (
+        <div className="zdm-main zdm-main-board">
+          <section className="zdm-board" aria-labelledby="zdm-board-title">
+            <p className="zdm-kicker">BOARD · {LEVELS.length}/{LEVELS.length}</p>
+            <h1 id="zdm-board-title">СОВЕТ</h1>
+            <div className="zdm-board-hero">
+              <div
+                className="zdm-board-stat"
+                role="img"
+                aria-label={`${totalStars(progress)} из ${ZDM_MAX_STARS} звёзд`}
+              >
+                <StarGlyph />
+                <b>{totalStars(progress)}</b>
+                <span aria-hidden="true">/{ZDM_MAX_STARS}</span>
+              </div>
+              <div
+                className="zdm-board-stat"
+                role="img"
+                aria-label={`Сумма лучших счетов ${totalScore(progress)}`}
+              >
+                <b>{totalScore(progress)}</b>
+                <span aria-hidden="true">PTS</span>
+              </div>
+            </div>
+            <ol className="zdm-board-list">
+              {CHAPTERS.map((entry) => {
+                const stars = chapterStars(progress, entry.id)
+                return (
+                  <li key={entry.id}>
+                    <span className="zdm-board-chapter" aria-hidden="true">
+                      0{entry.id} {entry.name}
+                    </span>
+                    <span
+                      className="zdm-board-pips"
+                      role="img"
+                      aria-label={`${stars} из 12 звёзд`}
+                    >
+                      {Array.from({ length: 12 }, (_, index) => (
+                        <i key={index} className={index < stars ? 'is-filled' : ''} />
+                      ))}
+                    </span>
+                    <span className="zdm-board-value" aria-hidden="true">
+                      {stars}/12
+                    </span>
+                  </li>
+                )
+              })}
+            </ol>
+            <div className="zdm-board-actions">
+              <button
+                type="button"
+                className="zdm-primary"
+                onClick={showMap}
+                aria-label="К карте"
+              >
+                <MapIcon />
+              </button>
+              <button
+                type="button"
+                className="zdm-secondary"
+                onClick={() => openLevel(LEVELS.length - 1)}
+                aria-label="Ещё раз финал"
+              >
+                <RestartIcon />
+              </button>
+            </div>
+          </section>
         </div>
-      </footer>
+      )}
+
+      {helpOpen && (
+        <div className="zdm-modal">
+          <div
+            className="zdm-card zdm-help"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="zdm-help-title"
+          >
+            <p className="zdm-kicker">KEYS</p>
+            <h2 id="zdm-help-title">УПРАВЛЕНИЕ</h2>
+            <ul className="zdm-help-list">
+              <li>
+                <span className="zdm-key">1–4</span> <span aria-hidden="true">◎</span>
+                <span className="visually-hidden">Выбрать роль</span>
+              </li>
+              <li>
+                <span className="zdm-key">I</span> <span aria-hidden="true">⊘</span>
+                <span className="visually-hidden">Изолировать</span>
+              </li>
+              <li>
+                <span className="zdm-key">P</span> <span aria-hidden="true">▲</span>
+                <span className="visually-hidden">Патч</span>
+              </li>
+              <li>
+                <span className="zdm-key">R</span> <span aria-hidden="true">↻</span>
+                <span className="visually-hidden">Восстановить</span>
+              </li>
+              <li>
+                <span className="zdm-key">E</span> <span aria-hidden="true">◈</span>
+                <span className="visually-hidden">Действие роли</span>
+              </li>
+              <li>
+                <span className="zdm-key">N</span> <span aria-hidden="true">⏭</span>
+                <span className="visually-hidden">Следующий тик</span>
+              </li>
+              <li>
+                <span className="zdm-key">←→</span> <span aria-hidden="true">▣</span>
+                <span className="visually-hidden">Выбор узла</span>
+              </li>
+              <li>
+                <span className="zdm-key">ESC</span> <span aria-hidden="true">✕</span>
+                <span className="visually-hidden">Снять выбор</span>
+              </li>
+            </ul>
+            <div className="zdm-card-actions">
+              <button
+                ref={dialogFocusRef}
+                type="button"
+                className="zdm-primary"
+                onClick={toggleHelp}
+                aria-label="Закрыть"
+              >
+                <CloseIcon />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {pending && (
+        <div className="zdm-modal">
+          <div
+            className="zdm-card zdm-help"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="zdm-import-title"
+          >
+            <p className="zdm-kicker">JSON</p>
+            <h2 id="zdm-import-title">ИМПОРТ</h2>
+            <div className="zdm-card-actions">
+              <button
+                ref={dialogFocusRef}
+                type="button"
+                className="zdm-primary"
+                onClick={() => applyPending('merge')}
+                aria-label="Слить прогресс"
+              >
+                СЛИТЬ
+              </button>
+              <button
+                type="button"
+                className="zdm-secondary"
+                onClick={() => applyPending('replace')}
+                aria-label="Заменить прогресс"
+              >
+                ЗАМЕНИТЬ
+              </button>
+              <button
+                type="button"
+                className="zdm-secondary"
+                onClick={() => setPending(null)}
+                aria-label="Отмена"
+              >
+                <CloseIcon />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {resetAsk && (
+        <div className="zdm-modal">
+          <div
+            className="zdm-card zdm-help"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="zdm-reset-title"
+          >
+            <p className="zdm-kicker">RESET</p>
+            <h2 id="zdm-reset-title">СБРОС</h2>
+            <div className="zdm-card-actions">
+              <button
+                type="button"
+                className="zdm-primary"
+                onClick={doReset}
+                aria-label="Сбросить прогресс"
+              >
+                <CheckIcon />
+              </button>
+              <button
+                ref={dialogFocusRef}
+                type="button"
+                className="zdm-secondary"
+                onClick={() => setResetAsk(false)}
+                aria-label="Отмена"
+              >
+                <CloseIcon />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   )
 }

@@ -1,9 +1,10 @@
 /**
- * Pure model for the Signal Hunt prototype.
+ * Pure model for Signal Hunt.
  *
- * The chart is a live trace. Outside a scan pulse only the noise band is
- * rendered; a pulse exposes the full trace and its candidate peaks. The moving
- * average window decides which peaks are strong enough to survive.
+ * A level is a live trace: noise-only outside a scan pulse, the full series
+ * plus marked peaks inside one. The moving-average window decides which peaks
+ * survive. Three chapters add one twist each: moving anomalies, narrow decoys,
+ * and a second trace channel.
  */
 
 export const SAMPLE_COUNT = 60
@@ -14,10 +15,17 @@ export const REVEAL_MS = 2000
 export const SWEEP_MS = 360
 export const WRONG_CLAIM_MS = 4000
 export const MAX_COMBO = 5
+export const BOSS_EVIDENCE = 4
+/** Samples between a marked peak and the anomaly it claims. */
+export const CLAIM_RADIUS = 3.25
 
 /** Moving-average window sizes. Odd numbers keep the filter centred. */
 export const WINDOWS = [1, 3, 5, 7, 9, 11, 13] as const
 export const DEFAULT_WINDOW_INDEX = 3
+
+export type SignalChannel = 0 | 1
+export type SignalTwist = 'static' | 'drift' | 'decoy' | 'multi'
+export type ChapterId = 1 | 2 | 3
 
 export type AnomalySpec = {
   /** Sample index around which the bump sits at t=0. */
@@ -30,37 +38,67 @@ export type AnomalySpec = {
   /** Angular speed of the drift, radians per second. */
   speed: number
   phase: number
+  /** Trace the bump belongs to. Defaults to the first channel. */
+  channel?: SignalChannel
 }
 
 export type SignalLevel = {
   id: number
+  chapter: ChapterId
+  /** One word for the map and the HUD. */
+  title: string
   seed: number
   /** Peak amplitude of the per-sample uniform noise. */
   noise: number
   /** Prominence a peak needs before a pulse marks it. */
   threshold: number
+  /** Cap per channel, so a dual trace cannot flood the chart. */
   maxCandidates: number
+  evidenceTarget: number
+  pulses: number
+  seconds: number
+  channels: 1 | 2
   anomalies: AnomalySpec[]
-  /** A narrow spike that a pulse marks but that is not evidence. */
-  decoy?: AnomalySpec
+  /** Narrow spikes that a pulse marks but that are not evidence. */
+  decoys?: AnomalySpec[]
 }
 
 export type Candidate = {
   index: number
   prominence: number
+  /** Trace the peak belongs to. Older helpers assume the first channel. */
+  channel?: SignalChannel
 }
 
-export type Trace = {
+export type ChannelTrace = {
+  channel: SignalChannel
   /** Noise-only series (baseline + noise), no anomalies. */
   noiseSeries: number[]
-  /** Every sample, including anomalies and a decoy. */
+  /** Every sample, including anomalies and decoys. */
   fullSeries: number[]
   noiseSmooth: number[]
   fullSmooth: number[]
-  /** Fractional anomaly centres at the sampled time. */
   anomalyCenters: number[]
-  /** Fractional decoy centre, or null. */
-  decoyCenter: number | null
+  decoyCenters: number[]
+  candidates: Candidate[]
+}
+
+export type Trace = {
+  channels: ChannelTrace[]
+  /**
+   * First-channel aliases. The canvas and most tests can treat a single trace
+   * as a flat series; dual-trace levels read `channels` instead.
+   */
+  noiseSeries: number[]
+  fullSeries: number[]
+  noiseSmooth: number[]
+  fullSmooth: number[]
+  /** Every anomaly centre in level order. */
+  anomalyCenters: number[]
+  /** Channel of each anomaly, aligned with `anomalyCenters`. */
+  anomalyChannels: SignalChannel[]
+  decoyCenters: number[]
+  decoyChannels: SignalChannel[]
   candidates: Candidate[]
   windowIndex: number
   time: number
@@ -72,47 +110,266 @@ export type LevelScoreInput = {
   pulsesLeft: number
   comboMax: number
   wrongClaims: number
+  /** Defaults to the three-evidence standard level. */
+  evidenceTarget?: number
 }
+
+const moving = (
+  base: number,
+  amplitude: number,
+  drift: number,
+  speed: number,
+  phase: number,
+  channel: SignalChannel = 0,
+): AnomalySpec => ({
+  base,
+  amplitude,
+  sigma: 1.38,
+  drift,
+  speed,
+  phase,
+  channel,
+})
+
+const still = (base: number, amplitude: number): AnomalySpec => ({
+  base,
+  amplitude,
+  sigma: 1.5,
+  drift: 0,
+  speed: 0,
+  phase: 0,
+})
+
+const decoy = (base: number, amplitude: number, channel: SignalChannel = 0): AnomalySpec => ({
+  base,
+  amplitude,
+  sigma: 0.45,
+  drift: 0,
+  speed: 0,
+  phase: 0,
+  channel,
+})
 
 export const LEVELS: SignalLevel[] = [
   {
     id: 1,
+    chapter: 1,
+    title: 'STATIC',
     seed: 1337,
     noise: 12,
     threshold: 9,
     maxCandidates: 6,
-    anomalies: [
-      { base: 13, amplitude: 31, sigma: 1.5, drift: 0, speed: 0, phase: 0 },
-      { base: 31, amplitude: 27, sigma: 1.5, drift: 0, speed: 0, phase: 0 },
-      { base: 48, amplitude: 29, sigma: 1.5, drift: 0, speed: 0, phase: 0 },
-    ],
+    evidenceTarget: 3,
+    pulses: 3,
+    seconds: 60,
+    channels: 1,
+    anomalies: [still(13, 31), still(31, 27), still(48, 29)],
   },
   {
     id: 2,
+    chapter: 1,
+    title: 'GLIDE',
     seed: 2718,
     noise: 13,
     threshold: 10,
     maxCandidates: 7,
-    anomalies: [
-      { base: 13, amplitude: 36, sigma: 1.4, drift: 5, speed: 0.3, phase: 0 },
-      { base: 31, amplitude: 32, sigma: 1.4, drift: 4, speed: 0.36, phase: 2.1 },
-      { base: 50, amplitude: 34, sigma: 1.4, drift: 5, speed: 0.24, phase: 4.2 },
-    ],
+    evidenceTarget: 3,
+    pulses: 3,
+    seconds: 60,
+    channels: 1,
+    anomalies: [moving(12, 35, 5, 0.3, 0), moving(31, 32, 4, 0.36, 2.1), moving(49, 34, 5, 0.24, 4.2)],
   },
   {
     id: 3,
+    chapter: 1,
+    title: 'SWAY',
     seed: 3141,
+    noise: 13,
+    threshold: 11,
+    maxCandidates: 7,
+    evidenceTarget: 3,
+    pulses: 3,
+    seconds: 60,
+    channels: 1,
+    anomalies: [moving(14, 38, 5, 0.42, 0), moving(32, 34, 4, 0.5, 2.2), moving(50, 36, 5, 0.38, 4.1)],
+  },
+  {
+    id: 4,
+    chapter: 1,
+    title: 'CROSS',
+    seed: 1618,
     noise: 14,
-    threshold: 13,
+    threshold: 12,
     maxCandidates: 8,
+    evidenceTarget: 3,
+    pulses: 3,
+    seconds: 60,
+    channels: 1,
+    anomalies: [moving(11, 42, 5, 0.55, 0), moving(30, 38, 4, 0.62, 1.7), moving(49, 40, 5, 0.48, 3.9)],
+  },
+  {
+    id: 5,
+    chapter: 2,
+    title: 'ECHO',
+    seed: 2024,
+    noise: 14,
+    threshold: 12,
+    maxCandidates: 8,
+    evidenceTarget: 3,
+    pulses: 3,
+    seconds: 60,
+    channels: 1,
+    anomalies: [moving(13, 38, 4, 0.34, 0), moving(32, 35, 5, 0.4, 2.1), moving(50, 36, 4, 0.3, 4.3)],
+    decoys: [decoy(22, 36)],
+  },
+  {
+    id: 6,
+    chapter: 2,
+    title: 'SHADOW',
+    seed: 4096,
+    noise: 15,
+    threshold: 13,
+    maxCandidates: 9,
+    evidenceTarget: 3,
+    pulses: 3,
+    seconds: 60,
+    channels: 1,
+    anomalies: [moving(12, 40, 5, 0.44, 0), moving(31, 36, 4, 0.38, 2.2), moving(49, 38, 5, 0.5, 4.4)],
+    decoys: [decoy(22, 48)],
+  },
+  {
+    id: 7,
+    chapter: 2,
+    title: 'MIRAGE',
+    seed: 5040,
+    noise: 15,
+    threshold: 13,
+    maxCandidates: 9,
+    evidenceTarget: 3,
+    pulses: 3,
+    seconds: 60,
+    channels: 1,
+    anomalies: [moving(13, 41, 4, 0.48, 0), moving(33, 37, 4, 0.42, 2.3), moving(51, 39, 4, 0.55, 4.5)],
+    decoys: [decoy(23, 36), decoy(42, 38)],
+  },
+  {
+    id: 8,
+    chapter: 2,
+    title: 'VEIL',
+    seed: 6100,
+    noise: 16,
+    threshold: 14,
+    maxCandidates: 10,
+    evidenceTarget: 3,
+    pulses: 3,
+    seconds: 60,
+    channels: 1,
+    anomalies: [moving(11, 44, 4, 0.56, 0), moving(30, 40, 4, 0.5, 2.4), moving(50, 42, 4, 0.62, 4.6)],
+    decoys: [decoy(20, 38), decoy(40, 40)],
+  },
+  {
+    id: 9,
+    chapter: 3,
+    title: 'TWIN',
+    seed: 7211,
+    noise: 13,
+    threshold: 10,
+    maxCandidates: 5,
+    evidenceTarget: 3,
+    pulses: 3,
+    seconds: 60,
+    channels: 2,
+    anomalies: [moving(14, 40, 4, 0.3, 0, 0), moving(42, 38, 5, 0.4, 2, 0), moving(27, 42, 5, 0.36, 4.1, 1)],
+  },
+  {
+    id: 10,
+    chapter: 3,
+    title: 'SPLIT',
+    seed: 8123,
+    noise: 14,
+    threshold: 11,
+    maxCandidates: 5,
+    evidenceTarget: 3,
+    pulses: 3,
+    seconds: 60,
+    channels: 2,
+    anomalies: [moving(12, 42, 5, 0.42, 0, 0), moving(46, 40, 6, 0.38, 2.1, 0), moving(29, 44, 4, 0.46, 4.2, 1)],
+    decoys: [decoy(38, 36, 1)],
+  },
+  {
+    id: 11,
+    chapter: 3,
+    title: 'GHOST',
+    seed: 9127,
+    noise: 15,
+    threshold: 12,
+    maxCandidates: 5,
+    evidenceTarget: 3,
+    pulses: 3,
+    seconds: 60,
+    channels: 2,
+    anomalies: [moving(16, 44, 6, 0.5, 0, 0), moving(34, 42, 4, 0.44, 2.2, 1), moving(50, 44, 4, 0.52, 4.3, 1)],
+    decoys: [decoy(25, 36, 1)],
+  },
+  {
+    id: 12,
+    chapter: 3,
+    title: 'NEXUS',
+    seed: 12345,
+    noise: 16,
+    threshold: 12,
+    maxCandidates: 6,
+    evidenceTarget: BOSS_EVIDENCE,
+    pulses: 4,
+    seconds: 75,
+    channels: 2,
     anomalies: [
-      { base: 13, amplitude: 40, sigma: 1.35, drift: 5, speed: 0.46, phase: 0 },
-      { base: 31, amplitude: 35, sigma: 1.35, drift: 3, speed: 0.4, phase: 2.2 },
-      { base: 48, amplitude: 37, sigma: 1.35, drift: 4, speed: 0.55, phase: 4.1 },
+      moving(12, 46, 6, 0.5, 0, 0),
+      moving(44, 44, 7, 0.62, 1.8, 0),
+      moving(28, 46, 5, 0.44, 3.2, 1),
+      moving(50, 48, 5, 0.56, 4.8, 1),
     ],
-    decoy: { base: 38, amplitude: 44, sigma: 0.45, drift: 0, speed: 0, phase: 0 },
+    decoys: [decoy(23, 36, 0), decoy(39, 38, 1)],
   },
 ]
+
+export const TOTAL_LEVELS = LEVELS.length
+export const MAX_STARS = TOTAL_LEVELS * 3
+
+export const CHAPTERS: Array<{ id: ChapterId; twist: Exclude<SignalTwist, 'static'> }> = [
+  { id: 1, twist: 'drift' },
+  { id: 2, twist: 'decoy' },
+  { id: 3, twist: 'multi' },
+]
+
+export function levelById(id: number): SignalLevel | undefined {
+  return LEVELS.find((level) => level.id === id)
+}
+
+export function isBossLevel(level: SignalLevel): boolean {
+  return level.id === TOTAL_LEVELS
+}
+
+export function isMoving(spec: AnomalySpec): boolean {
+  return spec.drift > 0
+}
+
+/** The newest rule a level asks the player to handle. */
+export function twistOf(level: SignalLevel): SignalTwist {
+  if (level.channels > 1) return 'multi'
+  if ((level.decoys?.length ?? 0) > 0) return 'decoy'
+  if (level.anomalies.some(isMoving)) return 'drift'
+  return 'static'
+}
+
+export function chapterTwist(chapter: ChapterId): Exclude<SignalTwist, 'static'> {
+  return CHAPTERS.find((entry) => entry.id === chapter)?.twist ?? 'drift'
+}
+
+/** Longer reveals for more targets; bosses get the widest window. */
+export function revealMsFor(level: SignalLevel): number {
+  return 4200 + level.evidenceTarget * 800
+}
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
@@ -201,14 +458,20 @@ export function findCandidates(
 }
 
 /** Keep one claim target per anomaly; noise and decoys still get a ring. */
-export function dedupeCandidates(candidates: Candidate[], centers: number[]): Candidate[] {
+export function dedupeCandidates(
+  candidates: Candidate[],
+  centers: number[],
+  channels: number[] = centers.map(() => 0),
+): Candidate[] {
   const assigned = new Set<number>()
   const kept: Candidate[] = []
   const ranked = candidates.slice().sort((a, b) => b.prominence - a.prominence)
   for (const candidate of ranked) {
+    const candidateChannel = candidate.channel ?? 0
     let nearest = -1
-    let nearestDistance = 2.75
+    let nearestDistance = CLAIM_RADIUS
     centers.forEach((center, index) => {
+      if ((channels[index] ?? 0) !== candidateChannel) return
       const distance = Math.abs(center - candidate.index)
       if (distance < nearestDistance) {
         nearestDistance = distance
@@ -221,7 +484,54 @@ export function dedupeCandidates(candidates: Candidate[], centers: number[]): Ca
     }
     kept.push(candidate)
   }
-  return kept.sort((a, b) => a.index - b.index)
+  return kept.sort((a, b) => (a.channel ?? 0) - (b.channel ?? 0) || a.index - b.index)
+}
+
+function buildChannel(
+  level: SignalLevel,
+  channel: SignalChannel,
+  timeSeconds: number,
+  windowSize: number,
+): ChannelTrace {
+  const noiseSeries = Array.from({ length: SAMPLE_COUNT }, (_, index) => {
+    const noise = noiseUnit(level.seed + channel * 7919, index) * level.noise
+    return baselineAt(index) + noise
+  })
+
+  const channelAnomalies = level.anomalies.filter(
+    (spec) => (spec.channel ?? 0) === channel,
+  )
+  const anomalyCenters = channelAnomalies.map((spec) => anomalyCenter(spec, timeSeconds))
+  const channelDecoys = (level.decoys ?? []).filter(
+    (spec) => (spec.channel ?? 0) === channel,
+  )
+  const decoyCenters = channelDecoys.map((spec) => anomalyCenter(spec, timeSeconds))
+
+  let fullSeries = noiseSeries.slice()
+  channelAnomalies.forEach((spec, index) => {
+    fullSeries = addBump(fullSeries, spec, anomalyCenters[index])
+  })
+  channelDecoys.forEach((spec, index) => {
+    fullSeries = addBump(fullSeries, spec, decoyCenters[index])
+  })
+
+  const fullSmooth = movingAverage(fullSeries, windowSize)
+  const noiseSmooth = movingAverage(noiseSeries, windowSize)
+  const candidates = dedupeCandidates(
+    findCandidates(fullSmooth, level.threshold, level.maxCandidates),
+    anomalyCenters,
+  ).map((candidate) => ({ ...candidate, channel }))
+
+  return {
+    channel,
+    noiseSeries,
+    fullSeries,
+    noiseSmooth,
+    fullSmooth,
+    anomalyCenters,
+    decoyCenters,
+    candidates,
+  }
 }
 
 export function buildTrace(
@@ -231,36 +541,41 @@ export function buildTrace(
 ): Trace {
   const clampedWindow = clampWindowIndex(windowIndex)
   const windowSize = WINDOWS[clampedWindow]
-
-  const noiseSeries = Array.from({ length: SAMPLE_COUNT }, (_, index) => {
-    const noise = noiseUnit(level.seed, index) * level.noise
-    return baselineAt(index) + noise
-  })
-
-  let fullSeries = noiseSeries.slice()
-  const anomalyCenters = level.anomalies.map((spec) => anomalyCenter(spec, timeSeconds))
-  for (let index = 0; index < anomalyCenters.length; index += 1) {
-    fullSeries = addBump(fullSeries, level.anomalies[index], anomalyCenters[index])
-  }
-  const decoyCenter = level.decoy ? anomalyCenter(level.decoy, timeSeconds) : null
-  if (level.decoy && decoyCenter !== null) {
-    fullSeries = addBump(fullSeries, level.decoy, decoyCenter)
-  }
-
-  const fullSmooth = movingAverage(fullSeries, windowSize)
-  const noiseSmooth = movingAverage(noiseSeries, windowSize)
-  const candidates = dedupeCandidates(
-    findCandidates(fullSmooth, level.threshold, level.maxCandidates),
-    anomalyCenters,
+  const channelCount = level.channels
+  const channels = Array.from({ length: channelCount }, (_, index) =>
+    buildChannel(level, index as SignalChannel, timeSeconds, windowSize),
   )
 
+  const anomalyCenters: number[] = []
+  const anomalyChannels: SignalChannel[] = []
+  const decoyCenters: number[] = []
+  const decoyChannels: SignalChannel[] = []
+
+  level.anomalies.forEach((spec) => {
+    const channel = spec.channel ?? 0
+    anomalyCenters.push(anomalyCenter(spec, timeSeconds))
+    anomalyChannels.push(channel)
+  })
+  ;(level.decoys ?? []).forEach((spec) => {
+    decoyCenters.push(anomalyCenter(spec, timeSeconds))
+    decoyChannels.push(spec.channel ?? 0)
+  })
+
+  const candidates = channels
+    .flatMap((channelTrace) => channelTrace.candidates)
+    .sort((a, b) => (a.channel ?? 0) - (b.channel ?? 0) || a.index - b.index)
+
+  const primary = channels[0]
   return {
-    noiseSeries,
-    fullSeries,
-    noiseSmooth,
-    fullSmooth,
+    channels,
+    noiseSeries: primary.noiseSeries,
+    fullSeries: primary.fullSeries,
+    noiseSmooth: primary.noiseSmooth,
+    fullSmooth: primary.fullSmooth,
     anomalyCenters,
-    decoyCenter,
+    anomalyChannels,
+    decoyCenters,
+    decoyChannels,
     candidates,
     windowIndex: clampedWindow,
     time: timeSeconds,
@@ -269,17 +584,21 @@ export function buildTrace(
 
 /**
  * Returns the index of the closest anomaly when a candidate is within the
- * claim radius, otherwise -1. Claimed anomalies are skipped.
+ * claim radius, otherwise -1. Claimed anomalies are skipped. When channels are
+ * supplied only anomalies on the candidate's channel match.
  */
 export function matchAnomaly(
   anomalyCenters: number[],
   candidateIndex: number,
   claimed: number[] = [],
+  anomalyChannels?: number[],
+  channel = 0,
 ): number {
   let best = -1
-  let bestDistance = 2.75
+  let bestDistance = CLAIM_RADIUS
   anomalyCenters.forEach((center, index) => {
     if (claimed.includes(index)) return
+    if (anomalyChannels && anomalyChannels[index] !== channel) return
     const distance = Math.abs(center - candidateIndex)
     if (distance < bestDistance) {
       bestDistance = distance
@@ -300,13 +619,23 @@ export function resolveClaim(
   trace: Trace,
   candidateIndex: number,
   claimed: number[] = [],
+  channel: SignalChannel = 0,
 ): ClaimResolution {
-  const anomalyIndex = matchAnomaly(trace.anomalyCenters, candidateIndex, claimed)
+  const anomalyIndex = matchAnomaly(
+    trace.anomalyCenters,
+    candidateIndex,
+    claimed,
+    trace.anomalyChannels,
+    channel,
+  )
   if (anomalyIndex >= 0) {
     return { correct: true, anomalyIndex, decoy: false }
   }
-  const decoy =
-    trace.decoyCenter !== null && Math.abs(candidateIndex - trace.decoyCenter) < 2.75
+  const decoy = trace.decoyCenters.some(
+    (center, index) =>
+      (trace.decoyChannels[index] ?? 0) === channel &&
+      Math.abs(candidateIndex - center) < CLAIM_RADIUS,
+  )
   return { correct: false, anomalyIndex: -1, decoy }
 }
 
@@ -319,22 +648,24 @@ export function applyWrongClaim(timeLeftMs: number): number {
   return Math.max(0, timeLeftMs - WRONG_CLAIM_MS)
 }
 
-export function isSolved(evidence: number): boolean {
-  return evidence >= EVIDENCE_TARGET
+export function isSolved(evidence: number, target: number = EVIDENCE_TARGET): boolean {
+  return evidence >= target
 }
 
 export function scoreLevel(input: LevelScoreInput): number {
   if (!input.solved) return 0
+  const target = input.evidenceTarget ?? EVIDENCE_TARGET
   const time = Math.max(0, Math.round(input.timeLeftMs / 1000)) * 4
   const pulses = input.pulsesLeft * 60
   const combo = Math.max(0, input.comboMax - 1) * 80
   const clean = input.wrongClaims === 0 ? 100 : 0
-  return 300 + time + pulses + combo + clean - input.wrongClaims * 40
+  return target * 100 + time + pulses + combo + clean - input.wrongClaims * 40
 }
 
-export function starsFor(score: number): number {
-  if (score >= 750) return 3
-  if (score >= 500) return 2
+export function starsFor(score: number, evidenceTarget: number = EVIDENCE_TARGET): number {
+  const scale = evidenceTarget / EVIDENCE_TARGET
+  if (score >= Math.round(750 * scale)) return 3
+  if (score >= Math.round(500 * scale)) return 2
   return 1
 }
 
